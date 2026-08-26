@@ -15,8 +15,6 @@ jobs:
           fetch-depth: 0
 
       - name: Mirror to GitLab
-        env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
-          git remote add gitlab https://oauth2:${GITLAB_TOKEN}@gitlab.com/HCCTADMIN/LEAP-PROFILES.git
+          git remote add gitlab https://oauth2:${{ secrets.GITLAB_TOKEN }}@gitlab.com/hope-center-group1/LEAP-PROFILES.git
           git push gitlab main --force
