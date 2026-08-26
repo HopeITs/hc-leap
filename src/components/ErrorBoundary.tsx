@@ -1,0 +1,136 @@
+import React, { ErrorInfo, ReactNode } from 'react';
+import { captureError } from '../utils/errorTracker';
+
+interface Props {
+  children: ReactNode;
+  fallbackTitle?: string;
+  onReset?: () => void;
+  onOpenDebugModal?: () => void;
+}
+
+interface State {
+  hasError: boolean;
+  error: Error | null;
+  errorInfo: ErrorInfo | null;
+  showDetails: boolean;
+}
+
+export class ErrorBoundary extends React.Component<Props, State> {
+  constructor(props: Props) {
+    super(props);
+    this.state = {
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      showDetails: false,
+    };
+  }
+
+  public static getDerivedStateFromError(error: Error): Partial<State> {
+    return { hasError: true, error };
+  }
+
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    this.setState({ errorInfo });
+
+    // Track error in unified error tracker with component stack
+    captureError(error, 'render', {
+      componentStack: errorInfo.componentStack,
+    }, 'fatal');
+  }
+
+  private handleReset = () => {
+    this.setState({ hasError: false, error: null, errorInfo: null });
+    if (this.props.onReset) {
+      this.props.onReset();
+    }
+  };
+
+  private handleGoHome = () => {
+    window.location.href = '/';
+  };
+
+  public render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[400px] flex items-center justify-center p-6 bg-[#F4FAFC]">
+          <div className="max-w-xl w-full bg-white rounded-2xl border border-rose-200 shadow-xl p-8 text-center animate-fade-in font-['Be_Vietnam_Pro']">
+            {/* Warning Icon Badge */}
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shadow-inner">
+              <span className="material-symbols-outlined text-3xl">error_outline</span>
+            </div>
+
+            <h2 className="text-2xl font-bold text-[#073D55] font-['Cinzel'] tracking-tight mb-2">
+              {this.props.fallbackTitle || 'Something went wrong / حدث خطأ غير متوقع'}
+            </h2>
+
+            <p className="text-sm text-[#778C8E] mb-6 leading-relaxed">
+              We encountered an issue rendering this section. Your personal drafts and profiles remain safely stored.
+              <br />
+              <span className="text-xs opacity-90 mt-1 block">
+                حدث خطأ أثناء عرض هذا القسم. تم حفظ بياناتك وتدوين الخطأ في سجل التشخيص.
+              </span>
+            </p>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+              <button
+                type="button"
+                onClick={this.handleReset}
+                className="px-5 py-2.5 bg-[#073D55] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#0A5676] transition-colors shadow-sm cursor-pointer flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-base">refresh</span>
+                Try Again / إعادة المحاولة
+              </button>
+
+              <button
+                type="button"
+                onClick={this.handleGoHome}
+                className="px-5 py-2.5 bg-slate-100 text-[#073D55] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-200 transition-colors cursor-pointer flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-base">home</span>
+                Home / الرئيسية
+              </button>
+
+              {this.props.onOpenDebugModal && (
+                <button
+                  type="button"
+                  onClick={this.props.onOpenDebugModal}
+                  className="px-4 py-2.5 border border-slate-300 text-slate-700 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-50 transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-base text-amber-600">terminal</span>
+                  Debug Logs
+                </button>
+              )}
+            </div>
+
+            {/* Collapsible Error Stack Details */}
+            <div className="text-left border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
+                className="text-xs font-medium text-slate-500 hover:text-slate-700 flex items-center gap-1 cursor-pointer mx-auto"
+              >
+                <span>{this.state.showDetails ? 'Hide technical details' : 'Show technical details'}</span>
+                <span className="material-symbols-outlined text-sm">
+                  {this.state.showDetails ? 'expand_less' : 'expand_more'}
+                </span>
+              </button>
+
+              {this.state.showDetails && (
+                <div className="mt-3 p-4 bg-slate-900 text-emerald-400 font-mono text-xs rounded-xl overflow-x-auto max-h-48 border border-slate-800 text-left">
+                  <p className="font-bold text-rose-400 mb-1">{this.state.error?.toString()}</p>
+                  <pre className="text-[11px] whitespace-pre-wrap leading-relaxed text-slate-300">
+                    {this.state.error?.stack || this.state.errorInfo?.componentStack || 'No stack trace available'}
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}

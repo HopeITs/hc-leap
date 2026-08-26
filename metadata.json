@@ -1,0 +1,6 @@
+{
+  "name": "LEAP Leadership Profiles",
+  "description": "LEAP Leadership Profiles Phase 1 - Registration, Profile Onboarding Wizard, and Leader Profile Template.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

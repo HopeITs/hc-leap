@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* Enforce non-italic typography globally per request */
+* {
+  font-style: normal !important;
+}
+
+html[lang="ar"], html[dir="rtl"] {
+  font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ar"] .font-cinzel,
+html[dir="rtl"] .font-cinzel {
+  font-family: 'Cairo', 'Cinzel', serif;
+  font-weight: 700;
+}
+
+@layer base {
+  :root {
+    --color-primary-navy: #073D55;
+    --color-primary-teal: #3AA5AF;
+    --color-slate-green: #778C8E;
+    --color-steel-blue: #6E98A3;
+    --color-silver: #C0C0C0;
+    --color-background: #F4FAFC;
+    --color-surface: #FFFFFF;
+  }
+}
+
+.bg-leap-navy { background-color: #073D55; }
+.text-leap-navy { color: #073D55; }
+.border-leap-navy { border-color: #073D55; }
+
+.bg-leap-teal { background-color: #3AA5AF; }
+.text-leap-teal { color: #3AA5AF; }
+.border-leap-teal { border-color: #3AA5AF; }
+
+.bg-leap-slate { background-color: #778C8E; }
+.text-leap-slate { color: #778C8E; }
+
+.bg-leap-steel { background-color: #6E98A3; }
+.text-leap-steel { color: #6E98A3; }
+
+.bg-leap-silver { background-color: #C0C0C0; }
+.text-leap-silver { color: #C0C0C0; }
+
+.bg-leap-light { background-color: #F4FAFC; }
+.bg-leap-container { background-color: #E6F4F6; }
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-be-vietnam {
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+/* Custom Knight Pattern SVG Background */
+.knight-pattern {
+  background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 10C20 10 24 15 28 15C32 15 30 20 30 20C30 20 35 20 35 25C35 30 30 30 30 30L10 30C10 30 5 30 5 25C5 20 10 20 10 20C10 20 8 15 12 15C16 15 20 10 20 10Z" stroke="%23073D55" stroke-width="1" stroke-opacity="0.08"/></svg>');
+}
+
+/* Material symbols utility */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom high-density scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #E6F4F6;
+}
+::-webkit-scrollbar-thumb {
+  background: #3AA5AF;
+}
+
+/* Custom dark-themed scrollbars for dark containers */
+.dark-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: #052b3c;
+  border-radius: 9999px;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: #3AA5AF;
+  border-radius: 9999px;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #4cbcc7;
+}
+.dark-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #3AA5AF #052b3c;
+}
+
+
