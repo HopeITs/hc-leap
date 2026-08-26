@@ -240,3 +240,43 @@ export function clearCurrentSession(): void {
     console.error('Failed to clear auth session:', e);
   }
 }
+
+/**
+ * Super Admin promotes or changes a user account's role
+ */
+export function promoteUserRole(
+  userId: string,
+  newRole: UserRole
+): { success: boolean; error?: string } {
+  try {
+    const accounts = getRegisteredAccounts();
+    const index = accounts.findIndex((acc) => acc.id === userId);
+    
+    if (index !== -1) {
+      // Protect System Owner from demotion
+      if (accounts[index].isOwner && newRole !== 'master_admin') {
+        return {
+          success: false,
+          error: 'Cannot demote the primary System Owner account.',
+        };
+      }
+
+      accounts[index].role = newRole;
+      saveRegisteredAccounts(accounts);
+    }
+
+    // If the active session is for this user, update active session
+    const currentSession = getCurrentSession();
+    if (currentSession && currentSession.profileId === userId) {
+      const isAdminRole = newRole === 'master_admin' || newRole === 'system_admin';
+      currentSession.role = newRole;
+      currentSession.isAdmin = isAdminRole;
+      saveCurrentSession(currentSession);
+    }
+
+    return { success: true };
+  } catch (e) {
+    console.error('Failed to promote user role:', e);
+    return { success: false, error: 'Failed to update user role.' };
+  }
+}

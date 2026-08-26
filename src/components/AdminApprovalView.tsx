@@ -24,6 +24,7 @@ interface AdminApprovalViewProps {
   onSelectProfile: (id: string) => void;
   onUpdateProfileGroup: (id: string, group: string) => void;
   onUpdateSiteSettings: (newSettings: SiteSettings) => void;
+  onUpdateUserRole?: (profileId: string, newRole: UserRole) => void;
   onDesignateLeaderOfTheMonth?: (city: CityOption, profileId: string, monthYear: string, citation?: string) => void;
   onBackToLobby: () => void;
   userRole?: UserRole;
@@ -42,6 +43,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   onSelectProfile,
   onUpdateProfileGroup,
   onUpdateSiteSettings,
+  onUpdateUserRole,
   onDesignateLeaderOfTheMonth,
   onBackToLobby,
   userRole = 'master_admin',
@@ -67,6 +69,29 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [showResetQuotesConfirm, setShowResetQuotesConfirm] = useState(false);
   const [quotesSavedNotice, setQuotesSavedNotice] = useState(false);
   const [quoteSearch, setQuoteSearch] = useState('');
+
+  // Super Admin Role Management & Promotion State
+  const isSuperAdmin = isMasterAdmin(userRole) || userRole === 'master_admin' || userRole === 'admin';
+  const [roleSearchTerm, setRoleSearchTerm] = useState('');
+  const [roleFilterTab, setRoleFilterTab] = useState<'all' | 'admins' | 'leaders' | 'trainers' | 'volunteers'>('all');
+  const [roleUpdateNotice, setRoleUpdateNotice] = useState<string | null>(null);
+
+  const handlePromoteUser = (profileId: string, newRole: UserRole) => {
+    if (!onUpdateUserRole) return;
+    const target = profiles.find((p) => p.id === profileId);
+    const targetName = target?.fullName || `${target?.name} ${target?.surname}`.trim() || 'User';
+    const roleDef = getRoleDefinition(newRole);
+
+    onUpdateUserRole(profileId, newRole);
+
+    const roleTitle = isAr ? roleDef.titleAr : roleDef.titleEn;
+    setRoleUpdateNotice(
+      isAr
+        ? `تم تحديث وتعيين دور "${targetName}" بنجاح إلى: [${roleTitle}]`
+        : `Successfully updated ${targetName}'s role to [${roleTitle}]`
+    );
+    setTimeout(() => setRoleUpdateNotice(null), 4500);
+  };
 
   const handleAddQuote = (e: React.FormEvent) => {
     e.preventDefault();
@@ -910,6 +935,300 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               })}
             </div>
           </div>
+
+          {/* SUPER ADMIN ROLE PROMOTION CONSOLE */}
+          <div className="bg-white p-6 md:p-8 rounded-2xl border border-[#073D55]/15 shadow-sm space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600">
+                    <span className="material-symbols-outlined text-xl">workspace_premium</span>
+                  </span>
+                  <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55]">
+                    {isAr ? 'لوحة ترقية وتعيين مدراء النظام (Super Admin Promotion)' : 'Super Admin Role & Admin Promotion Console'}
+                  </h2>
+                </div>
+                <p className="text-xs text-[#778C8E] mt-1">
+                  {isAr
+                    ? 'يحق للمسؤول العام (Super Admin) ترقية أي مستخدم أو قائد إلى رتبة مسؤول نظام أو مسؤول فرع وتعيين الصلاحيات الإدارية الكاملة.'
+                    : 'Super Admins can promote users to System Admin / Center Admin, assign specific leadership roles, and manage access levels.'}
+                </p>
+              </div>
+
+              {!isSuperAdmin && (
+                <div className="px-3.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs font-bold flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">lock</span>
+                  <span>{isAr ? 'متاح فقط للمسؤول العام' : 'Super Admin Only'}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Notification Toast */}
+            {roleUpdateNotice && (
+              <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-900 text-xs font-bold flex items-center justify-between shadow-xs animate-fade-in">
+                <div className="flex items-center gap-2.5">
+                  <span className="material-symbols-outlined text-emerald-600 text-base">verified</span>
+                  <span>{roleUpdateNotice}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRoleUpdateNotice(null)}
+                  className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm">close</span>
+                </button>
+              </div>
+            )}
+
+            {/* Summary Statistics */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              {(() => {
+                const superAdminsCount = profiles.filter((p) => p.role === 'master_admin').length;
+                const centerAdminsCount = profiles.filter((p) => p.role === 'system_admin').length;
+                const trainersCount = profiles.filter((p) => p.role === 'trainer').length;
+                const leadersCount = profiles.filter((p) => !p.role || p.role === 'leader').length;
+                const othersCount = profiles.filter((p) => p.role === 'volunteer' || p.role === 'guest').length;
+
+                return (
+                  <>
+                    <div className="p-3 bg-amber-50/60 border border-amber-200 rounded-xl">
+                      <div className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">
+                        {isAr ? 'المسؤول العام' : 'Super Admins'}
+                      </div>
+                      <div className="text-xl font-black text-amber-900 mt-0.5">{superAdminsCount}</div>
+                    </div>
+
+                    <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-xl">
+                      <div className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">
+                        {isAr ? 'مدراء المراكز' : 'Center Admins'}
+                      </div>
+                      <div className="text-xl font-black text-blue-900 mt-0.5">{centerAdminsCount}</div>
+                    </div>
+
+                    <div className="p-3 bg-teal-50/60 border border-teal-200 rounded-xl">
+                      <div className="text-[10px] font-bold text-teal-800 uppercase tracking-wider">
+                        {isAr ? 'المدربون' : 'Trainers'}
+                      </div>
+                      <div className="text-xl font-black text-teal-900 mt-0.5">{trainersCount}</div>
+                    </div>
+
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                      <div className="text-[10px] font-bold text-[#073D55] uppercase tracking-wider">
+                        {isAr ? 'القادة' : 'Leaders'}
+                      </div>
+                      <div className="text-xl font-black text-[#073D55] mt-0.5">{leadersCount}</div>
+                    </div>
+
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl col-span-2 sm:col-span-1">
+                      <div className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider">
+                        {isAr ? 'متطوعون وزوار' : 'Volunteers / Guests'}
+                      </div>
+                      <div className="text-xl font-black text-[#778C8E] mt-0.5">{othersCount}</div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+
+            {/* Filter and Search Bar */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                {(['all', 'admins', 'leaders', 'trainers', 'volunteers'] as const).map((tabKey) => {
+                  const isActive = roleFilterTab === tabKey;
+                  const labels = {
+                    all: isAr ? 'الكل' : 'All Users',
+                    admins: isAr ? 'المدراء' : 'Admins',
+                    leaders: isAr ? 'القادة' : 'Leaders',
+                    trainers: isAr ? 'المدربون' : 'Trainers',
+                    volunteers: isAr ? 'المتطوعون' : 'Volunteers',
+                  };
+
+                  return (
+                    <button
+                      key={tabKey}
+                      type="button"
+                      onClick={() => setRoleFilterTab(tabKey)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#073D55] text-white shadow-2xs'
+                          : 'bg-slate-100 text-[#073D55] hover:bg-slate-200'
+                      }`}
+                    >
+                      {labels[tabKey]}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={roleSearchTerm}
+                  onChange={(e) => setRoleSearchTerm(e.target.value)}
+                  placeholder={isAr ? 'بحث بالاسم أو البريد أو المدينة...' : 'Search by name, email, city...'}
+                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
+                />
+              </div>
+            </div>
+
+            {/* User Account Promotion Cards List */}
+            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              {(() => {
+                const filtered = profiles.filter((p) => {
+                  const currentRole = p.role || 'leader';
+
+                  // Tab Filter
+                  if (roleFilterTab === 'admins' && !(currentRole === 'master_admin' || currentRole === 'system_admin')) {
+                    return false;
+                  }
+                  if (roleFilterTab === 'leaders' && currentRole !== 'leader') {
+                    return false;
+                  }
+                  if (roleFilterTab === 'trainers' && currentRole !== 'trainer') {
+                    return false;
+                  }
+                  if (roleFilterTab === 'volunteers' && !(currentRole === 'volunteer' || currentRole === 'guest')) {
+                    return false;
+                  }
+
+                  // Search Filter
+                  if (roleSearchTerm.trim()) {
+                    const q = roleSearchTerm.toLowerCase();
+                    const name = (p.fullName || `${p.name || ''} ${p.surname || ''}`).toLowerCase();
+                    const email = (p.email || '').toLowerCase();
+                    const city = (p.city || '').toLowerCase();
+                    const natId = (p.nationalId || '').toLowerCase();
+                    return name.includes(q) || email.includes(q) || city.includes(q) || natId.includes(q);
+                  }
+
+                  return true;
+                });
+
+                if (filtered.length === 0) {
+                  return (
+                    <div className="p-8 text-center text-slate-400 text-xs font-semibold">
+                      {isAr ? 'لا يوجد مستخدمون مطابقون لمعايير البحث' : 'No users match the search criteria.'}
+                    </div>
+                  );
+                }
+
+                return filtered.map((p) => {
+                  const currentRole = p.role || 'leader';
+                  const rDef = getRoleDefinition(currentRole);
+                  const fullName = p.fullName || `${p.name || ''} ${p.surname || ''}`.trim() || 'Leader';
+                  const isOwner = p.id === 'lead-owner-hcct';
+                  const isUserAdmin = currentRole === 'master_admin' || currentRole === 'system_admin';
+
+                  return (
+                    <div
+                      key={p.id}
+                      className="p-4 bg-white hover:bg-slate-50/80 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    >
+                      {/* User Info */}
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 rounded-xl p-0.5 bg-gradient-to-br from-[#3AA5AF] to-white border border-[#3AA5AF]/30 shadow-2xs shrink-0 overflow-hidden relative">
+                          <LeaderAvatar
+                            photo={p.photo}
+                            gender={p.gender}
+                            alt={fullName}
+                            className="w-full h-full rounded-[9px]"
+                            imgClassName="w-full h-full rounded-[9px] object-cover object-top"
+                          />
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-[#073D55] truncate">{fullName}</span>
+                            {isOwner && (
+                              <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded text-[9px] font-black uppercase flex items-center gap-1 shrink-0">
+                                👑 {isAr ? 'المالك الرئيسي' : 'System Owner'}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[#778C8E] flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                            <span>{p.email || 'No email'}</span>
+                            <span>•</span>
+                            <span className="font-semibold text-[#073D55]">{p.city || 'No City'}</span>
+                            {p.group && (
+                              <>
+                                <span>•</span>
+                                <span className="font-mono text-[#3AA5AF] font-bold">{p.group}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Role Promotion Actions */}
+                      <div className="flex items-center gap-3 self-end md:self-auto shrink-0">
+                        {/* Current Role Badge */}
+                        <div
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 border"
+                          style={{
+                            backgroundColor: rDef.bgColor,
+                            color: rDef.color,
+                            borderColor: rDef.borderColor,
+                          }}
+                        >
+                          <span className="material-symbols-outlined text-sm">{rDef.icon}</span>
+                          <span>{isAr ? rDef.badgeAr : rDef.badgeEn}</span>
+                        </div>
+
+                        {/* Super Admin Promotion Controls */}
+                        {isSuperAdmin && !isOwner ? (
+                          <div className="flex items-center gap-2">
+                            {/* Role Select Dropdown */}
+                            <select
+                              value={currentRole}
+                              onChange={(e) => handlePromoteUser(p.id, e.target.value as UserRole)}
+                              className="text-xs font-bold text-[#073D55] bg-slate-50 border border-[#073D55]/20 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#3AA5AF] cursor-pointer"
+                            >
+                              <option value="master_admin">⭐ {isAr ? 'المسؤول العام (Super Admin)' : 'Master Admin (Super Admin)'}</option>
+                              <option value="system_admin">🛡️ {isAr ? 'مدير نظام / مركز (Admin)' : 'System Admin (Center Admin)'}</option>
+                              <option value="trainer">🎓 {isAr ? 'مدرب ومرافق (Trainer)' : 'Trainer / Facilitator'}</option>
+                              <option value="leader">🎖️ {isAr ? 'قائد معتمد (Leader)' : 'Leader'}</option>
+                              <option value="volunteer">🤝 {isAr ? 'متطوع (Volunteer)' : 'Volunteer'}</option>
+                              <option value="guest">👤 {isAr ? 'زائر (Guest)' : 'Guest'}</option>
+                            </select>
+
+                            {/* Quick Action Button */}
+                            {!isUserAdmin ? (
+                              <button
+                                type="button"
+                                onClick={() => handlePromoteUser(p.id, 'system_admin')}
+                                className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-black uppercase rounded-lg shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
+                                title={isAr ? 'ترقية مباشرة إلى مسؤول نظام' : 'Promote to Admin'}
+                              >
+                                <span className="material-symbols-outlined text-sm">upgrade</span>
+                                <span>{isAr ? 'ترقية لمدير' : 'Promote to Admin'}</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handlePromoteUser(p.id, 'leader')}
+                                className="px-2.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold rounded-lg border border-slate-200 hover:border-rose-300 flex items-center gap-1 transition-all cursor-pointer"
+                                title={isAr ? 'تخفيض إلى قائد' : 'Demote to Leader'}
+                              >
+                                <span className="material-symbols-outlined text-sm">remove_moderator</span>
+                                <span>{isAr ? 'إلغاء الإدارة' : 'Demote'}</span>
+                              </button>
+                            )}
+                          </div>
+                        ) : isOwner ? (
+                          <div className="text-[11px] text-slate-400 font-semibold px-2 py-1 bg-slate-50 rounded-lg border border-slate-200">
+                            {isAr ? 'حساب محمي وغير قابل للتعديل' : 'Protected Account'}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1600,6 +1919,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       <th className="p-3.5">Contact Info</th>
                       <th className="p-3.5">City</th>
                       <th className="p-3.5">Group Assignment</th>
+                      <th className="p-3.5 min-w-[140px]">Role / Admin Status</th>
                       <th className="p-3.5">Status</th>
                       <th className="p-3.5 text-center min-w-[150px]">Leader of Month</th>
                       <th className="p-3.5 pr-5 text-right">Actions</th>
@@ -1687,6 +2007,46 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 <option key={g} value={g}>{g}</option>
                               ))}
                             </select>
+                          </td>
+
+                          {/* Role / Admin Status Column */}
+                          <td className="p-3.5">
+                            {p.id === 'lead-owner-hcct' ? (
+                              <span className="px-2 py-1 bg-amber-100 text-amber-900 border border-amber-300 rounded-md text-[10px] font-black uppercase inline-flex items-center gap-1">
+                                👑 {isAr ? 'المالك الرئيسي' : 'System Owner'}
+                              </span>
+                            ) : isSuperAdmin ? (
+                              <select
+                                value={p.role || 'leader'}
+                                onChange={(e) => handlePromoteUser(p.id, e.target.value as UserRole)}
+                                className="text-[11px] font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2 py-1 focus:outline-none focus:border-[#3AA5AF] cursor-pointer"
+                              >
+                                <option value="master_admin">⭐ {isAr ? 'المسؤول العام' : 'Super Admin'}</option>
+                                <option value="system_admin">🛡️ {isAr ? 'مدير نظام' : 'System Admin'}</option>
+                                <option value="trainer">🎓 {isAr ? 'مدرب ومرافق' : 'Trainer'}</option>
+                                <option value="leader">🎖️ {isAr ? 'قائد معتمد' : 'Leader'}</option>
+                                <option value="volunteer">🤝 {isAr ? 'متطوع' : 'Volunteer'}</option>
+                                <option value="guest">👤 {isAr ? 'زائر' : 'Guest'}</option>
+                              </select>
+                            ) : (
+                              (() => {
+                                const roleKey = p.role || 'leader';
+                                const rDef = getRoleDefinition(roleKey);
+                                return (
+                                  <span
+                                    className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border inline-flex items-center gap-1"
+                                    style={{
+                                      backgroundColor: rDef.bgColor,
+                                      color: rDef.color,
+                                      borderColor: rDef.borderColor,
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined text-xs">{rDef.icon}</span>
+                                    <span>{isAr ? rDef.badgeAr : rDef.badgeEn}</span>
+                                  </span>
+                                );
+                              })()
+                            )}
                           </td>
 
                           <td className="p-3.5">

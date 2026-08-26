@@ -23,6 +23,7 @@ import {
   getCurrentSession,
   saveCurrentSession,
   clearCurrentSession,
+  promoteUserRole,
   AuthSession,
 } from './utils/authManager';
 import {
@@ -480,6 +481,28 @@ function MainApp() {
     });
   };
 
+  const handleUpdateUserRole = (profileId: string, newRole: UserRole) => {
+    // 1. Update in profiles state
+    setProfiles((prev) =>
+      prev.map((p) => {
+        if (p.id === profileId) {
+          return { ...p, role: newRole };
+        }
+        return p;
+      })
+    );
+
+    // 2. Update in auth accounts and active session
+    promoteUserRole(profileId, newRole);
+
+    // 3. If currently logged in user is being changed, update active userRole and isAdmin state
+    if (loggedInLeaderId === profileId) {
+      setUserRole(newRole);
+      const isAdm = newRole === 'master_admin' || newRole === 'system_admin';
+      setIsAdmin(isAdm);
+    }
+  };
+
   const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || profiles[0] || null;
 
   return (
@@ -673,6 +696,7 @@ function MainApp() {
                 onSelectProfile={handleSelectProfile}
                 onUpdateProfileGroup={handleUpdateProfileGroup}
                 onUpdateSiteSettings={handleUpdateSiteSettings}
+                onUpdateUserRole={handleUpdateUserRole}
                 onBackToLobby={() => setActiveTab('leaders')}
                 userRole={userRole}
                 onSelectRole={handleRoleChange}

@@ -516,11 +516,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setActiveTab('admin');
                       setIsMenuOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left hover:bg-amber-500/20 text-amber-300 font-bold flex items-center justify-between transition-colors"
+                    className="w-full px-4 py-2.5 text-left hover:bg-amber-500/20 text-amber-300 font-bold flex items-center justify-between transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="material-symbols-outlined text-base text-amber-400">admin_panel_settings</span>
-                      <span>{language === 'ar' ? 'لوحة التحكم' : 'Admin Panel'}</span>
+                      <span>{language === 'ar' ? 'لوحة تحكم المسؤول' : 'Admin Panel'}</span>
                     </div>
                     {pendingCount > 0 && (
                       <span className="px-1.5 py-0.2 bg-amber-400 text-[#073D55] text-[10px] font-black rounded-full">
@@ -528,23 +528,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </span>
                     )}
                   </button>
-
-                  <button
-                    onClick={() => {
-                      onToggleAdmin(false);
-                      onSelectRole?.('leader');
-                      setIsMenuOpen(false);
-                      if (activeTab === 'admin') setActiveTab('leaders');
-                    }}
-                    className="w-full px-4 py-1.5 text-left text-[11px] text-amber-200/80 hover:text-white px-4 flex items-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-xs">logout</span>
-                    <span>{language === 'ar' ? 'الخروج من وضع المسؤول' : 'Exit Admin Mode'}</span>
-                  </button>
                 </div>
               )}
 
-              {/* User Account / Admin Access Actions */}
+              {/* User Account Actions */}
               <div className="py-1">
                 <button
                   onClick={() => {
@@ -556,19 +543,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="material-symbols-outlined text-base text-[#3AA5AF]">person_add</span>
                   <span>{language === 'ar' ? 'تسجيل حساب جديد' : 'First-Time Sign Up'}</span>
                 </button>
-
-                {!hasAdminAccess && (
-                  <button
-                    onClick={() => {
-                      setShowAdminLoginModal(true);
-                      setIsMenuOpen(false);
-                    }}
-                    className="w-full px-4 py-2 text-left hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 flex items-center gap-2.5 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-base text-amber-400">key</span>
-                    <span>{language === 'ar' ? 'تسجيل دخول المسؤول' : 'Admin Access / Login'}</span>
-                  </button>
-                )}
 
                 <button
                   onClick={() => {
