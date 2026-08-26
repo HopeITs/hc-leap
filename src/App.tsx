@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { LeaderProfile, SiteSettings, ViewTab, UserRole, CityOption, ProfileVisitPass, VisitDuration } from './types';
 import { INITIAL_PROFILES } from './data/mockProfiles';
 import { DEFAULT_SITE_SETTINGS } from './data/defaultSettings';
+import { DEFAULT_OWNER_PROFILE } from './data/ownerAccount';
 import { LandingHomePage } from './components/LandingHomePage';
 import { Navbar } from './components/Navbar';
 import { LeaderLobby } from './components/LeaderLobby';
@@ -202,12 +203,12 @@ function MainApp() {
       const saved = localStorage.getItem('leap_logged_in_leader_id_v1');
       if (saved) return saved;
     } catch (e) {}
-    return profiles[0]?.id || 'leap-001';
+    return profiles[0]?.id || DEFAULT_OWNER_PROFILE.id;
   });
 
   // Profile currently being viewed or edited
   const [activeProfileId, setActiveProfileId] = useState<string>(
-    profiles[0]?.id || 'leap-001'
+    profiles[0]?.id || DEFAULT_OWNER_PROFILE.id
   );
 
   const [activeTab, setActiveTab] = useState<ViewTab>('home');
@@ -542,7 +543,7 @@ function MainApp() {
           onOpenDebugModal={() => setIsDebugModalOpen(true)}
           onReset={() => {
             setActiveTab('home');
-            setActiveProfileId(profiles[0]?.id || 'leap-001');
+            setActiveProfileId(profiles[0]?.id || DEFAULT_OWNER_PROFILE.id);
           }}
         >
           {activeTab === 'home' && (

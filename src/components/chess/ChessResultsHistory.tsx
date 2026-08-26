@@ -16,7 +16,7 @@ interface ChessResultsHistoryProps {
 
 export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
   profiles,
-  currentUserId = 'leap-001',
+  currentUserId = 'lead-owner-hcct',
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';

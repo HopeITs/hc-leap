@@ -13,7 +13,7 @@ interface ChessRanksLeaderboardProps {
 
 export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
   profiles,
-  currentUserId = 'leap-001',
+  currentUserId = 'lead-owner-hcct',
   onChallengePlayer,
 }) => {
   const { language } = useLanguage();

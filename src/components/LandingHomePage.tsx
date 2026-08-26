@@ -220,14 +220,14 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
       });
   }
 
-  // 4. Ensure the two active hub governorates (Aleppo and Homs) have their designated leaders:
+  // 4. Ensure active hub governorates (Aleppo) have their designated leaders:
   if (!seenGovernorates.has('Aleppo')) {
     const aleppoLeader =
       profiles.find(
         (p) =>
           (p.status === 'Approved' || p.status === 'Completed') &&
           p.city === 'Aleppo' &&
-          (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent) || p.id === 'lead-001')
+          (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent) || p.id === 'lead-owner-hcct')
       ) ||
       profiles.find((p) => (p.status === 'Approved' || p.status === 'Completed') && p.city === 'Aleppo');
     if (aleppoLeader) {
@@ -241,7 +241,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
         (p) =>
           (p.status === 'Approved' || p.status === 'Completed') &&
           p.city === 'Homs' &&
-          (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent) || p.id === 'lead-002')
+          (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent))
       ) ||
       profiles.find((p) => (p.status === 'Approved' || p.status === 'Completed') && p.city === 'Homs');
     if (homsLeader) {

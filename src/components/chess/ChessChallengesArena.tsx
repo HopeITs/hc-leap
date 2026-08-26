@@ -31,7 +31,7 @@ interface ChessChallengesArenaProps {
 
 export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   profiles,
-  currentUserId = 'leap-001',
+  currentUserId = 'lead-owner-hcct',
   onStartGameWithOpponent,
 }) => {
   const { language } = useLanguage();

@@ -89,14 +89,25 @@ export function loadProfilesFromStorage(key: string, fallbackProfiles: LeaderPro
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        const sanitizedList = parsed.map((p, idx) => sanitizeProfile(p, `leader-recovered-${idx}`));
-        const existingIds = new Set(sanitizedList.map((p) => p.id));
-        const missing = fallbackProfiles.filter((f) => !existingIds.has(f.id));
-        const combined = missing.length > 0 ? [...sanitizedList, ...missing] : sanitizedList;
-        return combined.map((p) => ({
-          ...p,
-          completionPercentage: calculateProfileCompleteness(p),
-        }));
+        // Filter out legacy sample profiles (lead-001..lead-008) if they are not in fallbackProfiles
+        const allowedIds = new Set(fallbackProfiles.map((f) => f.id));
+        const legacyMockIds = new Set(['lead-001', 'lead-002', 'lead-003', 'lead-004', 'lead-005', 'lead-006', 'lead-007', 'lead-008']);
+        
+        const cleanedParsed = parsed.filter((p: any) => {
+          if (p && p.id && legacyMockIds.has(p.id)) return false;
+          return true;
+        });
+
+        if (cleanedParsed.length > 0) {
+          const sanitizedList = cleanedParsed.map((p, idx) => sanitizeProfile(p, `leader-recovered-${idx}`));
+          const existingIds = new Set(sanitizedList.map((p) => p.id));
+          const missing = fallbackProfiles.filter((f) => !existingIds.has(f.id));
+          const combined = missing.length > 0 ? [...sanitizedList, ...missing] : sanitizedList;
+          return combined.map((p) => ({
+            ...p,
+            completionPercentage: calculateProfileCompleteness(p),
+          }));
+        }
       }
     }
   } catch (e) {

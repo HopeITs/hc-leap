@@ -26,27 +26,17 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     },
   ],
   currentLeadersOfTheMonth: {
-    Aleppo: 'lead-001',
-    Homs: 'lead-002',
+    Aleppo: 'lead-owner-hcct',
   },
   leaderOfTheMonthHistory: [
     {
       id: 'lotm-001',
-      profileId: 'lead-001',
-      leaderName: 'Angella Smin',
+      profileId: 'lead-owner-hcct',
+      leaderName: 'HCCT (Aleppo)',
       city: 'Aleppo',
       monthYear: 'August 2026',
       isCurrent: true,
-      citation: 'Recognized for distinguished servant leadership and community impact.',
-    },
-    {
-      id: 'lotm-002',
-      profileId: 'lead-002',
-      leaderName: 'Sarah K. Karam',
-      city: 'Homs',
-      monthYear: 'August 2026',
-      isCurrent: true,
-      citation: 'Designated Leader of the Month for exemplary dedication and community healthcare impact.',
+      citation: 'Recognized for distinguished servant leadership, institutional direction, and community impact.',
     },
   ],
   aboutUs: {

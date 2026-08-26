@@ -3,39 +3,7 @@ import { isAnyAdmin } from './roles';
 
 export const VISIT_PASSES_STORAGE_KEY = 'leap_profile_visit_passes_v1';
 
-export const INITIAL_VISIT_PASSES: ProfileVisitPass[] = [
-  {
-    id: 'pass-sample-1',
-    targetProfileId: 'leap-001',
-    targetLeaderName: 'Fadi Haddad',
-    requesterId: 'leap-003',
-    requesterName: 'Rita Shammas',
-    requesterRole: 'leader',
-    requesterEmail: 'rita.shammas@leapsyria.org',
-    requesterPhoto: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop',
-    type: 'request',
-    status: 'pending',
-    requestedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    message: 'Hello Fadi, I would love to review your spiritual mission and youth development initiatives to collaborate between Damascus and Aleppo.',
-  },
-  {
-    id: 'pass-sample-2',
-    targetProfileId: 'leap-002',
-    targetLeaderName: 'Mariam Al-Khoury',
-    requesterId: 'leap-001',
-    requesterName: 'Fadi Haddad',
-    requesterRole: 'leader',
-    requesterEmail: 'fadi.haddad@leapsyria.org',
-    requesterPhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
-    type: 'invitation',
-    status: 'approved',
-    requestedAt: new Date(Date.now() - 86400000).toISOString(),
-    approvedAt: new Date(Date.now() - 86400000).toISOString(),
-    duration: '1_week',
-    expiresAt: new Date(Date.now() + 86400000 * 6).toISOString(),
-    message: 'Mariam invited you to explore her community initiative and leadership reflections.',
-  },
-];
+export const INITIAL_VISIT_PASSES: ProfileVisitPass[] = [];
 
 export function getStoredVisitPasses(): ProfileVisitPass[] {
   try {

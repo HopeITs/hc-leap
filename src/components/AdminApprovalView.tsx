@@ -14,7 +14,7 @@ import {
   isCenterAdmin,
   isAnyAdmin,
 } from '../utils/roles';
-import { DEFAULT_OWNER_ACCOUNT } from '../data/ownerAccount';
+import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccount';
 
 interface AdminApprovalViewProps {
   profiles: LeaderProfile[];
@@ -2656,7 +2656,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
         <div className="space-y-6 animate-fade-in">
           <ChessGameLounge
             profiles={profiles}
-            currentUserId={profiles[0]?.id || 'leap-001'}
+            currentUserId={profiles[0]?.id || DEFAULT_OWNER_PROFILE.id}
             userRole={userRole}
             isAdmin={true}
           />

@@ -46,7 +46,7 @@ export type LoungeMainTab = 'arena' | 'challenges' | 'results' | 'ranks' | 'ai-p
 
 export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   profiles,
-  currentUserId = 'leap-001',
+  currentUserId = 'lead-owner-hcct',
   userRole = 'master_admin',
   isAdmin = true,
   onClose,
@@ -58,8 +58,8 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     return (
       profiles.find((p) => p.id === currentUserId) ||
       profiles[0] || {
-        id: 'leap-001',
-        fullName: 'Admin Tester',
+        id: 'lead-owner-hcct',
+        fullName: 'HCCT (Aleppo)',
         role: 'master_admin',
         city: 'Aleppo',
         photo: '',
