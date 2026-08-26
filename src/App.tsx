@@ -14,11 +14,17 @@ import { AboutUsView } from './components/AboutUsView';
 import { LeadersLobbyView } from './components/LeadersLobbyView';
 import { ResourceLibraryView } from './components/ResourceLibraryView';
 import { MonthlyCalendarView } from './components/MonthlyCalendarView';
-import { FirstTimeRoleSelectorModal } from './components/FirstTimeRoleSelectorModal';
+import { AuthPortalModal } from './components/AuthPortalModal';
 import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { loadProfilesFromStorage, saveProfilesToStorage } from './utils/storage';
 import { isAnyAdmin } from './utils/roles';
+import {
+  getCurrentSession,
+  saveCurrentSession,
+  clearCurrentSession,
+  AuthSession,
+} from './utils/authManager';
 import {
   INITIAL_VISIT_PASSES,
   loadVisitPassesFromStorage,
@@ -39,11 +45,20 @@ import {
 const PROFILES_STORAGE_KEY = 'leap_leadership_profiles_v1';
 const SETTINGS_STORAGE_KEY = 'leap_site_settings_v1';
 const ADMIN_STORAGE_KEY = 'leap_is_admin_v1';
-const HAS_CHOSEN_ROLE_KEY = 'leap_has_chosen_initial_role_v1';
 
 function MainApp() {
   const { language } = useLanguage();
   const isAr = language === 'ar';
+
+  // Active user auth session (null on first visit until login)
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => {
+    return getCurrentSession();
+  });
+
+  // Controls authentication portal modal (open if not logged in or requested)
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(() => {
+    return !getCurrentSession();
+  });
 
   const [profiles, setProfiles] = useState<LeaderProfile[]>(() => {
     return loadProfilesFromStorage(PROFILES_STORAGE_KEY, INITIAL_PROFILES);
@@ -104,15 +119,19 @@ function MainApp() {
   });
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
+    const session = getCurrentSession();
+    if (session) return session.isAdmin;
     try {
       const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
       return saved === 'true';
     } catch (e) {
-      return true; // Default admin mode for management features
+      return true;
     }
   });
 
   const [userRole, setUserRole] = useState<UserRole>(() => {
+    const session = getCurrentSession();
+    if (session) return session.role;
     try {
       const savedRole = localStorage.getItem('leap_user_role_v1') as UserRole;
       if (
@@ -128,25 +147,7 @@ function MainApp() {
       if (savedRole === 'admin') return 'master_admin';
       return isAdmin ? 'master_admin' : 'leader';
     } catch (e) {
-      return 'leader';
-    }
-  });
-
-  // First time login role selection detection
-  const [showFirstTimeRoleModal, setShowFirstTimeRoleModal] = useState<boolean>(() => {
-    try {
-      const hasChosen = localStorage.getItem(HAS_CHOSEN_ROLE_KEY);
-      return !hasChosen;
-    } catch (e) {
-      return false;
-    }
-  });
-
-  const [isFirstTimeExperience, setIsFirstTimeExperience] = useState<boolean>(() => {
-    try {
-      return !localStorage.getItem(HAS_CHOSEN_ROLE_KEY);
-    } catch (e) {
-      return false;
+      return 'master_admin';
     }
   });
 
@@ -155,7 +156,6 @@ function MainApp() {
     setUserRole(normalizedRole);
     try {
       localStorage.setItem('leap_user_role_v1', normalizedRole);
-      localStorage.setItem(HAS_CHOSEN_ROLE_KEY, 'true');
     } catch (e) {
       console.error('Failed to save role', e);
     }
@@ -166,39 +166,10 @@ function MainApp() {
     } catch (e) {}
   };
 
-  const handleSelectRoleWithOptions = (
-    role: UserRole,
-    options?: { assignedCity?: CityOption; profileId?: string }
-  ) => {
-    const normalizedRole = role === 'admin' ? 'master_admin' : role;
-    setUserRole(normalizedRole);
-    try {
-      localStorage.setItem('leap_user_role_v1', normalizedRole);
-      localStorage.setItem(HAS_CHOSEN_ROLE_KEY, 'true');
-      if (options?.assignedCity) {
-        localStorage.setItem('leap_assigned_city_v1', options.assignedCity);
-      }
-    } catch (e) {
-      console.error('Failed to save role selection', e);
-    }
-
-    const adminActive = isAnyAdmin(normalizedRole);
-    setIsAdmin(adminActive);
-    try {
-      localStorage.setItem(ADMIN_STORAGE_KEY, String(adminActive));
-    } catch (e) {}
-
-    if (options?.profileId) {
-      setLoggedInLeaderId(options.profileId);
-      setActiveProfileId(options.profileId);
-    }
-
-    setShowFirstTimeRoleModal(false);
-    setIsFirstTimeExperience(false);
-  };
-
   // Currently authenticated/logged-in leader identity
   const [loggedInLeaderId, setLoggedInLeaderId] = useState<string>(() => {
+    const session = getCurrentSession();
+    if (session) return session.profileId;
     try {
       const saved = localStorage.getItem('leap_logged_in_leader_id_v1');
       if (saved) return saved;
@@ -212,6 +183,36 @@ function MainApp() {
   );
 
   const [activeTab, setActiveTab] = useState<ViewTab>('home');
+
+  // Handle successful login or signup from AuthPortalModal
+  const handleAuthSuccess = (session: AuthSession, newProfile?: LeaderProfile) => {
+    setAuthSession(session);
+    setShowAuthModal(false);
+    setUserRole(session.role);
+    setIsAdmin(session.isAdmin);
+    setLoggedInLeaderId(session.profileId);
+    setActiveProfileId(session.profileId);
+
+    if (newProfile) {
+      setProfiles((prev) => {
+        const exists = prev.some((p) => p.id === newProfile.id);
+        return exists ? prev : [newProfile, ...prev];
+      });
+    }
+  };
+
+  // Handle user logout
+  const handleLogout = () => {
+    clearCurrentSession();
+    setAuthSession(null);
+    setShowAuthModal(true);
+    setActiveTab('home');
+  };
+
+  // Handle user opening the auth portal modal explicitly
+  const handleOpenAuthModal = () => {
+    setShowAuthModal(true);
+  };
 
   // Save logged in leader ID to localStorage
   useEffect(() => {
@@ -498,27 +499,20 @@ function MainApp() {
         }}
         userRole={userRole}
         onSelectRole={handleRoleChange}
-        onOpenRoleSelector={() => {
-          setIsFirstTimeExperience(false);
-          setShowFirstTimeRoleModal(true);
-        }}
         visitPasses={visitPasses}
         onApproveVisitRequest={handleApproveVisitRequest}
         onRejectVisitRequest={handleRejectVisitRequest}
         onRevokeVisitPass={handleRevokeVisitPass}
         isVisitHubOpen={isVisitHubOpen}
         onSetVisitHubOpen={setIsVisitHubOpen}
+        onLogout={handleLogout}
+        onOpenAuthModal={handleOpenAuthModal}
       />
 
-      {/* First-Time Role Selection Modal */}
-      <FirstTimeRoleSelectorModal
-        isOpen={showFirstTimeRoleModal}
-        isFirstTime={isFirstTimeExperience}
-        currentRole={userRole}
-        profiles={profiles}
-        activeProfileId={loggedInLeaderId}
-        onSelectRole={handleSelectRoleWithOptions}
-        onClose={() => setShowFirstTimeRoleModal(false)}
+      {/* Primary Authentication & Registration Portal Modal */}
+      <AuthPortalModal
+        isOpen={showAuthModal}
+        onAuthSuccess={handleAuthSuccess}
       />
 
       {/* Dismissible Navigation Notice Banner */}
