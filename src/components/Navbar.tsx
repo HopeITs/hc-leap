@@ -11,6 +11,7 @@ import {
 import { isPassActive } from '../utils/visitPermissions';
 import { LeaderAvatar } from './GhostAvatar';
 import { VisitNotificationsHubModal } from './VisitNotificationsHubModal';
+import { DEFAULT_OWNER_ACCOUNT, validateOwnerOrAdminCredentials } from '../data/ownerAccount';
 
 interface NavbarProps {
   activeTab: ViewTab;
@@ -60,6 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showSwitchLeaderModal, setShowSwitchLeaderModal] = useState(false);
   const [switchLeaderSearch, setSwitchLeaderSearch] = useState('');
   const [internalVisitHubOpen, setInternalVisitHubOpen] = useState(false);
+  const [adminIdentifier, setAdminIdentifier] = useState('HCCT');
   const [adminPasscode, setAdminPasscode] = useState('');
   const [adminError, setAdminError] = useState('');
 
@@ -102,14 +104,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleAdminLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminPasscode.trim() === '' || adminPasscode.trim().toLowerCase() === 'admin' || adminPasscode.trim() === 'admin123') {
+    if (validateOwnerOrAdminCredentials(adminIdentifier, adminPasscode)) {
       onToggleAdmin(true);
+      onSelectRole?.('master_admin');
       setShowAdminLoginModal(false);
       setAdminPasscode('');
       setAdminError('');
       setActiveTab('admin');
     } else {
-      setAdminError('Invalid administrator passcode. (Default: admin)');
+      setAdminError(
+        isAr
+          ? 'بيانات تسجيل الدخول غير صحيحة. حساب المالك الافتراضي: المستخدم: HCCT / البريد: ct.aleppo1@gmail.com / كلمة المرور: ownerleap'
+          : 'Invalid credentials. Default Owner: User: HCCT | Email: ct.aleppo1@gmail.com | Password: ownerleap'
+      );
     }
   };
 
@@ -584,7 +591,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Admin Login Passcode Modal */}
+      {/* Admin / Owner Login Modal */}
       {showAdminLoginModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-amber-400 shadow-2xl animate-fade-in relative">
@@ -593,39 +600,82 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setShowAdminLoginModal(false);
                 setAdminError('');
               }}
-              className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors"
+              className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-xl">close</span>
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#073D55] text-amber-400 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">lock</span>
+              <div className="w-10 h-10 rounded-xl bg-[#073D55] text-amber-400 flex items-center justify-center shrink-0 shadow-sm border border-amber-400/30">
+                <span className="material-symbols-outlined text-2xl">admin_panel_settings</span>
               </div>
               <div>
-                <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55]">Admin Panel Access</h3>
-                <p className="text-xs text-[#778C8E]">Enter administrator security credentials</p>
+                <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55]">
+                  {isAr ? 'تسجيل دخول المالك والمسؤول' : 'Owner & Admin Access'}
+                </h3>
+                <p className="text-xs text-[#778C8E]">
+                  {isAr ? 'أدخل بيانات حساب المالك الافتراضي' : 'Enter administrator / owner security credentials'}
+                </p>
               </div>
             </div>
 
-            <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
+            {/* Default Owner Credentials Card & Quick Fill */}
+            <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 mb-4 text-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="font-extrabold text-[#073D55] flex items-center gap-1">
+                  <span className="material-symbols-outlined text-sm text-amber-600">verified</span>
+                  <span>{isAr ? 'حساب المالك الافتراضي (Default Owner):' : 'Default Owner Account:'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminIdentifier(DEFAULT_OWNER_ACCOUNT.username);
+                    setAdminPasscode(DEFAULT_OWNER_ACCOUNT.password);
+                    setAdminError('');
+                  }}
+                  className="px-2 py-0.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded text-[10px] uppercase transition-colors cursor-pointer"
+                >
+                  {isAr ? 'تعبئة تلقائية' : 'Auto Fill'}
+                </button>
+              </div>
+              <div className="text-[11px] text-slate-700 space-y-0.5 font-mono">
+                <div><span className="text-slate-500 font-sans font-bold">{isAr ? 'البريد:' : 'Email:'}</span> <strong className="text-[#073D55]">ct.aleppo1@gmail.com</strong></div>
+                <div><span className="text-slate-500 font-sans font-bold">{isAr ? 'المستخدم:' : 'User:'}</span> <strong className="text-[#073D55]">HCCT</strong></div>
+                <div><span className="text-slate-500 font-sans font-bold">{isAr ? 'كلمة المرور:' : 'Password:'}</span> <strong className="text-[#073D55]">ownerleap</strong></div>
+              </div>
+            </div>
+
+            <form onSubmit={handleAdminLoginSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  Administrator Passcode
+                  {isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or Email'}
+                </label>
+                <input
+                  type="text"
+                  value={adminIdentifier}
+                  onChange={(e) => setAdminIdentifier(e.target.value)}
+                  placeholder="HCCT or ct.aleppo1@gmail.com"
+                  className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] font-medium focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                  {isAr ? 'كلمة المرور' : 'Password / Passcode'}
                 </label>
                 <input
                   type="password"
                   value={adminPasscode}
                   onChange={(e) => setAdminPasscode(e.target.value)}
-                  placeholder="Enter passcode (Default: admin)"
+                  placeholder="Enter password (ownerleap)"
                   autoFocus
-                  className="w-full p-3 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] font-mono focus:outline-none focus:border-amber-400"
+                  className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] font-mono focus:outline-none focus:border-amber-400"
                 />
               </div>
 
               {adminError && (
-                <p className="text-xs text-rose-600 font-bold flex items-center gap-1">
-                  <span className="material-symbols-outlined text-sm">error</span>
+                <p className="text-xs text-rose-600 font-bold flex items-start gap-1 bg-rose-50 p-2 rounded-lg border border-rose-200">
+                  <span className="material-symbols-outlined text-sm shrink-0">error</span>
                   <span>{adminError}</span>
                 </p>
               )}
@@ -637,16 +687,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setShowAdminLoginModal(false);
                     setAdminError('');
                   }}
-                  className="flex-1 py-2.5 border border-[#073D55]/20 text-[#073D55] font-bold text-xs uppercase rounded-lg hover:bg-[#F4FAFC] transition-colors"
+                  className="flex-1 py-2.5 border border-[#073D55]/20 text-[#073D55] font-bold text-xs uppercase rounded-lg hover:bg-[#F4FAFC] transition-colors cursor-pointer"
                 >
-                  Cancel
+                  {isAr ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1"
+                  className="flex-1 py-2.5 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                 >
                   <span className="material-symbols-outlined text-sm">verified_user</span>
-                  <span>Login Admin</span>
+                  <span>{isAr ? 'تسجيل الدخول' : 'Sign In as Owner'}</span>
                 </button>
               </div>
             </form>

@@ -14,6 +14,7 @@ import {
   isCenterAdmin,
   isAnyAdmin,
 } from '../utils/roles';
+import { DEFAULT_OWNER_ACCOUNT } from '../data/ownerAccount';
 
 interface AdminApprovalViewProps {
   profiles: LeaderProfile[];
@@ -467,6 +468,12 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
         </div>
 
         <div className="relative z-10 max-w-xl">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
+              <span className="material-symbols-outlined text-xs">verified</span>
+              <span>{isAr ? 'حساب المالك:' : 'Default Owner:'} <strong>ct.aleppo1@gmail.com ({DEFAULT_OWNER_ACCOUNT.username})</strong></span>
+            </span>
+          </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight flex items-center gap-2">
             <span>Admin Management Suite</span>
           </h1>
