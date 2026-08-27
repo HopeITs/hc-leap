@@ -768,26 +768,28 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     }));
   };
 
-  const handleGrowthMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleGrowthMapUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
         alert('Please select a valid image file (PNG, JPG, WEBP, etc.).');
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const resultUrl = reader.result as string;
-        setFormData((prev) => ({
-          ...prev,
-          spiritualGrowth: {
-            ...prev.spiritualGrowth,
-            spiritualGrowthMapName: file.name,
-            spiritualGrowthMapUrl: resultUrl,
-          },
-        }));
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressedBase64 = await compressImage(file, 800, 800, 0.8);
+        if (compressedBase64) {
+          setFormData((prev) => ({
+            ...prev,
+            spiritualGrowth: {
+              ...prev.spiritualGrowth,
+              spiritualGrowthMapName: file.name,
+              spiritualGrowthMapUrl: compressedBase64,
+            },
+          }));
+        }
+      } catch (err) {
+        console.warn('Failed to compress growth map image:', err);
+      }
     }
   };
 

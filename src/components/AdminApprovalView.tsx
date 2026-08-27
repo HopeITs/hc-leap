@@ -16,6 +16,7 @@ import {
 } from '../utils/roles';
 import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccount';
 import { normalizeGroupName, migrateGroupList, sortGroupNames } from '../utils/groupUtils';
+import { compressImage } from '../utils/imageCompressor';
 
 interface AdminApprovalViewProps {
   profiles: LeaderProfile[];
@@ -472,19 +473,20 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     }
   };
 
-  const handlePhotoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setNewPhotoUrl(reader.result);
+      try {
+        const compressedBase64 = await compressImage(file, 900, 600, 0.75);
+        if (compressedBase64) {
+          setNewPhotoUrl(compressedBase64);
           if (!newPhotoTitle) {
             setNewPhotoTitle(file.name.replace(/\.[^/.]+$/, ''));
           }
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        console.warn('Failed to compress home photo:', err);
+      }
     }
   };
 

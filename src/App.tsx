@@ -17,7 +17,7 @@ import { MonthlyCalendarView } from './components/MonthlyCalendarView';
 import { AuthPortalModal } from './components/AuthPortalModal';
 import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
-import { loadProfilesFromStorage, saveProfilesToStorage } from './utils/storage';
+import { loadProfilesFromStorage, saveProfilesToStorage, loadSiteSettingsFromStorage, saveSiteSettingsToStorage } from './utils/storage';
 import { isAnyAdmin } from './utils/roles';
 import { normalizeGroupName, migrateProfilesGroups } from './utils/groupUtils';
 import {
@@ -96,31 +96,7 @@ function MainApp() {
   }, []);
 
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
-    try {
-      const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.videoUrl && parsed.aboutUs) {
-          // Sanitize any legacy 'Syria' keys from currentLeadersOfTheMonth and history
-          if (parsed.currentLeadersOfTheMonth) {
-            delete parsed.currentLeadersOfTheMonth['Syria'];
-            delete parsed.currentLeadersOfTheMonth['syria'];
-          }
-          if (Array.isArray(parsed.leaderOfTheMonthHistory)) {
-            parsed.leaderOfTheMonthHistory = parsed.leaderOfTheMonthHistory.filter(
-              (h: any) => h.city !== 'Syria' && h.city !== 'syria'
-            );
-          }
-          if (!parsed.contactUs) {
-            parsed.contactUs = DEFAULT_SITE_SETTINGS.contactUs;
-          }
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load site settings:', e);
-    }
-    return DEFAULT_SITE_SETTINGS;
+    return loadSiteSettingsFromStorage(DEFAULT_SITE_SETTINGS, SETTINGS_STORAGE_KEY);
   });
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
@@ -238,13 +214,9 @@ function MainApp() {
     saveVisitPassesToStorage(visitPasses);
   }, [visitPasses]);
 
-  // Save siteSettings to localStorage whenever updated
+  // Save siteSettings to localStorage whenever updated safely with quota protection
   useEffect(() => {
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(siteSettings));
-    } catch (e) {
-      console.error('Failed to save site settings:', e);
-    }
+    saveSiteSettingsToStorage(siteSettings, SETTINGS_STORAGE_KEY);
   }, [siteSettings]);
 
   // Save admin mode state
