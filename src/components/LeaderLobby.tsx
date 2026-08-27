@@ -8,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { isAnyAdmin } from '../utils/roles';
 import { canUserVisitProfile, getVisitPassForUser } from '../utils/visitPermissions';
 import { getExecutiveBiography } from '../utils/executiveBiography';
+import { normalizeGroupName, sortGroupNames } from '../utils/groupUtils';
 
 interface LeaderLobbyProps {
   profiles: LeaderProfile[];
@@ -57,8 +58,8 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
   const availableGovernorates: string[] = Array.from(
     new Set(profiles.map((p) => (p.city && p.city !== 'Syria' ? p.city : 'Aleppo')).filter(Boolean) as string[])
   );
-  const availableGroups = Array.from(
-    new Set(profiles.map((p) => p.group).filter(Boolean) as string[])
+  const availableGroups = sortGroupNames(
+    Array.from(new Set(profiles.map((p) => normalizeGroupName(p.group)).filter(Boolean) as string[]))
   );
 
   const govMapAr: Record<string, string> = {
@@ -80,17 +81,18 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
 
   const filteredProfiles = profiles.filter((p) => {
     const nameStr = p.fullName || `${p.name} ${p.surname}`;
+    const normalizedProfileGroup = normalizeGroupName(p.group);
     const matchesSearch =
       !searchQuery.trim() ||
       nameStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.group && p.group.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (normalizedProfileGroup && normalizedProfileGroup.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (p.city && p.city.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (p.churchOrMinistry && p.churchOrMinistry.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const leaderGov = p.city && p.city !== 'Syria' ? p.city : 'Aleppo';
     const matchesGov = selectedGovernorate === 'all' || leaderGov === selectedGovernorate;
-    const matchesGroup = selectedGroup === 'all' || p.group === selectedGroup;
+    const matchesGroup = selectedGroup === 'all' || normalizedProfileGroup === selectedGroup;
 
     return matchesSearch && matchesGov && matchesGroup;
   });
@@ -368,7 +370,15 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                           {/* Group */}
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 border border-[#3AA5AF]/40 text-[#073D55] text-[10px] sm:text-[11px] font-bold uppercase rounded-md bg-[#E6F4F6] font-mono shadow-2xs">
                             <span className="material-symbols-outlined text-xs text-[#3AA5AF]">groups</span>
-                            <span>{p.group ? (isAr ? `المجموعة ${p.group}` : p.group.toUpperCase().startsWith('G') ? p.group : `Group ${p.group}`) : (isAr ? 'بدون مجموعة' : 'NO GROUP')}</span>
+                            <span>
+                              {p.group
+                                ? isAr
+                                  ? `المجموعة ${normalizeGroupName(p.group)}`
+                                  : normalizeGroupName(p.group)
+                                : isAr
+                                ? 'بدون مجموعة'
+                                : 'NO GROUP'}
+                            </span>
                           </span>
 
                           {/* City */}

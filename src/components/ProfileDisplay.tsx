@@ -42,6 +42,7 @@ import { getExecutiveBiography } from '../utils/executiveBiography';
 import { copyToClipboard } from '../utils/clipboard';
 import { VisitAccessGate } from './VisitAccessGate';
 import { InviteVisitModal } from './InviteVisitModal';
+import { normalizeGroupName } from '../utils/groupUtils';
 
 interface ProfileDisplayProps {
   profile: LeaderProfile;
@@ -537,9 +538,15 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                       {fullName}
                     </h1>
 
-                    <p className="text-xs text-[#778C8E] font-semibold flex items-center justify-center gap-1.5">
+                    <p className="text-xs text-[#778C8E] font-semibold flex items-center justify-center gap-1.5 font-mono">
                       <span className="material-symbols-outlined text-base text-[#3AA5AF]">groups</span>
-                      <span>{profile.group ? `Group ${profile.group}` : 'LEAP Leader'}</span>
+                      <span>
+                        {profile.group
+                          ? isAr
+                            ? `المجموعة ${normalizeGroupName(profile.group)}`
+                            : normalizeGroupName(profile.group)
+                          : 'LEAP Leader'}
+                      </span>
                     </p>
 
                     {/* Role Badge if assigned */}

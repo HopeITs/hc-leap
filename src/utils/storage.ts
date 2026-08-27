@@ -1,11 +1,13 @@
 import { LeaderProfile } from '../types';
 import { calculateProfileCompleteness } from './completeness';
 import { captureError, captureWarning } from './errorTracker';
+import { normalizeGroupName } from './groupUtils';
 
 /**
  * Validate and sanitize individual profile structure to prevent silent crashes
  */
 function sanitizeProfile(raw: any, fallbackId: string): LeaderProfile {
+  const normalizedGroup = normalizeGroupName(raw.group) || 'G01';
   return {
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : fallbackId,
     name: raw.name || raw.fullName?.split(' ')[0] || 'Leader',
@@ -22,7 +24,7 @@ function sanitizeProfile(raw: any, fallbackId: string): LeaderProfile {
     mobileWhatsapp: raw.mobileWhatsapp || '',
     nationalId: raw.nationalId || '',
     photo: typeof raw.photo === 'string' ? raw.photo : '',
-    group: raw.group || 'G1',
+    group: normalizedGroup,
     role: raw.role || 'leader',
     status: raw.status || 'Approved',
     completionPercentage: typeof raw.completionPercentage === 'number' ? raw.completionPercentage : 0,

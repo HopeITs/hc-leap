@@ -19,11 +19,13 @@ import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { loadProfilesFromStorage, saveProfilesToStorage } from './utils/storage';
 import { isAnyAdmin } from './utils/roles';
+import { normalizeGroupName, migrateProfilesGroups } from './utils/groupUtils';
 import {
   getCurrentSession,
   saveCurrentSession,
   clearCurrentSession,
   promoteUserRole,
+  updateAccountStatus,
   AuthSession,
 } from './utils/authManager';
 import {
@@ -62,7 +64,9 @@ function MainApp() {
   });
 
   const [profiles, setProfiles] = useState<LeaderProfile[]>(() => {
-    return loadProfilesFromStorage(PROFILES_STORAGE_KEY, INITIAL_PROFILES);
+    const loaded = loadProfilesFromStorage(PROFILES_STORAGE_KEY, INITIAL_PROFILES);
+    const { profiles: migratedProfiles } = migrateProfilesGroups(loaded);
+    return migratedProfiles;
   });
 
   const [visitPasses, setVisitPasses] = useState<ProfileVisitPass[]>(() => {
@@ -349,6 +353,12 @@ function MainApp() {
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) || profiles[0] || null;
 
+  const isCurrentAccountPending =
+    !isAdmin &&
+    !isAnyAdmin(userRole) &&
+    ((authSession && authSession.status === 'Pending Approval') ||
+      (activeProfile && activeProfile.id === loggedInLeaderId && activeProfile.status === 'Pending Approval'));
+
   // Registration handler for first-time sign-up
   const handleRegisterComplete = (newProfile: LeaderProfile) => {
     setProfiles((prev) => [newProfile, ...prev]);
@@ -357,24 +367,33 @@ function MainApp() {
     setActiveTab('profile-view'); // Redirect to profile view showing Pending Admin Approval status
   };
 
-  // Approve a leader profile
+  // Approve a leader profile (Owner or Admin action)
   const handleApproveProfile = (id: string) => {
     setProfiles((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status: 'Approved' } : p))
     );
+    updateAccountStatus(id, 'Approved');
+    if (authSession && authSession.profileId === id) {
+      setAuthSession({ ...authSession, status: 'Approved' });
+    }
   };
 
-  // Reject a leader profile
+  // Reject a leader profile (Owner or Admin action)
   const handleRejectProfile = (id: string) => {
     setProfiles((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status: 'Rejected' } : p))
     );
+    updateAccountStatus(id, 'Rejected');
+    if (authSession && authSession.profileId === id) {
+      setAuthSession({ ...authSession, status: 'Rejected' });
+    }
   };
 
   // Update a leader's group
   const handleUpdateProfileGroup = (id: string, group: string) => {
+    const normalizedGroup = normalizeGroupName(group);
     setProfiles((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, group } : p))
+      prev.map((p) => (p.id === id ? { ...p, group: normalizedGroup } : p))
     );
   };
 
@@ -391,8 +410,12 @@ function MainApp() {
 
   // Profile Wizard Save Handler
   const handleSaveProfile = (updatedProfile: LeaderProfile, completeAndNavigate = false) => {
+    const normalizedProfile = {
+      ...updatedProfile,
+      group: normalizeGroupName(updatedProfile.group) || 'G01',
+    };
     setProfiles((prev) =>
-      prev.map((p) => (p.id === updatedProfile.id ? updatedProfile : p))
+      prev.map((p) => (p.id === normalizedProfile.id ? normalizedProfile : p))
     );
     if (completeAndNavigate) {
       setActiveTab('profile-view');
@@ -551,6 +574,23 @@ function MainApp() {
           >
             ✕
           </button>
+        </div>
+      )}
+
+      {/* Pending Account Approval Banner for Logged-In Users */}
+      {isCurrentAccountPending && (
+        <div className="bg-amber-100 border-b-2 border-amber-400 px-4 py-2.5 text-xs text-amber-950 flex items-center justify-between shadow-xs animate-fade-in font-medium">
+          <div className="flex items-center gap-2.5 max-w-4xl mx-auto">
+            <span className="material-symbols-outlined text-amber-700 text-base shrink-0">hourglass_top</span>
+            <span>
+              {isAr
+                ? 'حسابك بانتظار موافقة المالك الرئيسي أو المشرفين. سيتم تفعيل كامل الصلاحيات والنشر في الدليل فور المراجعة والاعتماد.'
+                : 'Your account is currently pending review & approval by the Program Owner or Administrator. Full directory access will be activated once approved.'}
+            </span>
+          </div>
+          <span className="px-2 py-0.5 bg-amber-200 border border-amber-300 text-amber-900 text-[10px] font-black uppercase rounded shrink-0 hidden sm:inline-block">
+            {isAr ? 'قيد المراجعة' : 'Pending Approval'}
+          </span>
         </div>
       )}
 

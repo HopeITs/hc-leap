@@ -15,6 +15,7 @@ import {
   isAnyAdmin,
 } from '../utils/roles';
 import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccount';
+import { normalizeGroupName, migrateGroupList, sortGroupNames } from '../utils/groupUtils';
 
 interface AdminApprovalViewProps {
   profiles: LeaderProfile[];
@@ -189,16 +190,19 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return migrateGroupList(parsed);
+        }
       }
     } catch (e) {
       console.error('Failed to load groups:', e);
     }
-    const existing = Array.from(new Set(profiles.map((p) => p.group).filter(Boolean) as string[]));
-    return Array.from(new Set(['G01', 'G02', 'G03', ...existing]));
+    const existing = profiles.map((p) => p.group).filter(Boolean) as string[];
+    return migrateGroupList(existing);
   });
 
   const [newGroupName, setNewGroupName] = useState('');
+  const [groupFeedbackNotice, setGroupFeedbackNotice] = useState<string | null>(null);
 
   // Video Settings Local Form State
   const [videoInput, setVideoInput] = useState(siteSettings.videoUrl);
@@ -239,21 +243,37 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
   const handleCreateGroup = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = newGroupName.trim().toUpperCase();
-    if (!trimmed) return;
-    if (groups.includes(trimmed)) {
-      alert(`Group "${trimmed}" already exists.`);
+    const rawInput = newGroupName.trim();
+    if (!rawInput) return;
+
+    const normalized = normalizeGroupName(rawInput);
+    if (!normalized) return;
+
+    if (groups.includes(normalized)) {
+      const msg = isAr
+        ? `المجموعة "${normalized}" موجودة مسبقاً (تمت مطابقة الصيغة المعيارية G00).`
+        : `Group "${normalized}" already exists (standardized to G00 format).`;
+      setGroupFeedbackNotice(msg);
+      setTimeout(() => setGroupFeedbackNotice(null), 4000);
       return;
     }
-    setGroups([...groups, trimmed]);
+
+    const updated = migrateGroupList([...groups, normalized]);
+    setGroups(updated);
     setNewGroupName('');
+    const successMsg = isAr
+      ? `تم إنشاء المجموعة المعيارية "${normalized}" بنجاح!`
+      : `Created standardized group "${normalized}" successfully!`;
+    setGroupFeedbackNotice(successMsg);
+    setTimeout(() => setGroupFeedbackNotice(null), 3500);
   };
 
   const handleDeleteGroup = (groupToDelete: string) => {
-    if (confirm(`Are you sure you want to delete group "${groupToDelete}"? Leaders in this group will become unassigned.`)) {
-      setGroups(groups.filter((g) => g !== groupToDelete));
+    const normalizedToDelete = normalizeGroupName(groupToDelete);
+    if (confirm(`Are you sure you want to delete group "${normalizedToDelete}"? Leaders in this group will become unassigned.`)) {
+      setGroups(groups.filter((g) => g !== normalizedToDelete));
       profiles.forEach((p) => {
-        if (p.group === groupToDelete) {
+        if (normalizeGroupName(p.group) === normalizedToDelete) {
           onUpdateProfileGroup(p.id, '');
         }
       });
@@ -2163,34 +2183,43 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span className="material-symbols-outlined text-[#3AA5AF]">groups</span>
-                  <span>Group Creation & Assignment</span>
+                  <span>{isAr ? 'إدارة وإنشاء المجموعات القيادية' : 'Group Creation & Cohort Assignment'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  Define cohorts/groups (e.g., G01, G02) and assign leaders to organize directory rosters.
+                  {isAr
+                    ? 'صيغة المجموعات معيارية دائماً بتنسيق G00 (مثال: G00، G01، G02). سيتم دمج أي اسم مثل G1 تلقائياً مع G01.'
+                    : 'Group names strictly follow the standardized G00 format (e.g., G00, G01, G02). Names like G1 are automatically merged with G01.'}
                 </p>
               </div>
 
-              <form onSubmit={handleCreateGroup} className="flex items-center gap-2 shrink-0">
-                <input
-                  type="text"
-                  placeholder="e.g. G01, G02, G03"
-                  value={newGroupName}
-                  onChange={(e) => setNewGroupName(e.target.value)}
-                  className="px-3.5 py-2 border border-[#073D55]/20 rounded-xl text-xs font-bold font-mono uppercase bg-[#F4FAFC] text-[#073D55] focus:outline-none focus:border-[#3AA5AF] w-40 md:w-52"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1 shadow-xs"
-                >
-                  <span className="material-symbols-outlined text-sm">add</span>
-                  <span>Create Group</span>
-                </button>
-              </form>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <form onSubmit={handleCreateGroup} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="e.g. G01, G02 (G00)"
+                    value={newGroupName}
+                    onChange={(e) => setNewGroupName(e.target.value)}
+                    className="px-3.5 py-2 border border-[#073D55]/20 rounded-xl text-xs font-bold font-mono uppercase bg-[#F4FAFC] text-[#073D55] focus:outline-none focus:border-[#3AA5AF] w-44 md:w-56"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-sm">add</span>
+                    <span>{isAr ? 'إنشاء مجموعة' : 'Create Group'}</span>
+                  </button>
+                </form>
+                {groupFeedbackNotice && (
+                  <p className="text-[11px] font-bold text-[#3AA5AF] animate-fade-in">
+                    {groupFeedbackNotice}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
               {groups.map((g) => {
-                const assignedLeaders = profiles.filter((p) => p.group === g);
+                const assignedLeaders = profiles.filter((p) => normalizeGroupName(p.group) === g);
                 return (
                   <div
                     key={g}
@@ -2202,7 +2231,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       </span>
                       <button
                         onClick={() => handleDeleteGroup(g)}
-                        className="text-[#778C8E] hover:text-rose-600 transition-colors p-1 rounded-lg hover:bg-rose-50"
+                        className="text-[#778C8E] hover:text-rose-600 transition-colors p-1 rounded-lg hover:bg-rose-50 cursor-pointer"
                         title={`Delete group ${g}`}
                       >
                         <span className="material-symbols-outlined text-lg">delete</span>
@@ -2210,7 +2239,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     </div>
 
                     <p className="text-xs text-[#778C8E] mb-3 font-semibold">
-                      {assignedLeaders.length} Leader{assignedLeaders.length !== 1 ? 's' : ''} Assigned
+                      {assignedLeaders.length} {isAr ? 'قائد معين' : `Leader${assignedLeaders.length !== 1 ? 's' : ''} Assigned`}
                     </p>
 
                     <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
@@ -2222,7 +2251,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           </div>
                         ))
                       ) : (
-                        <p className="text-[11px] text-[#778C8E]">No leaders in this group.</p>
+                        <p className="text-[11px] text-[#778C8E]">{isAr ? 'لا يوجد قادة في هذه المجموعة بعد.' : 'No leaders in this group.'}</p>
                       )}
                     </div>
                   </div>

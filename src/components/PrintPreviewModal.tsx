@@ -1277,7 +1277,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                 <div className="text-right space-y-0.5 text-[9px] font-semibold" style={{ color: '#64748b' }}>
                                   <p>{isAr ? 'تاريخ التصدير:' : 'Print Date:'} <span className="font-bold" style={{ color: '#073D55' }}>{printDate}</span></p>
                                   <p>{isAr ? 'الحالة:' : 'Status:'} <span className="font-bold" style={{ color: '#0284c7' }}>{profile.status || 'Active'}</span></p>
-                                  <p>{isAr ? 'المجموعة:' : 'Group:'} <span className="font-bold" style={{ color: '#073D55' }}>{profile.group || 'G02'}</span></p>
+                                  <p>{isAr ? 'المجموعة:' : 'Group:'} <span className="font-bold" style={{ color: '#073D55' }}>{profile.group || 'G01'}</span></p>
                                 </div>
                               </div>
                             </div>
@@ -1366,7 +1366,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                   <div>
                                     <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الدفعة والمجموعة' : 'Cohort & Group'}</span>
                                     <span className="font-bold text-[10px]" style={{ color: '#073D55' }}>
-                                      {profile.cohort || 'LEAP Batch'} - {profile.group || 'G02'}
+                                      {profile.cohort || 'LEAP Batch'} - {profile.group || 'G01'}
                                     </span>
                                   </div>
                                 </div>

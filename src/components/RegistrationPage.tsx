@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { PUBLIC_REGISTRATION_ROLES, getRoleDefinition } from '../utils/roles';
 import { LeaderAvatar, GhostAvatar } from './GhostAvatar';
 import { compressImage } from '../utils/imageCompressor';
+import { registerNewAccount } from '../utils/authManager';
 
 interface RegistrationPageProps {
   onRegisterComplete: (profile: LeaderProfile) => void;
@@ -103,12 +104,32 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
     if (!validate()) return;
 
     const fullName = `${formData.name} ${formData.surname}`.trim();
+    const newId = `lead-${Date.now()}`;
+
+    // Auto-create registered auth account for this user
+    const usernameCandidate =
+      formData.email.split('@')[0]?.replace(/[^a-zA-Z0-9_]/g, '_') || `user_${Date.now()}`;
+    registerNewAccount({
+      name: formData.name.trim(),
+      surname: formData.surname.trim(),
+      fullName,
+      username: usernameCandidate,
+      email: formData.email.trim(),
+      password: 'password123',
+      role: formData.role,
+      city: formData.city,
+      mobileWhatsapp: formData.mobileWhatsapp.trim(),
+      nationalId: formData.nationalId.trim(),
+      status: 'Pending Approval',
+    });
 
     const newProfile: LeaderProfile = {
-      id: `lead-${Date.now()}`,
+      id: newId,
       ...formData,
       fullName,
       status: 'Pending Approval',
+      cohort: '2026 Leadership Cohort',
+      group: 'G01',
       completionPercentage: formData.role === 'leader' ? 100 : 0,
       createdAt: new Date().toISOString().split('T')[0],
       updatedAt: new Date().toISOString().split('T')[0],

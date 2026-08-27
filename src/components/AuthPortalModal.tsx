@@ -46,6 +46,13 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
   const [signupSuccess, setSignupSuccess] = useState('');
   const [signupLoading, setSignupLoading] = useState(false);
 
+  // Dedicated Pending Approval Confirmation State
+  const [pendingConfirmation, setPendingConfirmation] = useState<{
+    profile: LeaderProfile;
+    session: AuthSession;
+    username: string;
+  } | null>(null);
+
   if (!isOpen) return null;
 
   const handleLoginSubmit = (e: React.FormEvent) => {
@@ -124,7 +131,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
         return;
       }
 
-      // Create new LeaderProfile
+      // Create new LeaderProfile with status 'Pending Approval'
       const newProfile: LeaderProfile = {
         id: regResult.account.id,
         name: signupName.trim(),
@@ -145,7 +152,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
         nationalId: '',
         mobileWhatsapp: signupMobile.trim(),
         role: signupRole,
-        status: signupRole === 'guest' ? 'Approved' : 'Pending Approval',
+        status: 'Pending Approval',
         cohort: '2026 Leadership Cohort',
         group: 'G01',
         completionPercentage: 15,
@@ -153,18 +160,14 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
         updatedAt: new Date().toISOString().split('T')[0],
       };
 
-      setSignupSuccess(
-        isAr
-          ? 'تم إنشاء الحساب بنجاح! جاري تسجيل الدخول...'
-          : 'Account created successfully! Logging you in...'
-      );
-
-      setTimeout(() => {
-        const authResult = authenticateUser(signupUsername.trim(), signupPassword.trim());
-        if (authResult.success && authResult.session) {
-          onAuthSuccess(authResult.session, newProfile);
-        }
-      }, 500);
+      const authResult = authenticateUser(signupUsername.trim(), signupPassword.trim());
+      if (authResult.success && authResult.session) {
+        setPendingConfirmation({
+          profile: newProfile,
+          session: authResult.session,
+          username: signupUsername.trim(),
+        });
+      }
     }, 250);
   };
 
@@ -206,47 +209,127 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
             </button>
           </div>
 
-          {/* Navigation Tabs (Login / Sign Up) */}
-          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/10 relative z-10">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('login');
-                setLoginError('');
-              }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'login'
-                  ? 'bg-[#3AA5AF] text-[#073D55] shadow-md font-black'
-                  : 'bg-white/10 text-slate-200 hover:bg-white/15'
-              }`}
-            >
-              <span className="material-symbols-outlined text-base">login</span>
-              <span>{isAr ? 'تسجيل الدخول' : 'Log In'}</span>
-            </button>
+          {/* Navigation Tabs (Login / Sign Up) - hidden if showing pending confirmation */}
+          {!pendingConfirmation && (
+            <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/10 relative z-10">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('login');
+                  setLoginError('');
+                }}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'login'
+                    ? 'bg-[#3AA5AF] text-[#073D55] shadow-md font-black'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">login</span>
+                <span>{isAr ? 'تسجيل الدخول' : 'Log In'}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('signup');
-                setSignupError('');
-                setSignupSuccess('');
-              }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'signup'
-                  ? 'bg-[#3AA5AF] text-[#073D55] shadow-md font-black'
-                  : 'bg-white/10 text-slate-200 hover:bg-white/15'
-              }`}
-            >
-              <span className="material-symbols-outlined text-base">person_add</span>
-              <span>{isAr ? 'إنشاء حساب جديد' : 'Sign Up (Create Account)'}</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('signup');
+                  setSignupError('');
+                  setSignupSuccess('');
+                }}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'signup'
+                    ? 'bg-[#3AA5AF] text-[#073D55] shadow-md font-black'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">person_add</span>
+                <span>{isAr ? 'إنشاء حساب جديد' : 'Sign Up (Create Account)'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-4 bg-slate-50/60 grow">
-          {/* TAB 1: LOG IN */}
-          {activeTab === 'login' && (
+          {/* CONFIRMATION SCREEN: PENDING ADMIN APPROVAL */}
+          {pendingConfirmation ? (
+            <div className="space-y-5 animate-fade-in">
+              <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-amber-950 space-y-3 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-700 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-2xl">hourglass_top</span>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55]">
+                        {isAr ? 'تم استلام طلب التسجيل بنجاح' : 'Registration Received Successfully'}
+                      </h3>
+                      <span className="px-2.5 py-0.5 bg-amber-200 border border-amber-300 text-amber-900 text-[10px] font-black rounded-md uppercase tracking-wider">
+                        {isAr ? 'بانتظار موافقة الإدارة' : 'Pending Admin Approval'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-amber-900 mt-1 leading-relaxed">
+                      {isAr
+                        ? 'وفقاً لسياسة البرنامج، تتطلب جميع الحسابات الجديدة مراجعة واعتماداً من المالك الرئيسي أو المشرفين قبل نشر الملف أو تفعيل الصلاحيات الكاملة.'
+                        : 'For security and compliance, all new sign-ups require review and approval from the Program Owner or Center Administrator before full active directory access is unlocked.'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Summary Details */}
+                <div className="bg-white/80 rounded-xl p-3.5 border border-amber-200 text-xs space-y-2 mt-2 font-mono">
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span className="font-sans font-bold">{isAr ? 'الاسم الكامل:' : 'Full Name:'}</span>
+                    <span className="font-bold text-[#073D55]">{pendingConfirmation.profile.fullName}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span className="font-sans font-bold">{isAr ? 'اسم المستخدم:' : 'Username:'}</span>
+                    <span className="text-[#3AA5AF] font-bold">{pendingConfirmation.username}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span className="font-sans font-bold">{isAr ? 'البريد الإلكتروني:' : 'Email:'}</span>
+                    <span>{pendingConfirmation.profile.email}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span className="font-sans font-bold">{isAr ? 'الدور المطلوب:' : 'Requested Role:'}</span>
+                    <span className="px-2 py-0.5 bg-slate-100 rounded text-slate-800 font-sans font-bold">
+                      {getRoleDefinition(pendingConfirmation.profile.role).titleEn}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span className="font-sans font-bold">{isAr ? 'المجموعة الأولية:' : 'Initial Group:'}</span>
+                    <span className="font-bold text-slate-800">{pendingConfirmation.profile.group || 'G01'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAuthSuccess(pendingConfirmation.session, pendingConfirmation.profile);
+                    setPendingConfirmation(null);
+                  }}
+                  className="w-full py-3 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-base">visibility</span>
+                  <span>{isAr ? 'معاينة الملف الشخصي (وضع الانتظار)' : 'Preview Profile (Pending Mode)'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingConfirmation(null);
+                    setActiveTab('login');
+                    setSignupSuccess('');
+                  }}
+                  className="w-full py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+                >
+                  {isAr ? 'العودة إلى شاشة تسجيل الدخول' : 'Return to Login Screen'}
+                </button>
+              </div>
+            </div>
+          ) : activeTab === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4 animate-fade-in">
               {/* Username or Email */}
               <div>
@@ -334,10 +417,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                 </button>
               </div>
             </form>
-          )}
-
-          {/* TAB 2: SIGN UP */}
-          {activeTab === 'signup' && (
+          ) : (
             <form onSubmit={handleSignupSubmit} className="space-y-3.5 animate-fade-in">
               <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 text-xs text-[#073D55] space-y-1">
                 <div className="font-bold flex items-center gap-1.5 text-[#073D55]">

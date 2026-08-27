@@ -15,6 +15,7 @@ import {
 import { LeaderProfile } from '../types';
 import { calculateProfileCompleteness } from '../utils/completeness';
 import { LeaderAvatar } from './GhostAvatar';
+import { normalizeGroupName, sortGroupNames } from '../utils/groupUtils';
 
 interface AdminDashboardProps {
   profiles: LeaderProfile[];
@@ -24,9 +25,11 @@ interface AdminDashboardProps {
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups }) => {
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>('All');
 
+  const normalizedGroups = sortGroupNames(Array.from(new Set(groups.map(normalizeGroupName).filter(Boolean))));
+
   // Compute stats per group for Stacked / Grouped Bar Chart
-  const groupChartData = groups.map((g) => {
-    const groupProfiles = profiles.filter((p) => (p.group || 'Unassigned') === g);
+  const groupChartData = normalizedGroups.map((g) => {
+    const groupProfiles = profiles.filter((p) => (normalizeGroupName(p.group) || 'Unassigned') === g);
     const approved = groupProfiles.filter(
       (p) => p.status === 'Approved' || p.status === 'Completed'
     ).length;
@@ -43,8 +46,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
   });
 
   // Include an "Unassigned" row if there are profiles with no group
-  const unassignedProfiles = profiles.filter((p) => !p.group);
-  if (unassignedProfiles.length > 0 && !groups.includes('Unassigned')) {
+  const unassignedProfiles = profiles.filter((p) => !normalizeGroupName(p.group));
+  if (unassignedProfiles.length > 0 && !normalizedGroups.includes('Unassigned')) {
     groupChartData.push({
       groupName: 'Unassigned',
       Approved: unassignedProfiles.filter(
@@ -95,8 +98,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
     selectedGroupFilter === 'All'
       ? profiles
       : selectedGroupFilter === 'Unassigned'
-      ? profiles.filter((p) => !p.group)
-      : profiles.filter((p) => p.group === selectedGroupFilter);
+      ? profiles.filter((p) => !normalizeGroupName(p.group))
+      : profiles.filter((p) => normalizeGroupName(p.group) === selectedGroupFilter);
 
   return (
     <div className="space-y-8 animate-fade-in font-['Be_Vietnam_Pro']">
@@ -179,7 +182,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                 className="text-xs font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#3AA5AF]"
               >
                 <option value="All">All Groups</option>
-                {groups.map((g) => (
+                {normalizedGroups.map((g) => (
                   <option key={g} value={g}>
                     {g}
                   </option>
@@ -416,7 +419,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                     <td className="p-3 font-semibold">{p.city}</td>
                     <td className="p-3 text-[#778C8E]">{p.cohort || 'Cohort 2024'}</td>
                     <td className="p-3 font-mono font-bold text-[#3AA5AF]">
-                      {p.group || 'Unassigned'}
+                      {normalizeGroupName(p.group) || 'Unassigned'}
                     </td>
                     <td className="p-3">
                       <span
