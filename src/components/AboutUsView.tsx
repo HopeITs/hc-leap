@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SiteSettings } from '../types';
 import { DEFAULT_SITE_SETTINGS, formatYouTubeEmbedUrl } from '../data/defaultSettings';
 import { LeapLogoSvg } from './LeapLogoSvg';
@@ -77,6 +77,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
 
   const rawVideoUrl = siteSettings?.videoUrl || DEFAULT_SITE_SETTINGS.videoUrl;
   const videoSrc = formatYouTubeEmbedUrl(rawVideoUrl);
+  const [loadedVideo, setLoadedVideo] = useState<string | null>(null);
 
   return (
     <div className="w-full max-w-[1280px] mx-auto px-4 md:px-8 py-8 space-y-8 font-['Be_Vietnam_Pro'] animate-fade-in">
@@ -128,14 +129,23 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
         {/* Left: Embedded Video Player (Strict 16:9 Aspect Ratio) */}
         <div className="lg:col-span-6 flex flex-col">
           <div className="w-full aspect-video rounded-2xl overflow-hidden border border-[#073D55]/15 shadow-sm bg-black">
-            <iframe
+            {loadedVideo === videoSrc ? <iframe
               src={videoSrc}
               title="LEAP Leadership Presentation Video"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
               className="w-full h-full border-0 block"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-            />
+            /> : <button type="button" onClick={() => setLoadedVideo(videoSrc)}
+              className="w-full h-full p-6 text-white flex flex-col items-center justify-center gap-3 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#3AA5AF]">
+              <span className="text-lg font-bold">{isAr ? 'تحميل فيديو التعريف ببرنامج LEAP' : 'Load LEAP introduction video'}</span>
+              <span className="text-sm">{isAr ? 'سيتم الاتصال بخدمة YouTube الخارجية.' : 'Connects to the external YouTube service.'}</span>
+            </button>}
           </div>
+          <a href={videoSrc} target="_blank" rel="noopener noreferrer" className="text-sm underline p-2 text-[#073D55]">
+            {isAr ? 'إذا تعذر تشغيل الفيديو، افتحه في نافذة جديدة' : 'Video unavailable? Open it in a new tab'}
+          </a>
         </div>
 
         {/* Right: Program Brief & Space for Growth - Exact Same Total Height as 16:9 Video */}

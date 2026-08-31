@@ -7,6 +7,7 @@ import { QuotesSlider } from './QuotesSlider';
 import { LeapLogoSvg } from './LeapLogoSvg';
 import { CalendarHighlightsCard } from './CalendarHighlightsCard';
 import { useLanguage } from '../context/LanguageContext';
+import { ResilientImage } from './ResilientImage';
 
 interface LandingHomePageProps {
   profiles: LeaderProfile[];
@@ -47,9 +48,10 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
   const welcomeMessage = isAr
     ? 'مرحباً بكم في منصة LEAP الرسمية. نحن مكرسون لإعداد وتنمية جيل جديد من القادة المسيحيين السوريين المرتكزين على خادميّة القيادة، والإيمان الأصيل، والرؤية الاستراتيجية، والأثر المجتمعي المستدام في سوريا وخارجها.'
     : (settings.homeWelcomeMessage || DEFAULT_SITE_SETTINGS.homeWelcomeMessage);
-  const photos = settings.homePhotos && settings.homePhotos.length > 0 ? settings.homePhotos : (DEFAULT_SITE_SETTINGS.homePhotos || []);
+  const photos = settings.homePhotos ?? DEFAULT_SITE_SETTINGS.homePhotos ?? [];
 
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const safePhotoIndex = Math.max(0, Math.min(activePhotoIdx, photos.length - 1));
   const [lightboxPhotoUrl, setLightboxPhotoUrl] = useState<string | null>(null);
 
   const getCityLabel = (city: string) => {
@@ -132,7 +134,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
     citation?: string
   ) => {
     if (!p) return;
-    if (p.status !== 'Approved' && p.status !== 'Completed') return;
+    if (p.status !== 'Approved') return;
     if (seenLeaderIds.has(p.id)) return; // Strictly no duplicate leaders
 
     const canonicalGov = resolveGovernorate(rawGov, p.city);
@@ -162,7 +164,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
     const profileId = settings.currentLeadersOfTheMonth?.[gov];
     if (profileId) {
       const p = profiles.find(
-        (prof) => prof.id === profileId && (prof.status === 'Approved' || prof.status === 'Completed')
+        (prof) => prof.id === profileId && (prof.status === 'Approved')
       );
       if (p) {
         const historyItem = settings.leaderOfTheMonthHistory?.find(
@@ -185,7 +187,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
       const canonical = resolveGovernorate(govKey);
       if (profileId && canonical && canonical !== 'Syria') {
         const p = profiles.find(
-          (prof) => prof.id === profileId && (prof.status === 'Approved' || prof.status === 'Completed')
+          (prof) => prof.id === profileId && (prof.status === 'Approved')
         );
         if (p) {
           const historyItem = settings.leaderOfTheMonthHistory?.find(
@@ -209,7 +211,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
       .filter((h) => h.isCurrent)
       .forEach((h) => {
         const p = profiles.find(
-          (prof) => prof.id === h.profileId && (prof.status === 'Approved' || prof.status === 'Completed')
+          (prof) => prof.id === h.profileId && (prof.status === 'Approved')
         );
         if (p) {
           const validGov = resolveGovernorate(h.city, p.city);
@@ -225,11 +227,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
     const aleppoLeader =
       profiles.find(
         (p) =>
-          (p.status === 'Approved' || p.status === 'Completed') &&
+          (p.status === 'Approved') &&
           p.city === 'Aleppo' &&
           (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent) || p.id === 'lead-owner-hcct')
       ) ||
-      profiles.find((p) => (p.status === 'Approved' || p.status === 'Completed') && p.city === 'Aleppo');
+      profiles.find((p) => (p.status === 'Approved') && p.city === 'Aleppo');
     if (aleppoLeader) {
       tryAddLeader('Aleppo', aleppoLeader);
     }
@@ -239,11 +241,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
     const homsLeader =
       profiles.find(
         (p) =>
-          (p.status === 'Approved' || p.status === 'Completed') &&
+          (p.status === 'Approved') &&
           p.city === 'Homs' &&
           (p.isCurrentLeaderOfTheMonth || p.leaderOfTheMonthBadges?.some((b) => b.isCurrent))
       ) ||
-      profiles.find((p) => (p.status === 'Approved' || p.status === 'Completed') && p.city === 'Homs');
+      profiles.find((p) => (p.status === 'Approved') && p.city === 'Homs');
     if (homsLeader) {
       tryAddLeader('Homs', homsLeader);
     }
@@ -334,15 +336,15 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
           {photos.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-8 relative group rounded-2xl overflow-hidden bg-[#073D55] border border-[#073D55]/10 aspect-video md:aspect-21/9 flex items-center justify-center shadow-md">
-                <img
-                  src={photos[activePhotoIdx].url}
-                  alt={photos[activePhotoIdx].title || 'LEAP Photo'}
+                <ResilientImage
+                  src={photos[safePhotoIndex].url}
+                  alt={photos[safePhotoIndex].title || 'LEAP Photo'}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
-                  onClick={() => setLightboxPhotoUrl(photos[activePhotoIdx].url)}
+                  onClick={() => setLightboxPhotoUrl(photos[safePhotoIndex].url)}
                 />
 
                 <button
-                  onClick={() => setLightboxPhotoUrl(photos[activePhotoIdx].url)}
+                  onClick={() => setLightboxPhotoUrl(photos[safePhotoIndex].url)}
                   className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80 cursor-pointer"
                   title="Expand Fullscreen"
                 >
@@ -352,11 +354,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                 {/* Overlay Caption */}
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white space-y-1">
                   <h3 className="font-['Cinzel'] font-bold text-base md:text-lg text-white drop-shadow-sm">
-                    {photos[activePhotoIdx].title || 'Community Highlight'}
+                    {photos[safePhotoIndex].title || 'Community Highlight'}
                   </h3>
-                  {photos[activePhotoIdx].caption && (
+                  {photos[safePhotoIndex].caption && (
                     <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
-                      {photos[activePhotoIdx].caption}
+                      {photos[safePhotoIndex].caption}
                     </p>
                   )}
                 </div>
@@ -378,12 +380,12 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       key={photo.id || idx}
                       onClick={() => setActivePhotoIdx(idx)}
                       className={`p-2 rounded-xl border flex items-center gap-3 transition-all text-start cursor-pointer ${
-                        idx === activePhotoIdx
+                        idx === safePhotoIndex
                           ? 'border-[#3AA5AF] bg-[#E6F4F6] ring-2 ring-[#3AA5AF]/30 shadow-xs'
                           : 'border-[#073D55]/10 bg-[#F4FAFC] hover:border-[#3AA5AF]/50 hover:bg-white'
                       }`}
                     >
-                      <img
+                      <ResilientImage
                         src={photo.url}
                         alt={photo.title || 'Thumbnail'}
                         className="w-12 h-12 rounded-lg object-cover shrink-0 border border-[#073D55]/10"
@@ -524,7 +526,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">
-                      {profiles.filter((p) => p.status === 'Approved' || p.status === 'Completed').length}
+                      {profiles.filter((p) => p.status === 'Approved').length}
                     </span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
                       {isAr ? 'قادة معتمدون' : 'Published Leaders'}
@@ -597,7 +599,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               <span className="material-symbols-outlined text-2xl">close</span>
               <span>{isAr ? 'إغلاق' : 'Close'}</span>
             </button>
-            <img
+            <ResilientImage
               src={lightboxPhotoUrl}
               alt="Enlarged gallery photo"
               className="max-h-[85vh] w-auto object-contain rounded-xl shadow-2xl"

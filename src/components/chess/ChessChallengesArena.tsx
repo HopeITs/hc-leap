@@ -31,7 +31,7 @@ interface ChessChallengesArenaProps {
 
 export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   profiles,
-  currentUserId = 'lead-owner-hcct',
+  currentUserId = '',
   onStartGameWithOpponent,
 }) => {
   const { language } = useLanguage();
@@ -53,7 +53,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   const [challengeColor, setChallengeColor] = useState<'white' | 'black' | 'random'>('random');
   const [challengeSuccessMsg, setChallengeSuccessMsg] = useState<string | null>(null);
 
-  const currentUserProfile = profiles.find((p) => p.id === currentUserId) || profiles[0];
+  const currentUserProfile = profiles.find((p) => p.id === currentUserId);
 
   useEffect(() => {
     const handleSync = () => {
@@ -67,11 +67,15 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   // Send new challenge
   const handleSendChallenge = (e: React.FormEvent) => {
     e.preventDefault();
+    if(!currentUserProfile || currentUserProfile.status !== 'Approved') {
+      setChallengeSuccessMsg(isAr ? 'يلزم حساب موافق عليه لإرسال التحدي.' : 'An approved account is required to send a challenge.');
+      return;
+    }
 
     const targetLeader = profiles.find((p) => p.id === targetLeaderId);
     const newInvitation: ChessGameInvitation = {
       id: `inv-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      senderId: currentUserProfile?.id || 'leap-001',
+      senderId: currentUserProfile.id,
       senderName: currentUserProfile?.fullName || 'LEAP Leader',
       senderRole: currentUserProfile?.role,
       senderCity: currentUserProfile?.city,

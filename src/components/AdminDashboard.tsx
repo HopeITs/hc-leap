@@ -31,7 +31,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
   const groupChartData = normalizedGroups.map((g) => {
     const groupProfiles = profiles.filter((p) => (normalizeGroupName(p.group) || 'Unassigned') === g);
     const approved = groupProfiles.filter(
-      (p) => p.status === 'Approved' || p.status === 'Completed'
+      (p) => p.status === 'Approved'
     ).length;
     const pending = groupProfiles.filter((p) => p.status === 'Pending Approval').length;
     const rejected = groupProfiles.filter((p) => p.status === 'Rejected').length;
@@ -51,7 +51,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
     groupChartData.push({
       groupName: 'Unassigned',
       Approved: unassignedProfiles.filter(
-        (p) => p.status === 'Approved' || p.status === 'Completed'
+        (p) => p.status === 'Approved'
       ).length,
       Pending: unassignedProfiles.filter((p) => p.status === 'Pending Approval').length,
       Rejected: unassignedProfiles.filter((p) => p.status === 'Rejected').length,
@@ -61,7 +61,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
 
   // Compute status pie data
   const approvedCount = profiles.filter(
-    (p) => p.status === 'Approved' || p.status === 'Completed'
+    (p) => p.status === 'Approved'
   ).length;
   const pendingCount = profiles.filter((p) => p.status === 'Pending Approval').length;
   const rejectedCount = profiles.filter((p) => p.status === 'Rejected').length;
@@ -437,7 +437,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                     <td className="p-3 pr-4">
                       <span
                         className={`px-2.5 py-0.5 text-[10px] font-black uppercase rounded-full inline-block ${
-                          p.status === 'Approved' || p.status === 'Completed'
+                          p.status === 'Approved'
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : p.status === 'Pending Approval'
                             ? 'bg-amber-100 text-amber-800 border border-amber-300'

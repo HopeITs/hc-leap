@@ -94,7 +94,7 @@ export interface ChessMatchResult {
   winner: 'w' | 'b' | 'draw';
   winnerPlayerName?: string;
   resultScore: '1-0' | '0-1' | '1/2-1/2';
-  endReason: 'checkmate' | 'resignation' | 'timeout' | 'stalemate' | 'draw_agreement' | 'insufficient_material' | 'threefold_repetition';
+  endReason: 'checkmate' | 'resignation' | 'timeout' | 'stalemate' | 'draw_agreement' | 'insufficient_material' | 'threefold_repetition' | 'fifty_move_rule';
   reasonText: string;
   timeControl: ChessTimeControl;
   movesCount: number;

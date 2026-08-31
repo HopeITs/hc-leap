@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Chess, Square } from 'chess.js';
+import {cloneChess} from '../../utils/chessHistory';
+import {DeferredAction} from '../../utils/deferredAction';
 import confetti from 'canvas-confetti';
 import { ChessPuzzleChallenge } from '../../types/chess';
 import { ChessBoard } from './ChessBoard';
@@ -30,8 +32,11 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
   const [showHint, setShowHint] = useState<boolean>(false);
   const [feedbackText, setFeedbackText] = useState<string>('');
 
+  const pendingAction = useRef(new DeferredAction());
+
   // Reset when puzzle changes
   useEffect(() => {
+    pendingAction.current.cancel();
     const newGame = new Chess(puzzle.fen);
     setGame(newGame);
     setCurrentStep(0);
@@ -43,6 +48,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
         ? `اللون المطلوب: ${puzzle.playerColor === 'w' ? 'الأبيض' : 'الأسود'} - ابحث عن النقلة التكتيكية الأفضل!`
         : `Playing as: ${puzzle.playerColor === 'w' ? 'White' : 'Black'} - Find the best tactical move!`
     );
+    return () => pendingAction.current.cancel();
   }, [puzzle, isAr]);
 
   const handleMove = ({
@@ -54,89 +60,46 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
     to: Square;
     promotion?: string;
   }): boolean => {
-    if (status === 'solved') return false;
-
+    if (status === 'solved' || status === 'correct_step') return false;
     const expected = puzzle.solutionMoves[currentStep];
     if (!expected) return false;
-
-    // Check if move matches expected solution step
-    if (from === expected.from && to === expected.to) {
-      try {
-        const updatedGame = new Chess(game.fen());
-        const validMove = updatedGame.move({
-          from,
-          to,
-          promotion: promotion || expected.promotion || 'q',
-        });
-
-        if (!validMove) return false;
-
-        if (validMove.captured) {
-          chessAudio.playCapture();
-        } else {
-          chessAudio.playMove();
-        }
-
-        setGame(updatedGame);
-        setLastMove({ from, to });
-
-        // If there's an expected AI/opponent reply in the puzzle sequence
-        if (expected.expectedReply) {
-          setStatus('correct_step');
-          setFeedbackText(isAr ? 'نقلة صحيحة! جاري رد الخصم...' : 'Correct move! Opponent replies...');
-
-          setTimeout(() => {
-            try {
-              const replyGame = new Chess(updatedGame.fen());
-              const replyMove = replyGame.move({
-                from: expected.expectedReply!.from as Square,
-                to: expected.expectedReply!.to as Square,
-              });
-
-              if (replyMove) {
-                if (replyMove.captured) {
-                  chessAudio.playCapture();
-                } else {
-                  chessAudio.playMove();
-                }
-                setGame(replyGame);
-                setLastMove({ from: expected.expectedReply!.from, to: expected.expectedReply!.to });
-              }
-
-              // Check if next step exists
-              const nextStepIndex = currentStep + 1;
-              if (nextStepIndex < puzzle.solutionMoves.length) {
-                setCurrentStep(nextStepIndex);
-                setStatus('solving');
-                setFeedbackText(isAr ? 'تابع النقلة التكتيكية التالية!' : 'Find the next tactical move!');
-              } else {
-                markPuzzleSolved();
-              }
-            } catch (e) {
-              markPuzzleSolved();
-            }
-          }, 600);
-        } else {
-          // No reply required -> solved
-          markPuzzleSolved();
-        }
-
-        return true;
-      } catch (e) {
-        return false;
-      }
-    } else {
-      // Wrong move attempted
-      chessAudio.playCheck();
+    if (from !== expected.from || to !== expected.to || (expected.promotion && promotion !== expected.promotion)) {
       setStatus('wrong');
-      setFeedbackText(
-        isAr
-          ? '❌ ليست النقلة المثالية! حاول مجدداً أو استخدم التلميح.'
-          : '❌ Not the best move! Try again or check the hint.'
-      );
-      setTimeout(() => {
-        setStatus('solving');
-      }, 1500);
+      setFeedbackText(isAr ? 'نقلة غير صحيحة؛ حاول مجددًا.' : 'Incorrect move; try again.');
+      return false;
+    }
+    try {
+      const updated = cloneChess(game);
+      const move = updated.move({from,to,promotion:promotion || expected.promotion || 'q'});
+      const replied = cloneChess(updated);
+      // Validate the entire step before any success feedback. Invalid replies never solve a puzzle.
+      if(expected.expectedReply) replied.move(expected.expectedReply);
+      const nextStep = currentStep + 1;
+      const finish = () => {
+        setGame(replied);
+        setLastMove(expected.expectedReply || {from,to});
+        if(nextStep < puzzle.solutionMoves.length) {
+          setCurrentStep(nextStep);
+          setStatus('solving');
+          setFeedbackText(isAr ? 'ابحث عن النقلة التالية.' : 'Find the next move.');
+        } else if(puzzle.category.startsWith('mate_in_') && !replied.isCheckmate()) {
+          setStatus('wrong');
+          setFeedbackText(isAr ? 'تعذر التحقق من هدف اللغز.' : 'The puzzle objective could not be verified.');
+        } else markPuzzleSolved();
+      };
+      pendingAction.current.cancel();
+      setGame(updated);
+      setLastMove({from,to});
+      if(move.captured) chessAudio.playCapture(); else chessAudio.playMove();
+      if(expected.expectedReply) {
+        setStatus('correct_step');
+        setFeedbackText(isAr ? 'نقلة صحيحة؛ ينتظر رد الخصم.' : 'Correct move; opponent replies.');
+        pendingAction.current.schedule(finish,600);
+      } else finish();
+      return true;
+    } catch {
+      setStatus('wrong');
+      setFeedbackText(isAr ? 'نقلة أو رد غير صالح؛ أعد ضبط اللغز.' : 'Invalid move or reply; reset this puzzle.');
       return false;
     }
   };
@@ -157,6 +120,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
   };
 
   const handleReset = () => {
+    pendingAction.current.cancel();
     const resetGame = new Chess(puzzle.fen);
     setGame(resetGame);
     setCurrentStep(0);

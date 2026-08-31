@@ -1,0 +1,46 @@
+# Phase 2 remediation checkpoint
+
+31 August 2026 — LEAP Profiles. This report records actual code changes and their verification, not a production certification.
+
+**12 finding groups addressed: 9 fixed within the local scope below, 3 improved but still open.** Together with Phase 1, **21 of 36 groups are verified locally; 15 remain open or partial, including 2 critical groups (C01 and C03).** The application is not yet production-ready, fully responsive, proven under concurrent load, or guaranteed lag-free.
+
+## Findings addressed
+
+| # | Finding | Status | Change and evidence |
+|---|---|---|---|
+| 1 | M09 — Fabricated chess statistics | Fixed locally | Removed generated match histories and name-dependent starting ratings. New players have zero recorded games and a consistent provisional score. Known sample records are excluded, duplicates counted once, and streaks calculated chronologically. The UI labels scores as local, unverified practice points. Three regression tests pass. |
+| 2 | M08 — Invalid chess puzzles | Fixed locally | Repaired seven puzzle definitions and their stated objectives; versioned changed IDs so old completions do not count for different puzzles. All eight solution lines are legal and their advertised outcomes are checked. Invalid replies cannot award completion. |
+| 3 | M07 — Chess history and lifecycle | Fixed locally | Preserve PGN history rather than cloning only FEN; record the final move; cancel delayed work on reset/unmount/end; prevent duplicate completion; charge elapsed clock time across delayed ticks; resign using the actual playing side. Fifty-move draws are no longer labeled stalemate. Five lifecycle tests pass. Online transport and server-verified results remain M06/C01. |
+| 4 | H08 — Unsaved edits and stale drafts | Fixed locally | Retained server revision protection and removed browser drafts from Phase 1. Added an explicit keyboard-accessible discard dialog for in-app navigation, including retrying the requested action after confirmation. Saves block leaving while in flight. Browser Keep editing retained the entered address; Discard resumed Home navigation. Three navigation-guard tests pass; existing concurrent-save API tests remain green. |
+| 5 | M03 — Deleted collections reappearing | Fixed locally | Explicit empty calendars, initiatives, quotes, groups, chess results, and home galleries remain empty. Group normalization no longer inserts deleted defaults. Empty quote rendering no longer crashes. Loader/render tests pass. Missing data still uses existing defaults; reviewed historical-data migration remains H01. |
+| 6 | M05 — Calendar dates and progress | Fixed locally | Completed browser verification of the current-month form, real start/target dates, and zero progress. Submission reads submitted date/progress controls to avoid stale form state after native entry/autofill. A synthetic initiative persisted through reload at 0%, with the actual signed-in leader and no fabricated completed milestones. Calendar utility tests pass. Persistence is still browser-local. |
+| 7 | H02 — Approval enforcement | Partial — open | Pending/rejected sessions cannot enter normal program views; visit actions and notification hub require approval. Completed profile content is no longer counted or published as account approval. Tests include pending trainers/volunteers and existing API rejection/revocation checks. Calendar/visit server enforcement and final access policies remain unfinished. Pending-account browser sign-in was blocked by safety review. |
+| 8 | H10 — Acting versus viewed identity | Partial — open | Calendar/chess receive the authenticated profile ID, never the first profile or the viewed profile. Organizer/initiative-lead controls are read-only; new RSVPs use IDs, not names. Missing actors fail safely; initiative links no longer resolve by a potentially duplicated name. Identity helper tests and the calendar browser workflow pass. Server-derived actors for remaining local mutations and legacy RSVP migration remain unfinished. |
+| 9 | M11 — Initial loading and heavy features | Partial — open | Administration charts and chess now load separately; earlier route/PDF splitting remains. Home graph is 396,253 bytes raw / 115,159 gzip. Largest JS chunk is 414,643 bytes; administration shell is about 105 kB. Both bundle ceilings pass without the former large-chunk warning. Public/profile/calendar routes were exercised, but final administrator/chess lazy-route browser checks and real-device Web Vitals are outstanding. |
+| 10 | M15 — Regression gates | Fixed locally — gate scope | Added targeted regressions, a single npm run check command, a 500 kB per-chunk ceiling, and made the GitLab mirror depend on the reusable quality job. Strict TypeScript, tests, build, bundle checks, and npm audit pass locally. Hosted CI and branch protection were not executed/configured; lint still means TypeScript checking, not a comprehensive style linter. |
+| 11 | L01 — Dependency/lock consistency | Fixed locally | Removed stale bun.lock; npm is canonical. Removed duplicate runtime/build declarations, pinned patched Vite 6.4.3, moved build tools into devDependencies, and made the server import Vite only in development. npm audit reports zero known advisories. A fresh temporary npm ci --ignore-scripts installed successfully; normal local production build also passed. |
+| 12 | L03 — External media/dependency fragility | Fixed locally — cleanup scope | Removed unused @google/genai, html2pdf.js, and lucide-react after checking application imports. Reduced text-font families from five to three. Gallery images load lazily with a bundled error placeholder; removed-photo selection is clamped safely. YouTube loads only after a user click and has an external fallback link; browser inspection confirmed zero iframes before that click. Fonts/symbols/photos still depend on external services; image-outage and offline behavior were not exhaustively tested. |
+
+## Verification results
+
+- **57 automated tests passed, zero failed.** Phase 1 had 33; Phase 2 adds 24 cases covering the repaired behavior.
+- Strict TypeScript and the final client/server production build passed.
+- Home JavaScript: **115,159 / 200,000 gzip bytes**; largest chunk: **414,643 / 500,000 raw bytes**. These exclude CSS, fonts, images, API data, and network/server latency.
+- Final npm audit: **zero known advisories**. This does not mean zero application vulnerabilities.
+- Fresh isolated lockfile install passed. Install scripts were disabled for that isolated consistency check; the real workspace build used installed tooling successfully. Temporary install files were removed afterward.
+- Browser: approved synthetic leader's calendar creation/reload, correct displayed actor, 0% progress, own profile/editor navigation, Keep editing, Discard-and-resume, Home/About rendering, and deferred video passed. About had no horizontal overflow at the tested desktop viewport; this is not a responsive-device matrix.
+- The native confirmation proved unreliable in this browser; it was replaced and the explicit dialog was retested successfully.
+- Safety review blocked signing in as the next synthetic pending account because that creates an authenticated session without explicit account-specific authorization. No workaround was attempted. Pending/admin browser checks are not marked passed.
+- The dedicated verification server was stopped. No production deployment, real-user data migration, external message, Git push, or remote mirror was performed. Synthetic fixtures remain only in the ignored verification database/browser calendar.
+
+## Decisions and approval needed
+
+1. **Calendar publishing:** may approved leaders/trainers publish immediately, or must an administrator approve each event/initiative? The current local UI permits direct creation; the server migration must follow the policy you choose.
+2. **Trainer visibility:** may trainers read every approved leader's training information, or only explicitly assigned leaders? Sensitive personal reflections/admin notes need a separate explicit field policy. No broader access was granted while this is undecided.
+3. **Synthetic browser sessions:** explicitly authorize signing into the local phase2_pending and phase2_owner fixture accounts on localhost:4173 to finish pending/admin/chess browser checks. This creates local authenticated sessions and may create synthetic test records; it will not touch production accounts.
+
+## Remaining release blockers
+
+Move calendar/initiatives, visit permissions, settings, and competitive chess authority to the server; implement protected attachment storage; review historical sensitive records; verify real submission delivery; finish responsive/accessibility/Arabic/PDF testing; provision staging PostgreSQL/TLS; verify monitoring, backup restoration, rate limiting, rollback, and concurrency under realistic data volumes. Existing force-mirroring to GitLab is preserved but now gated; confirm repository protection before release.
+
+Relevant primary references: [Vite patched Windows-path advisory](https://github.com/vitejs/vite/security/advisories/GHSA-fx2h-pf6j-xcff), [React lazy loading](https://react.dev/reference/react/lazy), [chess.js API](https://jhlywa.github.io/chess.js/). Local source, test, and browser evidence determines the status above.

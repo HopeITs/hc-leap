@@ -17,23 +17,18 @@ export function getTierFromRating(rating: number): ChessRankTier {
 /**
  * Returns stored match results
  */
-export function getStoredMatchResults(profiles: LeaderProfile[] = []): ChessMatchResult[] {
+export function getStoredMatchResults(_profiles: LeaderProfile[] = []): ChessMatchResult[] {
   try {
     const raw = localStorage.getItem(CHESS_RESULTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(isRecordedMatch);
       }
     }
   } catch {}
 
-  // Generate initial seed results from loaded leader profiles
-  const initial = generateSeedMatchResults(profiles);
-  try {
-    localStorage.setItem(CHESS_RESULTS_STORAGE_KEY, JSON.stringify(initial));
-  } catch {}
-  return initial;
+  return [];
 }
 
 /**
@@ -52,11 +47,11 @@ export function addMatchResult(result: ChessMatchResult) {
 }
 
 /**
- * Clears match results back to seed
+ * Clears local match results without inventing replacement games
  */
-export function resetMatchResults(profiles: LeaderProfile[] = []) {
+export function resetMatchResults(_profiles: LeaderProfile[] = []) {
   try {
-    const initial = generateSeedMatchResults(profiles);
+    const initial: ChessMatchResult[] = [];
     localStorage.setItem(CHESS_RESULTS_STORAGE_KEY, JSON.stringify(initial));
     notifyChessUpdate('room');
     return initial;
@@ -89,29 +84,14 @@ export function computePlayerRanks(
     }
   > = {};
 
-  // Seed baseline stats for each profile with realistic leadership Elo ratings
-  profiles.forEach((p, idx) => {
-    // Generate deterministic baseline rating around 1400 - 2350
-    const hash = (p.id + p.fullName).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-    const baseElo = 1350 + (hash % 900);
-    const seedWins = 5 + (hash % 18);
-    const seedLosses = 2 + (hash % 8);
-    const seedDraws = hash % 4;
-
-    statsMap[p.id] = {
-      profile: p,
-      rating: baseElo,
-      wins: seedWins,
-      losses: seedLosses,
-      draws: seedDraws,
-      totalGames: seedWins + seedLosses + seedDraws,
-      streak: (hash % 5) - 1,
-      lastPlayedDate: new Date(Date.now() - (hash % 14) * 86400000).toISOString(),
-    };
+  // A provisional baseline is not an achievement; all results start at zero.
+  profiles.forEach(p => {
+    statsMap[p.id] = { profile:p, rating:1200, wins:0, losses:0, draws:0, totalGames:0, streak:0, lastPlayedDate:'' };
   });
 
   // Apply actual recorded matches
-  matches.forEach((m) => {
+  const unique = new Map(matches.filter(isRecordedMatch).map(match => [match.id,match]));
+  [...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)).forEach((m) => {
     const wId = m.whitePlayer?.id;
     const bId = m.blackPlayer?.id;
 
@@ -128,6 +108,7 @@ export function computePlayerRanks(
         statsMap[wId].streak = statsMap[wId].streak < 0 ? statsMap[wId].streak - 1 : -1;
       } else {
         statsMap[wId].draws += 1;
+        statsMap[wId].streak = 0;
         statsMap[wId].rating += 2;
       }
     }
@@ -145,6 +126,7 @@ export function computePlayerRanks(
         statsMap[bId].streak = statsMap[bId].streak < 0 ? statsMap[bId].streak - 1 : -1;
       } else {
         statsMap[bId].draws += 1;
+        statsMap[bId].streak = 0;
         statsMap[bId].rating += 2;
       }
     }
@@ -186,46 +168,11 @@ export function computePlayerRanks(
   }));
 }
 
-/**
- * Generates initial match results showcasing realistic gameplay between cohort leaders
- */
-function generateSeedMatchResults(profiles: LeaderProfile[]): ChessMatchResult[] {
-  if (!profiles || profiles.length === 0) {
-    return [];
-  }
-
-  const p1 = profiles[0];
-  const now = Date.now();
-
-  return [
-    {
-      id: 'match-seed-1',
-      whitePlayer: {
-        id: p1.id,
-        name: p1.fullName || 'HCCT (Aleppo)',
-        role: p1.role,
-        city: p1.city,
-        photo: p1.photo,
-        gender: p1.gender,
-      },
-      blackPlayer: {
-        id: 'ai-master',
-        name: 'LEAP Master Bot 👑',
-        role: 'AI Grandmaster',
-        city: 'Virtual',
-        isAI: true,
-        aiDifficulty: 'hard',
-      },
-      winner: 'w',
-      winnerPlayerName: p1.fullName || 'HCCT (Aleppo)',
-      resultScore: '1-0',
-      endReason: 'checkmate',
-      reasonText: 'Checkmate with tactical Queen & Rook infiltration',
-      timeControl: '10m',
-      movesCount: 32,
-      history: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'd4', 'exd4', 'O-O', 'Nxe4', 'Re1', 'd5', 'Bxd5', 'Qxd5', 'Nc3', 'Qa5', 'Nxe4', 'Be6', 'Neg5', 'O-O-O', 'Nxe6', 'fxe6', 'Rxe6', 'Bd6', 'Bg5', 'Rde8', 'Qe2', 'Kd7', 'Re1', 'Qxe1+', 'Qxe1', 'Rxe6', 'Qd2', 'Rhe8'],
-      date: new Date(now - 3600000 * 2).toISOString(),
-      mode: 'ai',
-    },
-  ];
+function isRecordedMatch(value: unknown): value is ChessMatchResult {
+  if (!value || typeof value !== 'object') return false;
+  const match = value as Partial<ChessMatchResult>;
+  return typeof match.id === 'string' && !match.id.startsWith('match-seed-') &&
+    typeof match.date === 'string' && Number.isFinite(Date.parse(match.date)) &&
+    ['w','b','draw'].includes(match.winner ?? '') && Array.isArray(match.history) &&
+    typeof match.whitePlayer?.id === 'string' && typeof match.blackPlayer?.id === 'string';
 }

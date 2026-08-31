@@ -3,6 +3,7 @@ name: Quality checks
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -20,8 +21,4 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      - run: npm run check:bundle
-      - run: npm audit --audit-level=low
+      - run: npm run check

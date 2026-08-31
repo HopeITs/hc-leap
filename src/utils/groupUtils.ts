@@ -51,7 +51,7 @@ export function sortGroupNames(groups: string[]): string[] {
  */
 export function migrateGroupList(rawGroups: string[]): string[] {
   const normalized = rawGroups.map((g) => normalizeGroupName(g)).filter(Boolean);
-  const uniqueSet = new Set<string>(['G01', 'G02', 'G03', ...normalized]);
+  const uniqueSet = new Set<string>(normalized);
   return sortGroupNames(Array.from(uniqueSet));
 }
 

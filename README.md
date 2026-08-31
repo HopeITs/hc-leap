@@ -6,7 +6,7 @@ React/TypeScript interface with an Express API. Authentication and profiles now 
 
 ## Local development
 
-Use Node 24 LTS and npm. `package-lock.json` is the active npm lockfile. The older Bun lockfile is retained for now and is not the installation source for this implementation.
+Use Node 24 LTS and npm 11.9.0. `package-lock.json` is the sole dependency lockfile; the stale Bun lockfile was removed. Build tools are development dependencies. Vite is pinned to patched version 6.4.3 and is loaded only in development.
 
 ```sh
 npm ci
@@ -41,6 +41,12 @@ Public signups create pending accounts and matching profiles in one transaction.
 ## Validation
 
 ```sh
+npm run check
+```
+
+Or run the individual steps:
+
+```sh
 npm run lint
 npm test
 npm run build
@@ -50,7 +56,11 @@ npm audit
 
 `lint` means strict TypeScript checking. The suite exercises actual API requests, database rollback, profile preservation, sessions, permissions, concurrent edits, print injection, routing, calendar exports, database locks and production HTTP middleware. Tests use isolated PostgreSQL-compatible instances and temporary fixtures; they never read the development database or browser storage. `check:bundle` measures the entry/home JavaScript dependency graph and enforces a 200 kB gzip ceiling. This is a regression budget, not a real-device latency measurement.
 
-The GitHub Actions workflow runs these checks and npm dependency auditing on Node 24. It has been added locally; an actual hosted CI run has not been observed.
+The GitHub Actions workflow runs these checks and npm dependency auditing on Node 24. The GitLab mirror now depends on the same quality job succeeding. Its pre-existing force-mirror behavior is unchanged; branch protection and hosted checks still require repository-owner verification. No remote workflow or mirror was executed during this remediation.
+
+The bundle gate also limits every individual JavaScript chunk to 500 kB raw. Charts and chess load separately inside the administration view, and PDF libraries load on export. Media in the gallery loads lazily with a local failure placeholder. The About video connects to YouTube only after a click and provides an external fallback link. Google fonts/symbols and approved remote photos remain external dependencies; these improvements do not guarantee offline availability.
+
+Phase 2 verification and remaining decisions are documented in `audit/PHASE-2-REPORT.md`. Synthetic browser fixtures can be prepared with `node --import tsx audit/phase2-fixtures.ts` while the dedicated verification server is stopped. The fixture script targets only `.data/phase2-verification`, never the production connection or the default development database.
 
 Client output goes to `dist/`; server output goes to `build/`. `npm start` always sets production mode. It will **refuse to start** without both a production PostgreSQL connection and an explicit HTTPS `APP_ORIGIN`; it cannot silently fall back to Vite or embedded storage.
 

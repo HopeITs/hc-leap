@@ -148,7 +148,7 @@ export const getStoredQuotes = (): QuoteItem[] => {
     const saved = localStorage.getItem(QUOTES_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
         return parsed;
       }
     }
@@ -196,9 +196,9 @@ export const QuotesSlider: React.FC = () => {
 
   const currentQuote = quotes[currentIndex] || quotes[0];
 
-  const displayQuote = isAr ? (currentQuote.quoteAr || currentQuote.quote) : currentQuote.quote;
-  const displayAuthor = isAr ? (currentQuote.authorAr || currentQuote.author) : currentQuote.author;
-  const displayCategory = isAr ? (currentQuote.categoryAr || currentQuote.category) : currentQuote.category;
+  const displayQuote = isAr ? (currentQuote?.quoteAr || currentQuote?.quote) : currentQuote?.quote;
+  const displayAuthor = isAr ? (currentQuote?.authorAr || currentQuote?.author) : currentQuote?.author;
+  const displayCategory = isAr ? (currentQuote?.categoryAr || currentQuote?.category) : currentQuote?.category;
 
   const handleNext = useCallback(() => {
     if (quotes.length === 0) return;

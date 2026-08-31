@@ -106,7 +106,7 @@ export function loadSiteSettingsFromStorage(fallbackSettings: SiteSettings, key:
         if (!parsed.contactUs) {
           parsed.contactUs = fallbackSettings.contactUs;
         }
-        if (!parsed.homePhotos || !Array.isArray(parsed.homePhotos) || parsed.homePhotos.length === 0) {
+        if (!Array.isArray(parsed.homePhotos)) {
           parsed.homePhotos = fallbackSettings.homePhotos;
         }
         return {

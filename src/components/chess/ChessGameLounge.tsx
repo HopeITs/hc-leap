@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Chess, Square } from 'chess.js';
+import {cloneChess} from '../../utils/chessHistory';
+import {DeferredAction} from '../../utils/deferredAction';
+import {ChessClock} from '../../utils/chessClock';
 import confetti from 'canvas-confetti';
 import {
   ChessAIDifficulty,
@@ -46,9 +49,9 @@ export type LoungeMainTab = 'arena' | 'challenges' | 'results' | 'ranks' | 'ai-p
 
 export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   profiles,
-  currentUserId = 'lead-owner-hcct',
-  userRole = 'master_admin',
-  isAdmin = true,
+  currentUserId = '',
+  userRole = 'guest',
+  isAdmin = false,
   onClose,
 }) => {
   const { language } = useLanguage();
@@ -57,11 +60,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   const currentUserProfile = useMemo(() => {
     return (
       profiles.find((p) => p.id === currentUserId) ||
-      profiles[0] || {
-        id: 'lead-owner-hcct',
-        fullName: 'HCCT (Aleppo)',
-        role: 'master_admin',
-        city: 'Aleppo',
+      {
+        id: '',
+        fullName: 'Local practice guest',
+        role: 'guest',
+        city: '',
         photo: '',
         gender: 'Male' as const,
       }
@@ -104,6 +107,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   const [isGameOver, setIsGameOver] = useState<boolean>(false);
   const [isThinkingAI, setIsThinkingAI] = useState<boolean>(false);
 
+  const pendingAI = useRef(new DeferredAction());
+  const gameEnded = useRef(false);
+  const clock = useRef(new ChessClock(300,performance.now()));
+  useEffect(() => () => pendingAI.current.cancel(), []);
+
   // Clocks
   const [timeControl, setTimeControl] = useState<ChessTimeControl>('5m');
   const [whiteTime, setWhiteTime] = useState<number>(300);
@@ -142,9 +150,14 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   // Helper to record match outcome into leaderboard results
   const recordCompletedGame = (
     finalWinner: 'w' | 'b' | 'draw',
-    endReason: 'checkmate' | 'resignation' | 'timeout' | 'stalemate' | 'draw_agreement' | 'insufficient_material' | 'threefold_repetition',
-    reasonDetail: string
+    endReason: ChessMatchResult['endReason'],
+    reasonDetail: string,
+    completedGame: Chess = game
   ) => {
+    if(gameEnded.current) return;
+    gameEnded.current=true;
+    pendingAI.current.cancel();
+    setIsThinkingAI(false);
     const resultScore: '1-0' | '0-1' | '1/2-1/2' =
       finalWinner === 'w' ? '1-0' : finalWinner === 'b' ? '0-1' : '1/2-1/2';
     const winnerName =
@@ -160,8 +173,8 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       endReason,
       reasonText: reasonDetail,
       timeControl,
-      movesCount: game.history().length,
-      history: game.history(),
+      movesCount: completedGame.history().length,
+      history: completedGame.history(),
       date: new Date().toISOString(),
       mode: gameMode,
     };
@@ -169,33 +182,18 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     addMatchResult(newResult);
   };
 
-  // Timer interval
+  // Elapsed time, not callback counts: a throttled tab still loses the correct time.
   useEffect(() => {
-    if (isGameOver || timeControl === 'none') return;
-
-    const timer = setInterval(() => {
-      const turn = game.turn();
-      if (turn === 'w') {
-        setWhiteTime((prev) => {
-          if (prev <= 1) {
-            handleTimeOut('w');
-            return 0;
-          }
-          return prev - 1;
-        });
-      } else {
-        setBlackTime((prev) => {
-          if (prev <= 1) {
-            handleTimeOut('b');
-            return 0;
-          }
-          return prev - 1;
-        });
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [game, isGameOver, timeControl]);
+    if(isGameOver || timeControl === 'none') return;
+    const timer=setInterval(()=>{
+      if(gameEnded.current) return;
+      const remaining=clock.current.sample(performance.now());
+      setWhiteTime(Math.ceil(remaining.white)); setBlackTime(Math.ceil(remaining.black));
+      if(remaining.white <= 0) handleTimeOut('w');
+      else if(remaining.black <= 0) handleTimeOut('b');
+    },250);
+    return ()=>clearInterval(timer);
+  },[game,isGameOver,timeControl]);
 
   // Scroll chat to bottom
   useEffect(() => {
@@ -227,10 +225,10 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
         setGameResult(desc);
         chessAudio.playVictory();
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-        recordCompletedGame(winningColor, 'checkmate', desc);
+        recordCompletedGame(winningColor, 'checkmate', desc, newGame);
       } else if (newGame.isDraw()) {
         setWinner('draw');
-        let drawReason: 'stalemate' | 'insufficient_material' | 'threefold_repetition' | 'draw_agreement' = 'stalemate';
+        let drawReason: ChessMatchResult['endReason'] = 'fifty_move_rule';
         let desc = isAr ? 'تعادل' : 'Draw';
 
         if (newGame.isStalemate()) {
@@ -242,9 +240,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
         } else if (newGame.isInsufficientMaterial()) {
           drawReason = 'insufficient_material';
           desc = isAr ? 'تعادل (قطع غير كافية للإماتة)' : 'Draw by Insufficient Material';
+        } else if (newGame.isDrawByFiftyMoves()) {
+          desc = isAr ? 'تعادل (قاعدة الخمسين نقلة)' : 'Draw by the Fifty-Move Rule';
         }
         setGameResult(desc);
-        recordCompletedGame('draw', drawReason, desc);
+        recordCompletedGame('draw', drawReason, desc, newGame);
       }
     } else if (newGame.inCheck()) {
       chessAudio.playCheck();
@@ -261,10 +261,14 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     to: Square;
     promotion?: string;
   }): boolean => {
-    if (isGameOver || isThinkingAI) return false;
+    if (isGameOver || gameEnded.current || isThinkingAI) return false;
+    if(timeControl !== 'none') {
+      const remaining=clock.current.sample(performance.now());
+      if(remaining.white<=0 || remaining.black<=0) {handleTimeOut(remaining.white<=0?'w':'b');return false;}
+    }
 
     try {
-      const newGame = new Chess(game.fen());
+      const newGame = cloneChess(game);
       const move = newGame.move({
         from,
         to,
@@ -280,6 +284,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
         chessAudio.playMove();
       }
 
+      clock.current.switchTurn(newGame.turn(),performance.now());
       setGame(newGame);
       setLastMove({ from, to });
       checkGameState(newGame);
@@ -300,11 +305,13 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     setIsThinkingAI(true);
     const thinkingDelay = Math.random() * 400 + 400; // Natural delay
 
-    setTimeout(() => {
+    pendingAI.current.schedule(() => {
+      if(gameEnded.current) return;
+      if(timeControl !== 'none' && clock.current.sample(performance.now()).black<=0) {handleTimeOut('b');return;}
       try {
         const aiMove = getAIMove(currentGame, aiDifficulty);
         if (aiMove) {
-          const updatedGame = new Chess(currentGame.fen());
+          const updatedGame = cloneChess(currentGame);
           const executed = updatedGame.move(aiMove);
 
           if (executed) {
@@ -314,6 +321,8 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               chessAudio.playMove();
             }
 
+            if(timeControl !== 'none' && clock.current.sample(performance.now()).black<=0) {handleTimeOut('b');return;}
+            clock.current.switchTurn(updatedGame.turn(),performance.now());
             setGame(updatedGame);
             setLastMove({ from: executed.from, to: executed.to });
             checkGameState(updatedGame);
@@ -334,6 +343,8 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     tControl: ChessTimeControl = timeControl,
     opponentProfile?: LeaderProfile
   ) => {
+    pendingAI.current.cancel();
+    gameEnded.current=false;
     const freshGame = new Chess();
     setGame(freshGame);
     setGameMode(mode);
@@ -351,6 +362,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     if (tControl === '3m') seconds = 180;
     if (tControl === '5m') seconds = 300;
     if (tControl === '10m') seconds = 600;
+    clock.current=new ChessClock(seconds,performance.now());
     setWhiteTime(seconds);
     setBlackTime(seconds);
 
@@ -399,7 +411,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   // Resign
   const handleResign = () => {
     if (isGameOver) return;
-    const resigningSide = orientation;
+    const resigningSide = gameMode === 'ai' ? 'w' : game.turn();
     const winSide = resigningSide === 'w' ? 'b' : 'w';
     setIsGameOver(true);
     setWinner(winSide);

@@ -45,7 +45,7 @@ export function getStoredCalendarEvents(): CalendarEvent[] {
     const saved = localStorage.getItem(CALENDAR_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {
     console.error('Failed to parse saved calendar events', e);

@@ -23,3 +23,12 @@ for (const key of visited) {
 console.log(JSON.stringify({scope:'entry + home + static dependencies',chunks:visited.size,rawBytes,gzipBytes},null,2));
 // This is a regression ceiling, not a claim of good real-world loading speed.
 if (gzipBytes > 200000) throw new Error('Initial home JavaScript exceeds the 200 kB gzip budget.');
+// Heavy features must stay independently loadable instead of returning to one giant chunk.
+let largest = { file: '', rawBytes: 0 };
+for (const entry of Object.values(manifest)) {
+  if (!entry.file.endsWith('.js')) continue;
+  const bytes = fs.statSync(path.join(root, 'dist', entry.file)).size;
+  if (bytes > largest.rawBytes) largest = { file: entry.file, rawBytes: bytes };
+  if (bytes > 500000) throw new Error(`${entry.file} exceeds the 500 kB individual JavaScript chunk budget.`);
+}
+console.log(JSON.stringify({largestChunk:largest},null,2));

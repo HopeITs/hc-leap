@@ -5,10 +5,11 @@ import { LeaderAvatar } from './GhostAvatar';
 import { useLanguage } from '../context/LanguageContext';
 import { CALENDAR_STORAGE_KEY, INITIATIVES_STORAGE_KEY, INITIAL_EVENTS } from '../data/initialCalendar';
 import { createCalendarFile, eventDateLines, localDateValue, progressValue, PROGRAM_TIME_ZONE } from '../utils/calendar';
+import {actingProfile,toggleAttendance} from '../utils/accessPolicy';
 
 interface MonthlyCalendarViewProps {
   profiles: LeaderProfile[];
-  activeProfile: LeaderProfile | null;
+  currentUserId: string;
   isAdmin: boolean;
   userRole?: UserRole;
   onSelectProfile?: (id: string) => void;
@@ -109,7 +110,7 @@ const INITIAL_INITIATIVES: InitiativeItem[] = [
 
 export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   profiles,
-  activeProfile,
+  currentUserId,
   isAdmin,
   userRole,
   onSelectProfile,
@@ -117,6 +118,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const isAr = language === 'ar';
+  const activeProfile=actingProfile(profiles,currentUserId);
 
   // Calendar state
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
@@ -128,7 +130,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       const saved = localStorage.getItem(CALENDAR_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {
       console.error('Failed to parse saved calendar events', e);
@@ -141,7 +143,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       const saved = localStorage.getItem(INITIATIVES_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {
       console.error('Failed to parse saved initiatives', e);
@@ -239,15 +241,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
   // RSVP toggle handler
   const handleToggleRsvp = (eventId: string) => {
-    const userDisplayName = activeProfile ? activeProfile.fullName : 'Guest Leader';
+    if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
     setEvents((prev) =>
       prev.map((evt) => {
         if (evt.id === eventId) {
           const rsvps = evt.rsvps || [];
-          const hasRsvp = rsvps.includes(userDisplayName);
-          const updatedRsvps = hasRsvp
-            ? rsvps.filter((n) => n !== userDisplayName)
-            : [...rsvps, userDisplayName];
+          const updatedRsvps = toggleAttendance(rsvps,activeProfile.id);
           
           const updatedEvt = { ...evt, rsvps: updatedRsvps };
           if (selectedEvent && selectedEvent.id === eventId) {
@@ -265,6 +264,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   // Add Event submit
   const handleAddEventSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
     if (!newEvent.title || !newEvent.date || !newEvent.location) return;
     try {
       eventDateLines({ date: newEvent.date, time: newEvent.time, timeZone: PROGRAM_TIME_ZONE });
@@ -283,13 +283,13 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       category: (newEvent.category as any) || 'Training Session',
       city: (newEvent.city as any) || 'Aleppo',
       location: newEvent.location || 'Christian Hope Center',
-      organizerName: newEvent.organizerName || (activeProfile ? activeProfile.fullName : 'Admin'),
-      organizerProfileId: activeProfile?.id,
+      organizerName: activeProfile.fullName,
+      organizerProfileId: activeProfile.id,
       initiativeId: newEvent.initiativeId,
       initiativeTitle: newEvent.initiativeTitle,
       status: (newEvent.status as any) || 'Upcoming',
       targetAudience: newEvent.targetAudience || '',
-      rsvps: [activeProfile ? activeProfile.fullName : 'Admin'],
+      rsvps: [activeProfile.id],
     };
 
     setEvents((prev) => [created, ...prev]);
@@ -315,13 +315,18 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   // Add Initiative submit
   const handleAddInitiativeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
     if (!newInitiative.title || !newInitiative.description) return;
+    // Read submitted controls so native date entry/autofill cannot submit stale state.
+    const fields = new FormData(e.currentTarget as HTMLFormElement);
+    const startDate = String(fields.get('startDate') || '');
+    const targetCompletionDate = String(fields.get('targetCompletionDate') || '');
     let progress: number;
     try {
-      progress = progressValue(newInitiative.progressPercentage);
-      eventDateLines({ date: newInitiative.startDate || '' });
-      eventDateLines({ date: newInitiative.targetCompletionDate || '' });
-      if (newInitiative.targetCompletionDate! < newInitiative.startDate!) throw new Error('Target completion cannot be before the start date.');
+      progress = progressValue(fields.get('progressPercentage'));
+      eventDateLines({ date: startDate });
+      eventDateLines({ date: targetCompletionDate });
+      if (targetCompletionDate < startDate) throw new Error('Target completion cannot be before the start date.');
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Invalid initiative dates or progress.');
       return;
@@ -332,11 +337,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       title: newInitiative.title || 'New Initiative',
       description: newInitiative.description || '',
       city: (newInitiative.city as any) || 'Aleppo',
-      leadName: newInitiative.leadName || (activeProfile ? activeProfile.fullName : 'Leader'),
-      leadProfileId: activeProfile?.id,
+      leadName: activeProfile.fullName,
+      leadProfileId: activeProfile.id,
       category: newInitiative.category || 'Youth Leadership',
-      startDate: newInitiative.startDate!,
-      targetCompletionDate: newInitiative.targetCompletionDate!,
+      startDate,
+      targetCompletionDate,
       status: (newInitiative.status as any) || 'Active',
       progressPercentage: progress,
       keyObjectives: (newInitiative.keyObjectives || []).filter((o) => o.trim() !== ''),
@@ -786,7 +791,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               {filteredInitiatives.map((init) => {
                 // Find matching leader profile photo if available
                 const matchingProfile = profiles.find(
-                  (p) => p.fullName.toLowerCase() === init.leadName.toLowerCase() || p.id === init.leadProfileId
+                  (p) => p.id === init.leadProfileId
                 );
 
                 // Find linked events for this initiative
@@ -981,12 +986,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                     <button
                       onClick={() => handleToggleRsvp(evt.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                        evt.rsvps?.includes(activeProfile ? activeProfile.fullName : 'Guest Leader')
+                        evt.rsvps?.includes(currentUserId)
                           ? 'bg-emerald-600 text-white'
                           : 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
                       }`}
                     >
-                      {evt.rsvps?.includes(activeProfile ? activeProfile.fullName : 'Guest Leader')
+                      {evt.rsvps?.includes(currentUserId)
                         ? '✓ Attending'
                         : 'RSVP'}
                     </button>
@@ -1080,7 +1085,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               <div className="flex justify-between items-center text-xs font-bold text-[#073D55]">
                 <span>Registered Attendees ({selectedEvent.rsvps?.length || 0})</span>
                 <span className="text-emerald-600">
-                  {selectedEvent.rsvps?.includes(activeProfile ? activeProfile.fullName : 'Guest Leader')
+                  {selectedEvent.rsvps?.includes(currentUserId)
                     ? '✓ You are registered'
                     : 'Open for registration'}
                 </span>
@@ -1093,7 +1098,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       key={i}
                       className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold"
                     >
-                      {name}
+                      {profiles.find(profile=>profile.id===name)?.fullName || name}
                     </span>
                   ))}
                 </div>
@@ -1116,14 +1121,14 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   type="button"
                   onClick={() => handleToggleRsvp(selectedEvent.id)}
                   className={`w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all shadow-xs flex items-center justify-center gap-1.5 ${
-                    selectedEvent.rsvps?.includes(activeProfile ? activeProfile.fullName : 'Guest Leader')
+                    selectedEvent.rsvps?.includes(currentUserId)
                       ? 'bg-rose-100 text-rose-800 border border-rose-300 hover:bg-rose-200'
                       : 'bg-emerald-600 text-white hover:bg-emerald-700'
                   }`}
                 >
                   <span className="material-symbols-outlined text-base">how_to_reg</span>
                   <span>
-                    {selectedEvent.rsvps?.includes(activeProfile ? activeProfile.fullName : 'Guest Leader')
+                    {selectedEvent.rsvps?.includes(currentUserId)
                       ? 'Cancel RSVP'
                       : 'RSVP / Attend Event'}
                   </span>
@@ -1259,8 +1264,8 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 </label>
                 <input
                   type="text"
-                  value={newEvent.organizerName}
-                  onChange={(e) => setNewEvent({ ...newEvent, organizerName: e.target.value })}
+                  value={activeProfile?.fullName || ''}
+                  readOnly
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -1324,13 +1329,13 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             <form onSubmit={handleAddInitiativeSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block font-bold text-[#073D55]">Start date
-                  <input type="date" required value={newInitiative.startDate} onChange={e => setNewInitiative({...newInitiative,startDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                  <input name="startDate" type="date" required value={newInitiative.startDate} onChange={e => setNewInitiative({...newInitiative,startDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
                 </label>
                 <label className="block font-bold text-[#073D55]">Target completion date
-                  <input type="date" required min={newInitiative.startDate} value={newInitiative.targetCompletionDate} onChange={e => setNewInitiative({...newInitiative,targetCompletionDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                  <input name="targetCompletionDate" type="date" required min={newInitiative.startDate} value={newInitiative.targetCompletionDate} onChange={e => setNewInitiative({...newInitiative,targetCompletionDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
                 </label>
                 <label className="block font-bold text-[#073D55]">Progress (%)
-                  <input type="number" required min="0" max="100" step="1" value={newInitiative.progressPercentage} onChange={e => setNewInitiative({...newInitiative,progressPercentage:e.target.valueAsNumber})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                  <input name="progressPercentage" type="number" required min="0" max="100" step="1" value={newInitiative.progressPercentage} onChange={e => setNewInitiative({...newInitiative,progressPercentage:e.target.valueAsNumber})} className="mt-1 w-full p-2.5 border rounded-xl" />
                 </label>
               </div>
               <div>
@@ -1372,8 +1377,8 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   </label>
                   <input
                     type="text"
-                    value={newInitiative.leadName}
-                    onChange={(e) => setNewInitiative({ ...newInitiative, leadName: e.target.value })}
+                    value={activeProfile?.fullName || ''}
+                    readOnly
                     className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-amber-400"
                   />
                 </div>

@@ -58,7 +58,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [internalVisitHubOpen, setInternalVisitHubOpen] = useState(false);
 
-  const showHub = isVisitHubOpen || internalVisitHubOpen;
+  const approvedActor = activeProfile?.status === 'Approved';
+  const showHub = approvedActor && (isVisitHubOpen || internalVisitHubOpen);
   const setHubOpen = (val: boolean) => {
     setInternalVisitHubOpen(val);
     if (onSetVisitHubOpen) onSetVisitHubOpen(val);
@@ -71,14 +72,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   const showCompletion = activeProfile ? doesRoleHaveCompletionPercentage(activeProfile.role || 'leader') : false;
   const completionPct = activeProfile ? (activeProfile.completionPercentage || 0) : 0;
   const pendingCount = profiles.filter((p) => p.status === 'Pending Approval').length;
-  const hasAdminAccess = isAnyAdmin(userRole) || isAdmin;
+  const hasAdminAccess = approvedActor && (isAnyAdmin(userRole) || isAdmin);
 
   // Visit pass notifications
-  const incomingRequestsCount = activeProfile
+  const incomingRequestsCount = activeProfile && approvedActor
     ? visitPasses.filter((p) => p.targetProfileId === activeProfile.id && p.type === 'request' && p.status === 'pending').length
     : 0;
 
-  const receivedInvitationsCount = activeProfile
+  const receivedInvitationsCount = activeProfile && approvedActor
     ? visitPasses.filter((p) => p.requesterId === activeProfile.id && p.type === 'invitation' && isPassActive(p)).length
     : 0;
 

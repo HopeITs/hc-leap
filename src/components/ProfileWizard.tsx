@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {navigationGuard} from '../utils/navigationGuard';
 import { motion, AnimatePresence } from 'motion/react';
 import { CityOption, GenderOption, LeaderProfile, TrainingCourse, WorkExperience, LeadershipExperienceItem, UserRole } from '../types';
 import { compressImage } from '../utils/imageCompressor';
@@ -339,6 +340,16 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const saveLock = useRef(false);
+  const [leaveRequest, setLeaveRequest] = useState<(() => void) | null>(null);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (leaveRequest) leaveDialog.current?.showModal(); else leaveDialog.current?.close(); }, [leaveRequest]);
+  useEffect(() => navigationGuard.register(proceed => {
+    if(saveLock.current) { setSaveError(isAr ? 'انتظر انتهاء الحفظ قبل المغادرة.' : 'Wait for the save to finish before leaving.'); return false; }
+    const snapshot=JSON.stringify(formData);
+    if(snapshot===savedFormSnapshot.current) return true;
+    setLeaveRequest(() => proceed);
+    return false;
+  }),[formData,isAr]);
   const commitProfile = async () => {
     if (saveLock.current) return;
     saveLock.current = true; setIsSaving(true); setSaveError(''); setSaveSuccessMsg('');
@@ -797,6 +808,25 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 animate-fade-in font-['Be_Vietnam_Pro']">
+      <dialog ref={leaveDialog} aria-labelledby="leave-editor-title" aria-describedby="leave-editor-description"
+        onCancel={event => { event.preventDefault(); setLeaveRequest(null); }}
+        className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-2xl border border-slate-300 p-6 shadow-xl backdrop:bg-black/50">
+        <h2 id="leave-editor-title" className="text-lg font-bold">{isAr ? 'تغييرات غير محفوظة' : 'Unsaved changes'}</h2>
+        <p id="leave-editor-description" className="my-4 text-sm">{isAr ? 'احفظ التغييرات قبل المغادرة أو تخلّ عنها.' : 'Save your changes before leaving, or discard them.'}</p>
+        <div className="flex flex-wrap gap-3">
+          <button autoFocus type="button" onClick={() => setLeaveRequest(null)} className="rounded-lg bg-[#073D55] text-white px-4 py-2">
+            {isAr ? 'متابعة التعديل' : 'Keep editing'}
+          </button>
+          <button type="button" onClick={() => {
+            savedFormSnapshot.current = JSON.stringify(formData);
+            const proceed = leaveRequest;
+            setLeaveRequest(null);
+            proceed?.();
+          }} className="rounded-lg border border-red-400 text-red-800 px-4 py-2">
+            {isAr ? 'تجاهل التغييرات والمغادرة' : 'Discard changes and leave'}
+          </button>
+        </div>
+      </dialog>
       {saveError && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">{saveError}</p>}
       {isSaving && <p role="status" className="p-2 text-center">Saving securely… / جارٍ الحفظ</p>}
       {/* Settings Header Banner */}
@@ -2616,7 +2646,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (JSON.stringify(formData) === savedFormSnapshot.current || window.confirm(isAr ? 'هل تريد المغادرة دون حفظ التغييرات؟' : 'Leave without saving your changes?')) onCancel?.();
+                    if (navigationGuard.canLeave(() => onCancel?.())) onCancel?.();
                   }}
                   className="w-full sm:w-auto px-5 py-2.5 border border-[#073D55]/30 text-[#073D55] rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#F4FAFC]"
                 >

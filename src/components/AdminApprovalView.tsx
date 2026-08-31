@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { LeaderProfile, SiteSettings, CityOption, UserRole, ContactUsDetails, AvatarStyle } from '../types';
 import { formatYouTubeEmbedUrl, DEFAULT_SITE_SETTINGS } from '../data/defaultSettings';
-import { AdminDashboard } from './AdminDashboard';
 import { LeaderBadgeIcon } from './LeaderBadgeIcon';
 import { LeaderAvatar, GhostAvatar, AVATAR_STYLE_OPTIONS, getActiveAvatarStyle, setActiveAvatarStyle } from './GhostAvatar';
 import { QuoteItem, getStoredQuotes, saveStoredQuotes, LEADERSHIP_QUOTES } from './QuotesSlider';
-import { ChessGameLounge } from './chess/ChessGameLounge';
 import { useLanguage } from '../context/LanguageContext';
 import {
   ALL_USER_ROLES,
@@ -18,7 +16,11 @@ import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccou
 import { normalizeGroupName, migrateGroupList, sortGroupNames } from '../utils/groupUtils';
 import { compressImage } from '../utils/imageCompressor';
 
+const AdminDashboard = React.lazy(() => import('./AdminDashboard').then(module => ({ default: module.AdminDashboard })));
+const ChessGameLounge = React.lazy(() => import('./chess/ChessGameLounge').then(module => ({ default: module.ChessGameLounge })));
+
 interface AdminApprovalViewProps {
+  currentUserId: string;
   profiles: LeaderProfile[];
   siteSettings: SiteSettings;
   onApproveProfile: (id: string) => void;
@@ -37,6 +39,7 @@ type LeadersSubTab = 'approvals' | 'roles' | 'groups';
 type ContentSubTab = 'home-content' | 'quotes' | 'video' | 'about-us' | 'contact-us' | 'avatar-styles';
 
 export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
+  currentUserId,
   profiles,
   siteSettings,
   onApproveProfile,
@@ -154,7 +157,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   };
 
   const pendingProfiles = profiles.filter((p) => p.status === 'Pending Approval');
-  const approvedProfiles = profiles.filter((p) => p.status === 'Approved' || p.status === 'Completed');
+  const approvedProfiles = profiles.filter((p) => p.status === 'Approved');
   const rejectedProfiles = profiles.filter((p) => p.status === 'Rejected');
 
   // Home Page Welcome Settings State
@@ -190,7 +193,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return migrateGroupList(parsed);
         }
       }
@@ -1624,7 +1627,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
       {/* GROUP 1 - MAIN TAB: VISUAL DASHBOARD & STATISTICS */}
       {mainTab === 'statistics' && (
-        <AdminDashboard profiles={profiles} groups={groups} />
+        <React.Suspense fallback={<p role="status">{isAr ? 'جارٍ تحميل الإحصائيات…' : 'Loading statistics…'}</p>}>
+          <AdminDashboard profiles={profiles} groups={groups} />
+        </React.Suspense>
       )}
 
       {/* GROUP 2 - SUB-TAB: LEADER APPROVALS */}
@@ -2072,7 +2077,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                           <td className="p-3.5">
                             <span className={`px-2.5 py-1 text-[10px] font-black uppercase rounded-full inline-block ${
-                              p.status === 'Approved' || p.status === 'Completed'
+                              p.status === 'Approved'
                                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                 : p.status === 'Pending Approval'
                                 ? 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -3044,12 +3049,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       {/* CHESS ARENA & MATCHMAKING TEST BENCH (ADMIN SANDBOX) */}
       {mainTab === 'chess-arena' && (
         <div className="space-y-6 animate-fade-in">
+          <React.Suspense fallback={<p role="status">{isAr ? 'جارٍ تحميل الشطرنج…' : 'Loading chess…'}</p>}>
           <ChessGameLounge
             profiles={profiles}
-            currentUserId={profiles[0]?.id || DEFAULT_OWNER_PROFILE.id}
+            currentUserId={currentUserId}
             userRole={userRole}
             isAdmin={true}
           />
+          </React.Suspense>
         </div>
       )}
     </div>

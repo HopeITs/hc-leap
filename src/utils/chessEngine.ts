@@ -208,7 +208,7 @@ export function saveStoredActiveRoom(room: ChessRoomState | null) {
 // Multi-tab / Real-time synchronizer using BroadcastChannel
 let channel: BroadcastChannel | null = null;
 try {
-  if (typeof BroadcastChannel !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
     channel = new BroadcastChannel('leap_chess_sync_channel');
   }
 } catch {}

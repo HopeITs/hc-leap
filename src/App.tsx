@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import {navigationGuard} from './utils/navigationGuard';
+import {canAccessView} from './utils/accessPolicy';
 import { LeaderProfile, SiteSettings, ViewTab, UserRole, ProfileVisitPass, VisitDuration } from './types';
 import { DEFAULT_SITE_SETTINGS } from './data/defaultSettings';
 const LandingHomePage = React.lazy(() => import('./components/LandingHomePage').then(module => ({default:module.LandingHomePage})));
@@ -91,9 +93,21 @@ function MainApp() {
   useEffect(() => { saveVisitPassesToStorage(visitPasses); }, [visitPasses]);
 
   // Profile currently being viewed or edited
-  const [activeProfileId, setActiveProfileId] = useState<string>(() => readNavigation(new URL(window.location.href)).profile);
+  const [activeProfileId, updateActiveProfileId] = useState<string>(() => readNavigation(new URL(window.location.href)).profile);
 
-  const [activeTab, setActiveTab] = useState<ViewTab>(() => readNavigation(new URL(window.location.href)).tab);
+  const [activeTab, updateActiveTab] = useState<ViewTab>(() => readNavigation(new URL(window.location.href)).tab);
+  const routeRef=useRef({tab:activeTab,profile:activeProfileId});
+  routeRef.current={tab:activeTab,profile:activeProfileId};
+  const setActiveTab: React.Dispatch<React.SetStateAction<ViewTab>> = value => {
+    const next=typeof value==='function'?value(routeRef.current.tab):value;
+    if(next!==routeRef.current.tab && !navigationGuard.canLeave(() => setActiveTab(next))) return;
+    routeRef.current.tab=next; updateActiveTab(next);
+  };
+  const setActiveProfileId: React.Dispatch<React.SetStateAction<string>> = value => {
+    const next=typeof value==='function'?value(routeRef.current.profile):value;
+    if(next!==routeRef.current.profile && !navigationGuard.canLeave(() => setActiveProfileId(next))) return;
+    routeRef.current.profile=next; updateActiveProfileId(next);
+  };
 
   const reloadProfiles = async () => { const next = await fetchProfiles(); setProfiles(next); return next; };
   const showOperationError = (error: unknown) => setNavNotice(error instanceof Error ? error.message : 'The operation failed. Please try again.');
@@ -119,6 +133,7 @@ function MainApp() {
     return () => { cancelled = true; };
   }, []);
   const handleLogout = async () => {
+    if(!navigationGuard.canLeave(() => { void handleLogout(); })) return;
     try {
       await clearCurrentSession();
       setAuthSession(null); setProfiles([]); setVisitPasses([]); setActiveProfileId('');
@@ -129,9 +144,13 @@ function MainApp() {
 
   // History is read only on initial render and popstate, not on every data update.
   useEffect(() => {
-    const restore = () => {
-      const next = readNavigation(new URL(window.location.href));
-      setActiveTab(next.tab); setActiveProfileId(next.profile);
+      const restore = () => {
+        const next = readNavigation(new URL(window.location.href));
+        if(!navigationGuard.canLeave(() => { setActiveTab(next.tab); setActiveProfileId(next.profile); })) {
+        window.history.pushState({},'',navigationUrl(routeRef.current.tab,routeRef.current.profile));
+        return;
+      }
+        setActiveTab(next.tab); setActiveProfileId(next.profile);
     };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
@@ -199,12 +218,14 @@ function MainApp() {
 
   // Select profile from list
   const handleSelectProfile = (id: string) => {
+    if(!navigationGuard.canLeave(() => handleSelectProfile(id))) return;
     setActiveProfileId(id);
     setActiveTab('profile-view');
   };
 
   // Visit Pass Handlers
   const handleRequestVisit = (targetProfileId: string, message: string) => {
+    if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
     const requester = profiles.find((p) => p.id === loggedInLeaderId) || loggedInProfile;
     const target = profiles.find((p) => p.id === targetProfileId);
     const newPass = createVisitPass({
@@ -230,6 +251,7 @@ function MainApp() {
   };
 
   const handleApproveVisitRequest = (passId: string, duration: VisitDuration = '1_week') => {
+    if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
     setVisitPasses((prev) =>
       prev.map((p) =>
         p.id === passId ? updateVisitPassStatus(p, 'approved', duration) : p
@@ -238,6 +260,7 @@ function MainApp() {
   };
 
   const handleRejectVisitRequest = (passId: string) => {
+    if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
     setVisitPasses((prev) =>
       prev.map((p) =>
         p.id === passId ? updateVisitPassStatus(p, 'rejected') : p
@@ -246,6 +269,7 @@ function MainApp() {
   };
 
   const handleRevokeVisitPass = (passId: string) => {
+    if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
     setVisitPasses((prev) =>
       prev.map((p) =>
         p.id === passId ? updateVisitPassStatus(p, 'revoked') : p
@@ -254,6 +278,7 @@ function MainApp() {
   };
 
   const handleSendInvitation = (recipientProfileId: string, duration: VisitDuration, message: string) => {
+    if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
     const currentLeader = profiles.find((p) => p.id === loggedInLeaderId) || loggedInProfile;
     const recipient = profiles.find((p) => p.id === recipientProfileId);
 
@@ -358,6 +383,7 @@ function MainApp() {
           }}
         >
           <React.Suspense fallback={<p role="status" className="p-8 text-center">Loading page… / جارٍ تحميل الصفحة</p>}>
+          {canAccessView(authSession,activeTab,activeProfileId) ? <>
           {activeTab === 'home' && (
             <LandingHomePage
               profiles={profiles}
@@ -484,6 +510,7 @@ function MainApp() {
           {activeTab === 'admin' && (
             isAdmin ? (
               <AdminApprovalView
+                currentUserId={loggedInLeaderId}
                 profiles={profiles}
                 siteSettings={siteSettings}
                 onApproveProfile={handleApproveProfile}
@@ -531,13 +558,18 @@ function MainApp() {
           {activeTab === 'calendar' && (
             <MonthlyCalendarView
               profiles={profiles}
-              activeProfile={loggedInProfile}
+              currentUserId={loggedInLeaderId}
               isAdmin={isAdmin}
               userRole={userRole}
               onSelectProfile={handleSelectProfile}
               onNavigateLobby={() => setActiveTab('leaders')}
             />
           )}
+          </> : <div role="status" className="max-w-lg mx-auto my-12 rounded-2xl border border-amber-300 bg-white p-8 text-center">
+            <h2 className="text-xl font-bold">{isAr ? 'موافقة الحساب مطلوبة' : 'Account approval required'}</h2>
+            <p className="my-4">{isAr ? 'يمكنك إكمال ملفك الشخصي أثناء انتظار المراجعة.' : 'You can complete your own profile while your account is reviewed.'}</p>
+            {authSession && <button className="rounded-lg bg-[#073D55] px-4 py-2 text-white" onClick={()=>{setActiveProfileId(loggedInLeaderId);setActiveTab('wizard');}}>Edit my profile / تعديل ملفي</button>}
+          </div>}
           </React.Suspense>
         </ErrorBoundary>
       </div>

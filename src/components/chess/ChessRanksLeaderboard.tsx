@@ -67,6 +67,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
   return (
     <div className="space-y-6">
+      <p role="note" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{isAr ? 'نتائج تدريب محلية غير موثقة. يبدأ الجميع من 1200 نقطة دون مباريات سابقة. هذا ليس تصنيف إيلو رسميًا.' : 'Local, unverified practice results. Everyone starts at 1200 points with no prior games. This is not an official Elo rating.'}</p>
       {/* Top 3 Podium Cards */}
       {top3.length >= 3 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
@@ -92,7 +93,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-[#073D55] font-black text-sm">
                 <span>⚡ {top3[1].rating}</span>
-                <span className="text-[10px] text-slate-400">ELO</span>
+                <span className="text-[10px] text-slate-400">{isAr ? 'نقاط' : 'Points'}</span>
               </div>
             </div>
 
@@ -134,7 +135,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/50 text-[#073D55] font-black text-base">
                 <span>🏆 {top3[0].rating}</span>
-                <span className="text-xs text-amber-800">ELO</span>
+                <span className="text-xs text-amber-800">{isAr ? 'نقاط' : 'Points'}</span>
               </div>
             </div>
 
@@ -176,7 +177,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-[#073D55] font-black text-sm">
                 <span>⚡ {top3[2].rating}</span>
-                <span className="text-[10px] text-slate-400">ELO</span>
+                <span className="text-[10px] text-slate-400">{isAr ? 'نقاط' : 'Points'}</span>
               </div>
             </div>
 
@@ -252,7 +253,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
               <tr className="bg-[#F4FAFC] text-[#073D55] font-black border-b border-[#073D55]/15 text-[11px] uppercase tracking-wider">
                 <th className="py-3 px-4 text-center w-12">{isAr ? 'الترتيب' : 'Rank'}</th>
                 <th className="py-3 px-4">{isAr ? 'القائد' : 'Leader'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'التقييم (ELO)' : 'Rating (ELO)'}</th>
+                <th className="py-3 px-4 text-center">{isAr ? 'نقاط التدريب' : 'Practice points'}</th>
                 <th className="py-3 px-4 text-center">{isAr ? 'الرتبة' : 'Tier'}</th>
                 <th className="py-3 px-4 text-center">{isAr ? 'السجل (ف/خ/ت)' : 'Record (W/L/D)'}</th>
                 <th className="py-3 px-4 text-center">{isAr ? 'معدل الفوز' : 'Win %'}</th>
