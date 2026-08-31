@@ -1,0 +1,25 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const {gzipSync} = require('node:zlib');
+const root = path.resolve(__dirname, '..');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'dist/.vite/manifest.json'), 'utf8'));
+const visited = new Set();
+function include(key) {
+  if (visited.has(key)) return;
+  const entry = manifest[key];
+  if (!entry) throw new Error(`Missing bundle entry: ${key}`);
+  visited.add(key);
+  for (const dependency of entry.imports || []) include(dependency);
+}
+for (const [key,entry] of Object.entries(manifest)) if (entry.isEntry) include(key);
+// Include home even though it is loaded dynamically: visitors need it to finish rendering.
+include('src/components/LandingHomePage.tsx');
+let rawBytes = 0, gzipBytes = 0;
+for (const key of visited) {
+  const buffer = fs.readFileSync(path.join(root, 'dist', manifest[key].file));
+  rawBytes += buffer.length;
+  gzipBytes += gzipSync(buffer).length;
+}
+console.log(JSON.stringify({scope:'entry + home + static dependencies',chunks:visited.size,rawBytes,gzipBytes},null,2));
+// This is a regression ceiling, not a claim of good real-world loading speed.
+if (gzipBytes > 200000) throw new Error('Initial home JavaScript exceeds the 200 kB gzip budget.');

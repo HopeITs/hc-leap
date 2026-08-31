@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { escapeHtml } from '../utils/escapeHtml';
 import { motion, AnimatePresence } from 'motion/react';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 import { LeaderProfile } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { LeapLogoSvg } from './LeapLogoSvg';
@@ -317,6 +316,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       const sheets = Array.from(container.querySelectorAll('.a4-page-sheet')) as HTMLElement[];
       if (sheets.length === 0) throw new Error('No page sheets found');
 
+      const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -394,7 +394,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
         <head>
           <meta charset="utf-8" />
-          <title>${fileName}</title>
+          <title>${escapeHtml(fileName)}</title>
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
           <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet">

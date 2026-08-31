@@ -21,6 +21,5 @@ export function getProfileSlug(profile: LeaderProfile): string {
 }
 
 export function getProfileUrl(profile: LeaderProfile): string {
-  const slug = getProfileSlug(profile);
-  return `${window.location.origin}/leaders/${slug}`;
+  return `${window.location.origin}/leaders/${encodeURIComponent(profile.id)}`;
 }

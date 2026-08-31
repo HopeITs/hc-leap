@@ -100,6 +100,7 @@ export interface PersonalIdentity {
 }
 
 export interface LeaderProfile {
+  revision?: number;
   id: string;
   name: string;
   surname: string;
@@ -231,6 +232,7 @@ export interface CalendarEvent {
   description: string;
   date: string; // YYYY-MM-DD
   time?: string;
+  timeZone?: string; // IANA identifier; older program events use Asia/Damascus.
   category: 'Initiative Launch' | 'Training Session' | 'Spiritual Retreat' | 'Community Outreach' | 'Workshop' | 'Youth Seminar' | 'Leadership Forum' | 'Evaluation';
   city: CityOption | 'All Cities' | 'Online';
   location: string;

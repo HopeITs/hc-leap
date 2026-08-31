@@ -11,7 +11,6 @@ import {
 import { isPassActive } from '../utils/visitPermissions';
 import { LeaderAvatar } from './GhostAvatar';
 import { VisitNotificationsHubModal } from './VisitNotificationsHubModal';
-import { validateOwnerOrAdminCredentials } from '../data/ownerAccount';
 
 interface NavbarProps {
   activeTab: ViewTab;
@@ -19,10 +18,8 @@ interface NavbarProps {
   activeProfile: LeaderProfile | null;
   profiles: LeaderProfile[];
   isAdmin: boolean;
-  onToggleAdmin: (status: boolean) => void;
   onSelectProfile: (id: string) => void;
   userRole?: UserRole;
-  onSelectRole?: (role: UserRole) => void;
   onOpenRoleSelector?: () => void;
   onLogout?: () => void;
   onOpenAuthModal?: () => void;
@@ -41,10 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeProfile,
   profiles,
   isAdmin,
-  onToggleAdmin,
   onSelectProfile,
-  userRole = 'master_admin',
-  onSelectRole,
+  userRole = 'guest',
   onOpenRoleSelector,
   onLogout,
   onOpenAuthModal,
@@ -60,12 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isAr = language === 'ar';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const [showAdminLoginModal, setShowAdminLoginModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [internalVisitHubOpen, setInternalVisitHubOpen] = useState(false);
-  const [adminIdentifier, setAdminIdentifier] = useState('');
-  const [adminPasscode, setAdminPasscode] = useState('');
-  const [adminError, setAdminError] = useState('');
 
   const showHub = isVisitHubOpen || internalVisitHubOpen;
   const setHubOpen = (val: boolean) => {
@@ -103,24 +94,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleAdminLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (validateOwnerOrAdminCredentials(adminIdentifier, adminPasscode)) {
-      onToggleAdmin(true);
-      onSelectRole?.('master_admin');
-      setShowAdminLoginModal(false);
-      setAdminPasscode('');
-      setAdminError('');
-      setActiveTab('admin');
-    } else {
-      setAdminError(
-        isAr
-          ? 'بيانات تسجيل الدخول غير صحيحة. يرجى التحقق من اسم المستخدم أو البريد الإلكتروني وكلمة المرور.'
-          : 'Invalid credentials. Please check your username/email and password.'
-      );
-    }
-  };
 
   const toggleLang = () => {
     setLanguage(language === 'ar' ? 'en' : 'ar');
@@ -563,93 +536,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
       </div>
-
-      {/* Admin / Owner Login Modal */}
-      {showAdminLoginModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-amber-400 shadow-2xl animate-fade-in relative">
-            <button
-              onClick={() => {
-                setShowAdminLoginModal(false);
-                setAdminError('');
-              }}
-              className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-xl">close</span>
-            </button>
-
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#073D55] text-amber-400 flex items-center justify-center shrink-0 shadow-sm border border-amber-400/30">
-                <span className="material-symbols-outlined text-2xl">admin_panel_settings</span>
-              </div>
-              <div>
-                <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55]">
-                  {isAr ? 'تسجيل دخول المالك والمسؤول' : 'Owner & Admin Access'}
-                </h3>
-                <p className="text-xs text-[#778C8E]">
-                  {isAr ? 'أدخل بيانات الاعتماد للمالك أو المسؤول' : 'Enter administrator or owner security credentials'}
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleAdminLoginSubmit} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  {isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or Email'}
-                </label>
-                <input
-                  type="text"
-                  value={adminIdentifier}
-                  onChange={(e) => setAdminIdentifier(e.target.value)}
-                  placeholder={isAr ? 'أدخل اسم المستخدم أو البريد' : 'Enter username or email'}
-                  className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] font-medium focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  {isAr ? 'كلمة المرور' : 'Password'}
-                </label>
-                <input
-                  type="password"
-                  value={adminPasscode}
-                  onChange={(e) => setAdminPasscode(e.target.value)}
-                  placeholder="••••••••"
-                  autoFocus
-                  className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] font-mono focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              {adminError && (
-                <p className="text-xs text-rose-600 font-bold flex items-start gap-1 bg-rose-50 p-2 rounded-lg border border-rose-200">
-                  <span className="material-symbols-outlined text-sm shrink-0">error</span>
-                  <span>{adminError}</span>
-                </p>
-              )}
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAdminLoginModal(false);
-                    setAdminError('');
-                  }}
-                  className="flex-1 py-2.5 border border-[#073D55]/20 text-[#073D55] font-bold text-xs uppercase rounded-lg hover:bg-[#F4FAFC] transition-colors cursor-pointer"
-                >
-                  {isAr ? 'إلغاء' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-sm"
-                >
-                  <span className="material-symbols-outlined text-sm">verified_user</span>
-                  <span>{isAr ? 'تسجيل الدخول' : 'Sign In as Owner'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Authenticated Account Profile Modal */}
       {showAccountModal && (

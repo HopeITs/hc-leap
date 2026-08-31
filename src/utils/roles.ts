@@ -321,7 +321,7 @@ export function canRoleAdjustAttendance(
 ): boolean {
   if (isMasterAdmin(role)) return true;
   if (isCenterAdmin(role)) {
-    if (!userAssignedCity || !targetProfileCity) return true;
+    if (!userAssignedCity || !targetProfileCity) return false;
     return userAssignedCity.trim().toLowerCase() === targetProfileCity.trim().toLowerCase();
   }
   return false;
@@ -334,7 +334,7 @@ export function canRoleApproveAccounts(
 ): boolean {
   if (isMasterAdmin(role)) return true;
   if (isCenterAdmin(role)) {
-    if (!userAssignedCity || !targetProfileCity) return true;
+    if (!userAssignedCity || !targetProfileCity) return false;
     return userAssignedCity.trim().toLowerCase() === targetProfileCity.trim().toLowerCase();
   }
   return false;

@@ -4,6 +4,7 @@ import { LeapLogoSvg } from './LeapLogoSvg';
 import { LeaderAvatar } from './GhostAvatar';
 import { useLanguage } from '../context/LanguageContext';
 import { CALENDAR_STORAGE_KEY, INITIATIVES_STORAGE_KEY, INITIAL_EVENTS } from '../data/initialCalendar';
+import { createCalendarFile, eventDateLines, localDateValue, progressValue, PROGRAM_TIME_ZONE } from '../utils/calendar';
 
 interface MonthlyCalendarViewProps {
   profiles: LeaderProfile[];
@@ -118,7 +119,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const isAr = language === 'ar';
 
   // Calendar state
-  const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 7, 1)); // Default August 2026
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   const [viewMode, setViewMode] = useState<'calendar' | 'initiatives' | 'list'>('calendar');
 
   // Loaded Events & Initiatives
@@ -166,8 +167,9 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const [newEvent, setNewEvent] = useState<Partial<CalendarEvent>>({
     title: '',
     description: '',
-    date: new Date().toISOString().split('T')[0],
+    date: localDateValue(),
     time: '10:00 AM - 12:00 PM',
+    timeZone: PROGRAM_TIME_ZONE,
     category: 'Training Session',
     city: activeProfile?.city || 'Aleppo',
     location: '',
@@ -183,15 +185,16 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     city: activeProfile?.city || 'Aleppo',
     leadName: activeProfile ? activeProfile.fullName : 'Leader Name',
     category: 'Youth & Community Leadership',
-    startDate: new Date().toISOString().split('T')[0],
-    targetCompletionDate: '2026-12-31',
+    startDate: localDateValue(),
+    targetCompletionDate: '',
     status: 'Active',
-    progressPercentage: 25,
+    progressPercentage: 0,
     keyObjectives: ['', ''],
   });
 
   // Success Notification
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string>('');
+  const [actionError, setActionError] = useState<string>('');
 
   // Save to localStorage whenever events or initiatives update
   useEffect(() => {
@@ -263,13 +266,20 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const handleAddEventSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEvent.title || !newEvent.date || !newEvent.location) return;
+    try {
+      eventDateLines({ date: newEvent.date, time: newEvent.time, timeZone: PROGRAM_TIME_ZONE });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Invalid event time.');
+      return;
+    }
 
     const created: CalendarEvent = {
       id: `evt-custom-${Date.now()}`,
       title: newEvent.title || 'Untitled Event',
       description: newEvent.description || '',
-      date: newEvent.date || new Date().toISOString().split('T')[0],
-      time: newEvent.time || '10:00 AM - 12:00 PM',
+      date: newEvent.date,
+      time: newEvent.time || undefined,
+      timeZone: PROGRAM_TIME_ZONE,
       category: (newEvent.category as any) || 'Training Session',
       city: (newEvent.city as any) || 'Aleppo',
       location: newEvent.location || 'Christian Hope Center',
@@ -291,7 +301,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     setNewEvent({
       title: '',
       description: '',
-      date: new Date().toISOString().split('T')[0],
+      date: localDateValue(),
       time: '10:00 AM - 12:00 PM',
       category: 'Training Session',
       city: activeProfile?.city || 'Aleppo',
@@ -306,6 +316,16 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const handleAddInitiativeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newInitiative.title || !newInitiative.description) return;
+    let progress: number;
+    try {
+      progress = progressValue(newInitiative.progressPercentage);
+      eventDateLines({ date: newInitiative.startDate || '' });
+      eventDateLines({ date: newInitiative.targetCompletionDate || '' });
+      if (newInitiative.targetCompletionDate! < newInitiative.startDate!) throw new Error('Target completion cannot be before the start date.');
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Invalid initiative dates or progress.');
+      return;
+    }
 
     const created: InitiativeItem = {
       id: `init-custom-${Date.now()}`,
@@ -315,15 +335,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       leadName: newInitiative.leadName || (activeProfile ? activeProfile.fullName : 'Leader'),
       leadProfileId: activeProfile?.id,
       category: newInitiative.category || 'Youth Leadership',
-      startDate: newInitiative.startDate || new Date().toISOString().split('T')[0],
-      targetCompletionDate: newInitiative.targetCompletionDate || '2026-12-31',
+      startDate: newInitiative.startDate!,
+      targetCompletionDate: newInitiative.targetCompletionDate!,
       status: (newInitiative.status as any) || 'Active',
-      progressPercentage: Number(newInitiative.progressPercentage) || 20,
+      progressPercentage: progress,
       keyObjectives: (newInitiative.keyObjectives || []).filter((o) => o.trim() !== ''),
-      upcomingMilestones: [
-        { title: 'Project Kickoff', date: newInitiative.startDate || new Date().toISOString().split('T')[0], completed: true },
-        { title: 'Midterm Review & Outreach', date: '2026-10-15', completed: false }
-      ],
+      upcomingMilestones: [],
     };
 
     setInitiatives((prev) => [created, ...prev]);
@@ -378,40 +395,25 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     }
   };
 
-  // Download Simulated .ics Calendar File
+  // Export the event's actual time in its declared program time zone.
   const handleDownloadIcs = (evt: CalendarEvent) => {
-    const cleanTitle = evt.title.replace(/,/g, '\\,');
-    const cleanDesc = evt.description.replace(/\n/g, ' ').replace(/,/g, '\\,');
-    const cleanLoc = evt.location.replace(/,/g, '\\,');
-    const dateFormatted = evt.date.replace(/-/g, '');
-
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Christian Hope Center//LEAP Calendar//EN',
-      'BEGIN:VEVENT',
-      `SUMMARY:${cleanTitle}`,
-      `DESCRIPTION:${cleanDesc}`,
-      `LOCATION:${cleanLoc}`,
-      `DTSTART:${dateFormatted}T090000Z`,
-      `DTEND:${dateFormatted}T120000Z`,
-      'STATUS:CONFIRMED',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${evt.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.ics`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const blob = new Blob([createCalendarFile(evt)], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `leap-event-${encodeURIComponent(evt.id)}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Calendar export failed.');
+    }
   };
-
   return (
     <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 space-y-8 font-['Be_Vietnam_Pro']">
+      {actionError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-lg flex items-center justify-between gap-3"><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss calendar error">Dismiss</button></div>}
       
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-[#073D55] via-[#0a4d6b] to-[#073D55] rounded-3xl p-6 md:p-10 text-white shadow-xl relative overflow-hidden border-b-4 border-[#3AA5AF]">
@@ -427,7 +429,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 {isAr ? 'مركز رجاء المسيحي - LEAP' : 'Christian Hope Center LEAP'}
               </span>
               <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full text-[10px] font-extrabold uppercase">
-                {isAr ? 'جدول 2026' : '2026 Schedule'}
+                {isAr ? `جدول ${year}` : `${year} Schedule`}
               </span>
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold tracking-wide font-['Cinzel'] text-white flex items-center gap-3">
@@ -1042,7 +1044,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             <div className="bg-[#F4FAFC] p-4 rounded-2xl border border-[#073D55]/10 space-y-2.5 text-xs text-[#073D55]">
               <div className="flex items-center gap-2 font-semibold">
                 <span className="material-symbols-outlined text-base text-[#3AA5AF]">calendar_today</span>
-                <span>Date & Time: {selectedEvent.date} ({selectedEvent.time || 'All Day'})</span>
+                <span>Date & Time: {selectedEvent.date} ({selectedEvent.time || 'All Day'}) — {selectedEvent.timeZone || PROGRAM_TIME_ZONE}</span>
               </div>
 
               <div className="flex items-center gap-2 font-semibold">
@@ -1186,7 +1188,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
                 <div>
                   <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                    Time / Duration
+                    Time / Duration (Asia/Damascus; blank for all day)
                   </label>
                   <input
                     type="text"
@@ -1320,6 +1322,17 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             </div>
 
             <form onSubmit={handleAddInitiativeSubmit} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="block font-bold text-[#073D55]">Start date
+                  <input type="date" required value={newInitiative.startDate} onChange={e => setNewInitiative({...newInitiative,startDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                </label>
+                <label className="block font-bold text-[#073D55]">Target completion date
+                  <input type="date" required min={newInitiative.startDate} value={newInitiative.targetCompletionDate} onChange={e => setNewInitiative({...newInitiative,targetCompletionDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                </label>
+                <label className="block font-bold text-[#073D55]">Progress (%)
+                  <input type="number" required min="0" max="100" step="1" value={newInitiative.progressPercentage} onChange={e => setNewInitiative({...newInitiative,progressPercentage:e.target.valueAsNumber})} className="mt-1 w-full p-2.5 border rounded-xl" />
+                </label>
+              </div>
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
                   Initiative Title *

@@ -1,0 +1,206 @@
+{
+  "date": "2026-08-31",
+  "engine": "Codex in-app browser",
+  "home": [
+    {
+      "client": 294,
+      "overflow": [],
+      "scroll": 294,
+      "width": 300
+    },
+    {
+      "client": 314,
+      "overflow": [],
+      "scroll": 314,
+      "width": 320
+    },
+    {
+      "client": 370,
+      "overflow": [],
+      "scroll": 370,
+      "width": 375
+    },
+    {
+      "client": 762,
+      "overflow": [],
+      "scroll": 762,
+      "width": 768
+    },
+    {
+      "client": 1018,
+      "overflow": [],
+      "scroll": 1018,
+      "width": 1024
+    },
+    {
+      "client": 1274,
+      "overflow": [],
+      "scroll": 1274,
+      "width": 1280
+    },
+    {
+      "client": 1434,
+      "overflow": [],
+      "scroll": 1434,
+      "width": 1440
+    },
+    {
+      "client": 1914,
+      "overflow": [],
+      "scroll": 1914,
+      "width": 1920
+    },
+    {
+      "client": 2554,
+      "overflow": [],
+      "scroll": 2554,
+      "width": 2560
+    },
+    {
+      "client": 3834,
+      "overflow": [],
+      "scroll": 3834,
+      "width": 3840
+    }
+  ],
+  "profile": [
+    {
+      "client": 294,
+      "scroll": 327,
+      "width": 300
+    },
+    {
+      "client": 370,
+      "scroll": 370,
+      "width": 375
+    },
+    {
+      "client": 762,
+      "scroll": 762,
+      "width": 768
+    },
+    {
+      "client": 1274,
+      "scroll": 1274,
+      "width": 1280
+    },
+    {
+      "client": 1914,
+      "scroll": 1914,
+      "width": 1920
+    },
+    {
+      "client": 3834,
+      "scroll": 3834,
+      "width": 3840
+    }
+  ],
+  "dashboard": [
+    {
+      "client": 294,
+      "scroll": 329,
+      "width": 300
+    },
+    {
+      "client": 314,
+      "scroll": 314,
+      "width": 320
+    },
+    {
+      "client": 370,
+      "scroll": 370,
+      "width": 375
+    },
+    {
+      "client": 762,
+      "scroll": 762,
+      "width": 768
+    },
+    {
+      "client": 1018,
+      "scroll": 1018,
+      "width": 1024
+    },
+    {
+      "client": 1274,
+      "scroll": 1274,
+      "width": 1280
+    },
+    {
+      "client": 1434,
+      "scroll": 1434,
+      "width": 1440
+    },
+    {
+      "client": 1914,
+      "scroll": 1914,
+      "width": 1920
+    },
+    {
+      "client": 2554,
+      "scroll": 2554,
+      "width": 2560
+    },
+    {
+      "client": 3834,
+      "scroll": 3834,
+      "width": 3840
+    }
+  ],
+  "calendar": [
+    {
+      "client": 294,
+      "scroll": 374,
+      "width": 300
+    },
+    {
+      "client": 314,
+      "scroll": 374,
+      "width": 320
+    },
+    {
+      "client": 370,
+      "scroll": 374,
+      "width": 375
+    },
+    {
+      "client": 762,
+      "scroll": 762,
+      "width": 768
+    },
+    {
+      "client": 1018,
+      "scroll": 1018,
+      "width": 1024
+    },
+    {
+      "client": 1274,
+      "scroll": 1274,
+      "width": 1280
+    },
+    {
+      "client": 1914,
+      "scroll": 1914,
+      "width": 1920
+    },
+    {
+      "client": 3834,
+      "scroll": 3834,
+      "width": 3840
+    }
+  ],
+  "workflowChecks": {
+    "pendingVolunteerCouldReadAnotherProfileNationalId": true,
+    "signupRefreshLeftAccountWithoutProfile": true,
+    "profileRefreshReturnedToDirectory": true,
+    "pdfPreviewRendered": true,
+    "pdfExportReturnedToIdleWithNoConsoleError": true,
+    "pdfFileFidelityVerified": false
+  },
+  "limitations": [
+    "Width checks are sampled, not all screens or devices.",
+    "No actual Android/iOS/Safari testing.",
+    "Wizard rendered on desktop; viewport sweep excluded because it affected the other tab.",
+    "Horizontal overflow measurements do not establish full visual or accessibility compliance."
+  ]
+}

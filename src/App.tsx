@@ -1,28 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { LeaderProfile, SiteSettings, ViewTab, UserRole, CityOption, ProfileVisitPass, VisitDuration } from './types';
-import { INITIAL_PROFILES } from './data/mockProfiles';
+import { LeaderProfile, SiteSettings, ViewTab, UserRole, ProfileVisitPass, VisitDuration } from './types';
 import { DEFAULT_SITE_SETTINGS } from './data/defaultSettings';
-import { DEFAULT_OWNER_PROFILE } from './data/ownerAccount';
-import { LandingHomePage } from './components/LandingHomePage';
+const LandingHomePage = React.lazy(() => import('./components/LandingHomePage').then(module => ({default:module.LandingHomePage})));
 import { Navbar } from './components/Navbar';
-import { LeaderLobby } from './components/LeaderLobby';
-import { RegistrationPage } from './components/RegistrationPage';
-import { ProfileWizard } from './components/ProfileWizard';
-import { ProfileDisplay } from './components/ProfileDisplay';
-import { AdminApprovalView } from './components/AdminApprovalView';
-import { AboutUsView } from './components/AboutUsView';
-import { LeadersLobbyView } from './components/LeadersLobbyView';
-import { ResourceLibraryView } from './components/ResourceLibraryView';
-import { MonthlyCalendarView } from './components/MonthlyCalendarView';
+const LeaderLobby = React.lazy(() => import('./components/LeaderLobby').then(module => ({default:module.LeaderLobby})));
+const RegistrationPage = React.lazy(() => import('./components/RegistrationPage').then(module => ({default:module.RegistrationPage})));
+const ProfileWizard = React.lazy(() => import('./components/ProfileWizard').then(module => ({default:module.ProfileWizard})));
+const ProfileDisplay = React.lazy(() => import('./components/ProfileDisplay').then(module => ({default:module.ProfileDisplay})));
+const AdminApprovalView = React.lazy(() => import('./components/AdminApprovalView').then(module => ({default:module.AdminApprovalView})));
+const AboutUsView = React.lazy(() => import('./components/AboutUsView').then(module => ({default:module.AboutUsView})));
+const LeadersLobbyView = React.lazy(() => import('./components/LeadersLobbyView').then(module => ({default:module.LeadersLobbyView})));
+const ResourceLibraryView = React.lazy(() => import('./components/ResourceLibraryView').then(module => ({default:module.ResourceLibraryView})));
+const MonthlyCalendarView = React.lazy(() => import('./components/MonthlyCalendarView').then(module => ({default:module.MonthlyCalendarView})));
 import { AuthPortalModal } from './components/AuthPortalModal';
 import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
-import { loadProfilesFromStorage, saveProfilesToStorage, loadSiteSettingsFromStorage, saveSiteSettingsToStorage } from './utils/storage';
+import { readNavigation, navigationUrl } from './utils/navigation';
+import { loadSiteSettingsFromStorage, saveSiteSettingsToStorage } from './utils/storage';
 import { isAnyAdmin } from './utils/roles';
-import { normalizeGroupName, migrateProfilesGroups } from './utils/groupUtils';
+import { fetchProfiles, saveProfile } from './utils/profileApi';
+import { normalizeGroupName } from './utils/groupUtils';
 import {
-  getCurrentSession,
-  saveCurrentSession,
+  refreshCurrentSession,
   clearCurrentSession,
   promoteUserRole,
   updateAccountStatus,
@@ -42,32 +41,21 @@ import { ContactUsModal } from './components/ContactUsModal';
 import {
   initGlobalErrorTracking,
   captureWarning,
-  captureError,
 } from './utils/errorTracker';
 
-const PROFILES_STORAGE_KEY = 'leap_leadership_profiles_v1';
 const SETTINGS_STORAGE_KEY = 'leap_site_settings_v1';
-const ADMIN_STORAGE_KEY = 'leap_is_admin_v1';
 
 function MainApp() {
   const { language } = useLanguage();
   const isAr = language === 'ar';
 
-  // Active user auth session (null on first visit until login)
-  const [authSession, setAuthSession] = useState<AuthSession | null>(() => {
-    return getCurrentSession();
-  });
-
-  // Controls authentication portal modal (open if not logged in or requested)
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(() => {
-    return !getCurrentSession();
-  });
-
-  const [profiles, setProfiles] = useState<LeaderProfile[]>(() => {
-    const loaded = loadProfilesFromStorage(PROFILES_STORAGE_KEY, INITIAL_PROFILES);
-    const { profiles: migratedProfiles } = migrateProfilesGroups(loaded);
-    return migratedProfiles;
-  });
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [profiles, setProfiles] = useState<LeaderProfile[]>([]);
+  const userRole = authSession?.role ?? 'guest';
+  const isAdmin = authSession?.status === 'Approved' && authSession.isAdmin === true;
+  const loggedInLeaderId = authSession?.profileId ?? '';
 
   const [visitPasses, setVisitPasses] = useState<ProfileVisitPass[]>(() => {
     return loadVisitPassesFromStorage(INITIAL_VISIT_PASSES);
@@ -98,232 +86,76 @@ function MainApp() {
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
     return loadSiteSettingsFromStorage(DEFAULT_SITE_SETTINGS, SETTINGS_STORAGE_KEY);
   });
-
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
-    const session = getCurrentSession();
-    if (session) return session.isAdmin;
-    try {
-      const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
-      return saved === 'true';
-    } catch (e) {
-      return true;
-    }
-  });
-
-  const [userRole, setUserRole] = useState<UserRole>(() => {
-    const session = getCurrentSession();
-    if (session) return session.role;
-    try {
-      const savedRole = localStorage.getItem('leap_user_role_v1') as UserRole;
-      if (
-        savedRole === 'master_admin' ||
-        savedRole === 'system_admin' ||
-        savedRole === 'leader' ||
-        savedRole === 'trainer' ||
-        savedRole === 'volunteer' ||
-        savedRole === 'guest'
-      ) {
-        return savedRole;
-      }
-      if (savedRole === 'admin') return 'master_admin';
-      return isAdmin ? 'master_admin' : 'leader';
-    } catch (e) {
-      return 'master_admin';
-    }
-  });
-
-  const handleRoleChange = (role: UserRole) => {
-    const normalizedRole = role === 'admin' ? 'master_admin' : role;
-    setUserRole(normalizedRole);
-    try {
-      localStorage.setItem('leap_user_role_v1', normalizedRole);
-    } catch (e) {
-      console.error('Failed to save role', e);
-    }
-    const adminActive = isAnyAdmin(normalizedRole);
-    setIsAdmin(adminActive);
-    try {
-      localStorage.setItem(ADMIN_STORAGE_KEY, String(adminActive));
-    } catch (e) {}
-  };
-
-  // Currently authenticated/logged-in leader identity
-  const [loggedInLeaderId, setLoggedInLeaderId] = useState<string>(() => {
-    const session = getCurrentSession();
-    if (session) return session.profileId;
-    try {
-      const saved = localStorage.getItem('leap_logged_in_leader_id_v1');
-      if (saved) return saved;
-    } catch (e) {}
-    return profiles[0]?.id || DEFAULT_OWNER_PROFILE.id;
-  });
+  // These modules remain local until their separate server migration is verified.
+  useEffect(() => { saveSiteSettingsToStorage(siteSettings, SETTINGS_STORAGE_KEY); }, [siteSettings]);
+  useEffect(() => { saveVisitPassesToStorage(visitPasses); }, [visitPasses]);
 
   // Profile currently being viewed or edited
-  const [activeProfileId, setActiveProfileId] = useState<string>(
-    profiles[0]?.id || DEFAULT_OWNER_PROFILE.id
-  );
+  const [activeProfileId, setActiveProfileId] = useState<string>(() => readNavigation(new URL(window.location.href)).profile);
 
-  const [activeTab, setActiveTab] = useState<ViewTab>('home');
+  const [activeTab, setActiveTab] = useState<ViewTab>(() => readNavigation(new URL(window.location.href)).tab);
 
-  // Handle successful login or signup from AuthPortalModal
-  const handleAuthSuccess = (session: AuthSession, newProfile?: LeaderProfile) => {
-    setAuthSession(session);
-    setShowAuthModal(false);
-    setUserRole(session.role);
-    setIsAdmin(session.isAdmin);
-    setLoggedInLeaderId(session.profileId);
-    setActiveProfileId(session.profileId);
+  const reloadProfiles = async () => { const next = await fetchProfiles(); setProfiles(next); return next; };
+  const showOperationError = (error: unknown) => setNavNotice(error instanceof Error ? error.message : 'The operation failed. Please try again.');
 
-    if (newProfile) {
-      setProfiles((prev) => {
-        const exists = prev.some((p) => p.id === newProfile.id);
-        return exists ? prev : [newProfile, ...prev];
-      });
-    }
+  const handleAuthSuccess = async (session: AuthSession, _newProfile?: LeaderProfile) => {
+    setAuthSession(session); setShowAuthModal(false); setActiveProfileId(session.profileId); setActiveTab('profile-view');
+    try { await reloadProfiles(); } catch (error) { showOperationError(error); }
   };
-
-  // Handle user logout
-  const handleLogout = () => {
-    clearCurrentSession();
-    setAuthSession(null);
-    setShowAuthModal(true);
-    setActiveTab('home');
-  };
-
-  // Handle user opening the auth portal modal explicitly
-  const handleOpenAuthModal = () => {
-    setShowAuthModal(true);
-  };
-
-  // Save logged in leader ID to localStorage
   useEffect(() => {
-    try {
-      localStorage.setItem('leap_logged_in_leader_id_v1', loggedInLeaderId);
-    } catch (e) {
-      console.error('Failed to save logged-in leader ID:', e);
-    }
-  }, [loggedInLeaderId]);
-
-  // Save profiles to localStorage whenever updated safely
-  useEffect(() => {
-    saveProfilesToStorage(PROFILES_STORAGE_KEY, profiles);
-  }, [profiles]);
-
-  // Save visitPasses to localStorage whenever updated
-  useEffect(() => {
-    saveVisitPassesToStorage(visitPasses);
-  }, [visitPasses]);
-
-  // Save siteSettings to localStorage whenever updated safely with quota protection
-  useEffect(() => {
-    saveSiteSettingsToStorage(siteSettings, SETTINGS_STORAGE_KEY);
-  }, [siteSettings]);
-
-  // Save admin mode state
-  useEffect(() => {
-    try {
-      localStorage.setItem(ADMIN_STORAGE_KEY, String(isAdmin));
-    } catch (e) {
-      console.error('Failed to save admin state:', e);
-    }
-  }, [isAdmin]);
-
-  // Check URL path and parameters on mount and handle popstate navigation
-  useEffect(() => {
-    const handleUrlSync = () => {
-      const pathname = window.location.pathname;
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlProfileParam = searchParams.get('profile') || searchParams.get('id');
-      const urlTab = searchParams.get('tab') as ViewTab | null;
-
-      // Extract candidate slug from path /leaders/name.surname or /leaders/id
-      let pathSlug = '';
-      if (pathname.includes('/leaders/')) {
-        pathSlug = pathname.split('/leaders/')[1]?.split('/')[0]?.trim() || '';
-      }
-
-      const candidateSlug = pathSlug || urlProfileParam || '';
-
-      if (candidateSlug) {
-        const found = profiles.find((p) => {
-          const slug = getProfileSlug(p);
-          return (
-            slug.toLowerCase() === candidateSlug.toLowerCase() ||
-            p.id.toLowerCase() === candidateSlug.toLowerCase()
-          );
-        });
-
-        if (found) {
-          setActiveProfileId(found.id);
-          setActiveTab(urlTab || 'profile-view');
-          return;
-        } else {
-          // Resolve silent navigation failure: record diagnostic log and provide user notification
-          captureWarning(`Navigation profile target not found: "${candidateSlug}"`, 'navigation', {
-            candidateSlug,
-            pathname,
-            urlProfileParam,
-            availableProfiles: profiles.map((p) => ({ id: p.id, slug: getProfileSlug(p) })),
-          });
-          setNavNotice(
-            isAr
-              ? `لم يتم العثور على القائد المطلوب (${candidateSlug}). تم توجيهك إلى دليل القادة.`
-              : `Requested leader profile "${candidateSlug}" was not found. Redirected to Directory.`
-          );
-          setActiveTab('leaders');
-          window.history.replaceState({}, '', '/?tab=leaders');
-          return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const session = await refreshCurrentSession();
+        if (cancelled) return;
+        setAuthSession(session); setShowAuthModal(!session);
+        if (session) {
+          const next = await fetchProfiles();
+          if (!cancelled) { setProfiles(next); setActiveProfileId(id => id || session.profileId); }
         }
-      }
+      } catch (error) { if (!cancelled) { showOperationError(error); setShowAuthModal(true); } }
+      finally { if (!cancelled) setSessionLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  const handleLogout = async () => {
+    try {
+      await clearCurrentSession();
+      setAuthSession(null); setProfiles([]); setVisitPasses([]); setActiveProfileId('');
+      setShowAuthModal(true); setActiveTab('home');
+    } catch (error) { showOperationError(error); }
+  };
+  const handleOpenAuthModal = () => setShowAuthModal(true);
 
-      if (urlTab) {
-        if (urlTab === 'admin' && !isAdmin) {
-          setActiveTab('leaders');
-        } else if (urlTab === 'lobby') {
-          setActiveTab('leaders');
-        } else {
-          setActiveTab(urlTab);
-        }
-      }
+  // History is read only on initial render and popstate, not on every data update.
+  useEffect(() => {
+    const restore = () => {
+      const next = readNavigation(new URL(window.location.href));
+      setActiveTab(next.tab); setActiveProfileId(next.profile);
     };
-
-    handleUrlSync();
-
-    window.addEventListener('popstate', handleUrlSync);
-    return () => window.removeEventListener('popstate', handleUrlSync);
-  }, [profiles, isAdmin]);
-
-  // Sync active profile & tab state to browser URL (/leaders/name.surname)
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
   useEffect(() => {
-    const activeP = profiles.find((p) => p.id === activeProfileId);
-    let targetPath = window.location.pathname;
-    const searchParams = new URLSearchParams(window.location.search);
-
-    if (activeTab === 'profile-view' || activeTab === 'wizard') {
-      if (activeP) {
-        const slug = getProfileSlug(activeP);
-        targetPath = `/leaders/${slug}`;
-        searchParams.delete('profile'); // Clean up old query params
-      }
-    } else if (activeTab === 'home') {
-      targetPath = '/';
-      searchParams.delete('profile');
-      searchParams.delete('tab');
+    if (sessionLoading) return;
+    const target = navigationUrl(activeTab, activeProfileId);
+    if (window.location.pathname + window.location.search !== target) window.history.pushState({}, '', target);
+  }, [activeTab, activeProfileId, sessionLoading]);
+  useEffect(() => {
+    if (sessionLoading || !authSession || !activeProfileId || !profiles.length) return;
+    if (profiles.some(profile => profile.id === activeProfileId)) return;
+    // Legacy name URLs resolve only when unambiguous. New links always use immutable IDs.
+    const matches = profiles.filter(profile => getProfileSlug(profile) === activeProfileId);
+    if (matches.length === 1) {
+      setActiveProfileId(matches[0].id);
+      window.history.replaceState({}, '', navigationUrl(activeTab, matches[0].id));
     } else {
-      targetPath = '/';
-      searchParams.set('tab', activeTab);
-      searchParams.delete('profile');
+      setNavNotice(isAr ? 'الملف غير متاح أو الرابط غير صالح.' : 'This profile is unavailable or the link is ambiguous.');
+      setActiveProfileId(''); setActiveTab('leaders');
     }
+  }, [profiles, sessionLoading, activeProfileId, authSession, activeTab, isAr]);
 
-    const newSearch = searchParams.toString();
-    const newUrl = `${targetPath}${newSearch ? '?' + newSearch : ''}`;
-
-    if (window.location.pathname + window.location.search !== newUrl) {
-      window.history.pushState({ path: newUrl }, '', newUrl);
-    }
-  }, [activeProfileId, activeTab, profiles]);
-
-  const activeProfile = profiles.find((p) => p.id === activeProfileId) || profiles[0] || null;
+  const activeProfile = profiles.find((p) => p.id === activeProfileId) || null;
 
   const isCurrentAccountPending =
     !isAdmin &&
@@ -331,42 +163,19 @@ function MainApp() {
     ((authSession && authSession.status === 'Pending Approval') ||
       (activeProfile && activeProfile.id === loggedInLeaderId && activeProfile.status === 'Pending Approval'));
 
-  // Registration handler for first-time sign-up
-  const handleRegisterComplete = (newProfile: LeaderProfile) => {
-    setProfiles((prev) => [newProfile, ...prev]);
-    setLoggedInLeaderId(newProfile.id);
-    setActiveProfileId(newProfile.id);
-    setActiveTab('profile-view'); // Redirect to profile view showing Pending Admin Approval status
+  const handleApproveProfile = async (id: string) => {
+    try { await updateAccountStatus(id, 'Approved'); await reloadProfiles(); }
+    catch (error) { showOperationError(error); }
   };
-
-  // Approve a leader profile (Owner or Admin action)
-  const handleApproveProfile = (id: string) => {
-    setProfiles((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status: 'Approved' } : p))
-    );
-    updateAccountStatus(id, 'Approved');
-    if (authSession && authSession.profileId === id) {
-      setAuthSession({ ...authSession, status: 'Approved' });
-    }
+  const handleRejectProfile = async (id: string) => {
+    try { await updateAccountStatus(id, 'Rejected'); await reloadProfiles(); }
+    catch (error) { showOperationError(error); }
   };
-
-  // Reject a leader profile (Owner or Admin action)
-  const handleRejectProfile = (id: string) => {
-    setProfiles((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status: 'Rejected' } : p))
-    );
-    updateAccountStatus(id, 'Rejected');
-    if (authSession && authSession.profileId === id) {
-      setAuthSession({ ...authSession, status: 'Rejected' });
-    }
-  };
-
-  // Update a leader's group
-  const handleUpdateProfileGroup = (id: string, group: string) => {
-    const normalizedGroup = normalizeGroupName(group);
-    setProfiles((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, group: normalizedGroup } : p))
-    );
+  const handleUpdateProfileGroup = async (id: string, group: string) => {
+    const previous = profiles.find(p => p.id === id);
+    if (!previous) return;
+    try { const saved = await saveProfile(previous, { ...previous, group: normalizeGroupName(group) }); setProfiles(list => list.map(p => p.id === id ? saved : p)); }
+    catch (error) { showOperationError(error); }
   };
 
   // Site Settings update handler
@@ -380,18 +189,12 @@ function MainApp() {
     }
   };
 
-  // Profile Wizard Save Handler
-  const handleSaveProfile = (updatedProfile: LeaderProfile, completeAndNavigate = false) => {
-    const normalizedProfile = {
-      ...updatedProfile,
-      group: normalizeGroupName(updatedProfile.group) || 'G01',
-    };
-    setProfiles((prev) =>
-      prev.map((p) => (p.id === normalizedProfile.id ? normalizedProfile : p))
-    );
-    if (completeAndNavigate) {
-      setActiveTab('profile-view');
-    }
+  const handleSaveProfile = async (updatedProfile: LeaderProfile, completeAndNavigate = false) => {
+    const previous = profiles.find(p => p.id === updatedProfile.id);
+    if (!previous) throw new Error('Profile is unavailable. Please reload.');
+    const saved = await saveProfile(previous, updatedProfile);
+    setProfiles(list => list.map(p => p.id === saved.id ? saved : p));
+    if (completeAndNavigate) setActiveTab('profile-view');
   };
 
   // Select profile from list
@@ -426,7 +229,7 @@ function MainApp() {
     });
   };
 
-  const handleApproveVisitRequest = (passId: string, duration: VisitDuration) => {
+  const handleApproveVisitRequest = (passId: string, duration: VisitDuration = '1_week') => {
     setVisitPasses((prev) =>
       prev.map((p) =>
         p.id === passId ? updateVisitPassStatus(p, 'approved', duration) : p
@@ -476,29 +279,12 @@ function MainApp() {
     });
   };
 
-  const handleUpdateUserRole = (profileId: string, newRole: UserRole) => {
-    // 1. Update in profiles state
-    setProfiles((prev) =>
-      prev.map((p) => {
-        if (p.id === profileId) {
-          return { ...p, role: newRole };
-        }
-        return p;
-      })
-    );
-
-    // 2. Update in auth accounts and active session
-    promoteUserRole(profileId, newRole);
-
-    // 3. If currently logged in user is being changed, update active userRole and isAdmin state
-    if (loggedInLeaderId === profileId) {
-      setUserRole(newRole);
-      const isAdm = newRole === 'master_admin' || newRole === 'system_admin';
-      setIsAdmin(isAdm);
-    }
+  const handleUpdateUserRole = async (profileId: string, role: UserRole) => {
+    await promoteUserRole(profileId, role);
+    await reloadProfiles();
   };
 
-  const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || profiles[0] || null;
+  const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || null;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4FAFC] text-[#073D55] font-['Be_Vietnam_Pro'] antialiased">
@@ -510,13 +296,8 @@ function MainApp() {
         activeProfile={loggedInProfile}
         profiles={profiles}
         isAdmin={isAdmin}
-        onToggleAdmin={setIsAdmin}
-        onSelectProfile={(id) => {
-          setLoggedInLeaderId(id);
-          setActiveProfileId(id);
-        }}
+        onSelectProfile={handleSelectProfile}
         userRole={userRole}
-        onSelectRole={handleRoleChange}
         visitPasses={visitPasses}
         onApproveVisitRequest={handleApproveVisitRequest}
         onRejectVisitRequest={handleRejectVisitRequest}
@@ -529,7 +310,7 @@ function MainApp() {
 
       {/* Primary Authentication & Registration Portal Modal */}
       <AuthPortalModal
-        isOpen={showAuthModal}
+        isOpen={!sessionLoading && showAuthModal}
         onAuthSuccess={handleAuthSuccess}
       />
 
@@ -568,13 +349,15 @@ function MainApp() {
 
       {/* Main App Content Views Protected by Unified Error Boundary */}
       <div className="flex-1">
+        {sessionLoading && <p role="status" className="p-8 text-center">Connecting securely… / جارٍ الاتصال الآمن</p>}
         <ErrorBoundary
           onOpenDebugModal={() => setIsDebugModalOpen(true)}
           onReset={() => {
             setActiveTab('home');
-            setActiveProfileId(profiles[0]?.id || DEFAULT_OWNER_PROFILE.id);
+            setActiveProfileId(profiles[0]?.id || '');
           }}
         >
+          <React.Suspense fallback={<p role="status" className="p-8 text-center">Loading page… / جارٍ تحميل الصفحة</p>}>
           {activeTab === 'home' && (
             <LandingHomePage
               profiles={profiles}
@@ -616,7 +399,7 @@ function MainApp() {
 
           {activeTab === 'register' && (
             <RegistrationPage
-              onRegisterComplete={handleRegisterComplete}
+              onAuthSuccess={handleAuthSuccess}
               onCancel={() => setActiveTab('leaders')}
             />
           )}
@@ -711,7 +494,6 @@ function MainApp() {
                 onUpdateUserRole={handleUpdateUserRole}
                 onBackToLobby={() => setActiveTab('leaders')}
                 userRole={userRole}
-                onSelectRole={handleRoleChange}
               />
             ) : (
               <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-2xl border border-rose-300 shadow-md text-center">
@@ -749,13 +531,14 @@ function MainApp() {
           {activeTab === 'calendar' && (
             <MonthlyCalendarView
               profiles={profiles}
-              activeProfile={activeProfile}
+              activeProfile={loggedInProfile}
               isAdmin={isAdmin}
               userRole={userRole}
               onSelectProfile={handleSelectProfile}
               onNavigateLobby={() => setActiveTab('leaders')}
             />
           )}
+          </React.Suspense>
         </ErrorBoundary>
       </div>
 

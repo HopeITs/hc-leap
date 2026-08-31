@@ -6,8 +6,6 @@ import { calculateProfileCompleteness } from '../utils/completeness';
 import { compressImage } from '../utils/imageCompressor';
 import { LeaderBadgeIcon } from './LeaderBadgeIcon';
 import { LeaderAvatar } from './GhostAvatar';
-import { INITIAL_PROFILES } from '../data/mockProfiles';
-import { loadProfilesFromStorage } from '../utils/storage';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -167,8 +165,8 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
 
   // Compute other suggested leader profiles with match scoring
   const profilesPool = useMemo(() => {
-    if (allProfiles && allProfiles.length > 0) return allProfiles;
-    return loadProfilesFromStorage('leader_profiles', INITIAL_PROFILES);
+    // Suggestions must come from the server-authorized directory, including an empty result.
+    return allProfiles ?? [];
   }, [allProfiles]);
 
   const suggestedLeaders = useMemo(() => {
@@ -493,7 +491,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
           
           {/* LEFT COLUMN: Fixed Personal Credentials Sidebar */}
-          <div className="lg:col-span-3 space-y-6 lg:sticky lg:top-6">
+          <div className="lg:col-span-3 space-y-6">
             <div className="bg-white rounded-2xl border border-[#073D55]/10 shadow-lg overflow-hidden relative">
               <div className="h-2 bg-gradient-to-r from-[#073D55] via-[#3AA5AF] to-[#073D55]" />
               

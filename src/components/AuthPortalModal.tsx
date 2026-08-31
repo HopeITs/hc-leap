@@ -11,17 +11,19 @@ import { PUBLIC_REGISTRATION_ROLES, getRoleDefinition } from '../utils/roles';
 
 interface AuthPortalModalProps {
   isOpen: boolean;
+  initialTab?: 'login' | 'signup';
   onAuthSuccess: (session: AuthSession, newProfile?: LeaderProfile) => void;
 }
 
 export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
   isOpen,
+  initialTab = 'login',
   onAuthSuccess,
 }) => {
   const { language, setLanguage } = useLanguage();
   const isAr = language === 'ar';
 
-  const [activeTab, setActiveTab] = useState<'login' | 'signup'>('login');
+  const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
 
   // Login Form State
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -55,120 +57,33 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoginError('');
-    setLoginLoading(true);
-
-    setTimeout(() => {
-      const result = authenticateUser(loginIdentifier, loginPassword);
-      setLoginLoading(false);
-
-      if (result.success && result.session) {
-        onAuthSuccess(result.session);
-      } else {
-        setLoginError(
-          result.error ||
-            (isAr
-              ? 'بيانات تسجيل الدخول غير صحيحة. يرجى التحقق من اسم المستخدم أو البريد الإلكتروني وكلمة المرور.'
-              : 'Invalid credentials. Please verify your username/email and password.')
-        );
-      }
-    }, 200);
+    if (loginLoading) return;
+    setLoginError(''); setLoginLoading(true);
+    try {
+      const result = await authenticateUser(loginIdentifier, loginPassword);
+      if (result.success && result.session) { setLoginPassword(''); onAuthSuccess(result.session); }
+      else setLoginError(result.error || 'Sign in failed.');
+    } finally { setLoginLoading(false); }
   };
 
-  const handleSignupSubmit = (e: React.FormEvent) => {
+  const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signupLoading) return;
     setSignupError('');
-    setSignupSuccess('');
-
-    // Validations
-    if (!signupName.trim() || !signupSurname.trim()) {
-      setSignupError(isAr ? 'يرجى إدخال الاسم والكنية.' : 'Please enter your first and last name.');
-      return;
-    }
-    if (!signupUsername.trim()) {
-      setSignupError(isAr ? 'يرجى إدخال اسم المستخدم المطلوب.' : 'Please choose a username.');
-      return;
-    }
-    if (!signupEmail.trim() || !signupEmail.includes('@')) {
-      setSignupError(isAr ? 'يرجى إدخال بريد إلكتروني صالح.' : 'Please enter a valid email address.');
-      return;
-    }
-    if (signupPassword.length < 5) {
-      setSignupError(
-        isAr ? 'كلمة المرور يجب أن تتكون من 5 خانات على الأقل.' : 'Password must be at least 5 characters long.'
-      );
-      return;
-    }
-    if (signupPassword !== signupConfirmPassword) {
-      setSignupError(isAr ? 'كلمتا المرور غير متطابقتين.' : 'Passwords do not match.');
-      return;
-    }
-
+    if (signupPassword !== signupConfirmPassword) { setSignupError(isAr ? 'كلمتا المرور غير متطابقتين.' : 'Passwords do not match.'); return; }
+    if (signupPassword.trim().length < 15) { setSignupError(isAr ? 'استخدم كلمة مرور من 15 حرفاً على الأقل.' : 'Use a password with at least 15 characters.'); return; }
     setSignupLoading(true);
-
-    setTimeout(() => {
-      const fullName = `${signupName.trim()} ${signupSurname.trim()}`;
-      const regResult = registerNewAccount({
-        name: signupName.trim(),
-        surname: signupSurname.trim(),
-        fullName,
-        username: signupUsername.trim(),
-        email: signupEmail.trim(),
-        password: signupPassword.trim(),
-        role: signupRole,
-        city: signupCity,
-        mobileWhatsapp: signupMobile.trim(),
-      });
-
-      setSignupLoading(false);
-
-      if (!regResult.success || !regResult.account) {
-        setSignupError(
-          regResult.error || (isAr ? 'تعذر إنشاء الحساب. يرجى المحاولة لاحقاً.' : 'Failed to create account.')
-        );
-        return;
-      }
-
-      // Create new LeaderProfile with status 'Pending Approval'
-      const newProfile: LeaderProfile = {
-        id: regResult.account.id,
-        name: signupName.trim(),
-        surname: signupSurname.trim(),
-        fullName,
-        fatherName: '',
-        motherName: '',
-        birthLocation: signupCity,
-        birthDate: '1998-01-01',
-        gender: signupGender,
-        address: `${signupCity}, Syria`,
-        city: signupCity,
-        email: signupEmail.trim(),
-        photo:
-          signupGender === 'Female'
-            ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400'
-            : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400',
-        nationalId: '',
-        mobileWhatsapp: signupMobile.trim(),
-        role: signupRole,
-        status: 'Pending Approval',
-        cohort: '2026 Leadership Cohort',
-        group: 'G01',
-        completionPercentage: 15,
-        createdAt: new Date().toISOString().split('T')[0],
-        updatedAt: new Date().toISOString().split('T')[0],
-      };
-
-      const authResult = authenticateUser(signupUsername.trim(), signupPassword.trim());
-      if (authResult.success && authResult.session) {
-        setPendingConfirmation({
-          profile: newProfile,
-          session: authResult.session,
-          username: signupUsername.trim(),
-        });
-      }
-    }, 250);
+    try {
+      const result = await registerNewAccount({ name: signupName, surname: signupSurname, username: signupUsername,
+        email: signupEmail, password: signupPassword, role: signupRole, city: signupCity,
+        gender: signupGender, mobileWhatsapp: signupMobile });
+      if (!result.success || !result.session || !result.profile) { setSignupError(result.error || 'Registration failed.'); return; }
+      setSignupPassword(''); setSignupConfirmPassword('');
+      // Account, profile and session have already committed together on the server.
+      onAuthSuccess(result.session, result.profile);
+    } finally { setSignupLoading(false); }
   };
 
   return (

@@ -1,18 +1,27 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
-import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
+import { securityHeaders, productionWeb } from './server/web';
+import { openDatabase, migrateDatabase } from './server/database';
+import { createApi } from './server/api';
 
 async function startServer() {
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
-  app.use(express.json({ limit: '10mb' }));
-
-  // API routes
-  app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
-  });
+  const production = process.env.NODE_ENV === 'production';
+  const origin = process.env.APP_ORIGIN || `http://localhost:${PORT}`;
+  if (production && (!process.env.APP_ORIGIN || new URL(origin).protocol !== 'https:')) {
+    throw new Error('Production APP_ORIGIN must be an explicit HTTPS origin.');
+  }
+  if (new URL(origin).origin !== origin) throw new Error('APP_ORIGIN must contain only scheme, host and port.');
+  const db = await openDatabase({ url: process.env.DATABASE_URL, production, directory: process.env.DEV_DATABASE_DIR });
+  try {
+  await migrateDatabase(db);
+  app.disable('x-powered-by');
+  app.use(securityHeaders(production));
+  app.use('/api', createApi(db, { production, origin }));
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== 'production') {
@@ -22,20 +31,19 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    // Robustly resolve dist folder whether running from project root or inside dist
-    let distPath = path.join(process.cwd(), 'dist');
-    if (!fs.existsSync(path.join(distPath, 'index.html')) && fs.existsSync(path.join(__dirname, 'index.html'))) {
-      distPath = __dirname;
-    }
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    app.use(productionWeb(path.resolve('dist')));
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
     console.log(`Server running on port ${PORT}`);
   });
+  const shutdown = () => server.close(() => { void db.close().finally(() => process.exit(0)); });
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
 }
 
 startServer().catch((err) => {

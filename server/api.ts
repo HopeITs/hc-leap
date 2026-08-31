@@ -1,0 +1,61 @@
+import express, { type Request, type Response, type NextFunction } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { z } from 'zod';
+import type { Database } from './database';
+import { createSession, findSession, registerAccount, sessionFor, type AccountRow } from './accounts';
+import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
+import { profileRoutes } from './profiles';
+
+export function createApi(db: Database, options: { production: boolean; origin: string }) {
+  const api = express.Router();
+  const cookieOptions = { httpOnly: true, secure: options.production, sameSite: 'strict' as const, path: '/', maxAge: 8 * 60 * 60 * 1000 };
+  const setCookie = (res: Response, token: string) => res.cookie(cookieName(options.production), token, cookieOptions);
+  const run = (operation: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => { void operation(req, res).catch(next); };
+
+  api.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+  api.use((req, _res, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    // Browser callers must be same-origin JSON clients. No credentialed CORS is enabled.
+    if (req.headers.origin !== options.origin || req.get('X-Leap-Request') !== '1' || !req.is('application/json')) {
+      return next(new HttpError(403, 'Request origin or content type is not allowed.'));
+    }
+    next();
+  });
+  api.use(express.json({ limit: '1mb', strict: true }));
+  const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many authentication attempts. Please retry later.' } });
+  api.get('/health', run(async (_req, res) => { await db.query('SELECT 1'); res.json({ status: 'ok' }); }));
+  api.get('/auth/session', run(async (req, res) => { res.json({ session: await findSession(db, requestToken(req, options.production)) }); }));
+  api.post('/auth/register', authLimit, run(async (req, res) => {
+    const result = await registerAccount(db, req.body, requestToken(req, options.production));
+    setCookie(res, result.token);
+    res.status(201).json({ success: true, session: result.session, profile: result.profile });
+  }));
+  api.post('/auth/login', authLimit, run(async (req, res) => {
+    const input = z.object({ identifier: z.string().trim().min(1).max(254).toLowerCase(), password: z.string().min(1).max(128) }).strict().parse(req.body);
+    const { rows } = await db.query<AccountRow>('SELECT * FROM accounts WHERE email = $1 OR username = $1', [input.identifier]);
+    const account = rows[0];
+    const valid = await verifyPassword(input.password, account?.password_hash);
+    if (!valid || !account || account.status === 'Rejected') throw new HttpError(401, 'Invalid credentials or unavailable account.');
+    const token = await db.transaction(tx => createSession(tx, account.id, requestToken(req, options.production)));
+    setCookie(res, token);
+    res.json({ success: true, session: sessionFor(account) });
+  }));
+  api.post('/auth/logout', run(async (req, res) => {
+    const token = requestToken(req, options.production);
+    if (token) await db.query('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)]);
+    res.clearCookie(cookieName(options.production), { httpOnly: true, secure: options.production, sameSite: 'strict', path: '/' });
+    res.json({ success: true });
+  }));
+  api.use('/profiles', profileRoutes(db, options.production));
+  api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
+  api.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid request.', fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) });
+    if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
+    const status = (error as { status?: number })?.status;
+    if (status === 413 || status === 400) return res.status(status).json({ error: status === 413 ? 'Request is too large.' : 'Invalid JSON.' });
+    console.error('API operation failed', { name: error instanceof Error ? error.name : 'UnknownError' });
+    res.status(500).json({ error: 'The operation could not be completed. Your changes were not saved.' });
+  });
+  return api;
+}

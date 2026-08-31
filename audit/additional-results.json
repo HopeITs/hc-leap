@@ -1,0 +1,114 @@
+{
+  "chessFenCloning": {
+    "expectedHistory": 8,
+    "actualHistory": 1,
+    "expectedRepetition": true,
+    "actualRepetition": false
+  },
+  "puzzles": [
+    {
+      "id": "puzzle-1",
+      "category": "mate_in_1",
+      "legalSequence": true,
+      "endsInCheck": true,
+      "endsInCheckmate": true
+    },
+    {
+      "id": "puzzle-2",
+      "category": "fork",
+      "legalSequence": true,
+      "endsInCheck": false,
+      "endsInCheckmate": false
+    },
+    {
+      "id": "puzzle-3",
+      "category": "mate_in_2",
+      "legalSequence": true,
+      "endsInCheck": false,
+      "endsInCheckmate": false
+    },
+    {
+      "id": "puzzle-4",
+      "category": "mate_in_1",
+      "legalSequence": true,
+      "endsInCheck": true,
+      "endsInCheckmate": true
+    },
+    {
+      "id": "puzzle-5",
+      "category": "pin",
+      "legalSequence": false,
+      "error": "Error: Invalid move: {\"from\":\"b2\",\"to\":\"a3\"}"
+    },
+    {
+      "id": "puzzle-6",
+      "category": "deflection",
+      "legalSequence": true,
+      "endsInCheck": false,
+      "endsInCheckmate": false
+    },
+    {
+      "id": "puzzle-7",
+      "category": "endgame",
+      "legalSequence": true,
+      "endsInCheck": false,
+      "endsInCheckmate": false
+    },
+    {
+      "id": "puzzle-8",
+      "category": "mate_in_2",
+      "legalSequence": true,
+      "endsInCheck": true,
+      "endsInCheckmate": false
+    }
+  ],
+  "registrationClockBoundary": {
+    "profileId": "lead-1001",
+    "accountId": "lead-1002",
+    "match": false,
+    "usesDefaultPassword": true
+  },
+  "registrationIgnoresFailure": true,
+  "contrast": [
+    {
+      "fg": "778C8E",
+      "bg": "FFFFFF",
+      "ratio": 3.543574214625419
+    },
+    {
+      "fg": "3AA5AF",
+      "bg": "FFFFFF",
+      "ratio": 2.9243876176610044
+    },
+    {
+      "fg": "3AA5AF",
+      "bg": "F4FAFC",
+      "ratio": 2.7748980971027803
+    }
+  ],
+  "source": {
+    "files": 62,
+    "totalLines": 27514,
+    "tsxFiles": 39
+  },
+  "boundedHttp": [
+    {
+      "path": "/api/health",
+      "requests": 100,
+      "concurrency": 10,
+      "elapsedMs": 141.0851,
+      "p50Ms": 6.363799999999969,
+      "p95Ms": 34.85489999999999,
+      "non200": 0
+    },
+    {
+      "path": "/",
+      "requests": 100,
+      "concurrency": 10,
+      "elapsedMs": 63.30529999999999,
+      "p50Ms": 6.088799999999992,
+      "p95Ms": 6.9804000000000315,
+      "non200": 0
+    }
+  ]
+}

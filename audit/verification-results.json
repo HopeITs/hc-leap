@@ -1,0 +1,203 @@
+{
+  "date": "2026-08-31T10:52:45.695Z",
+  "scope": "Isolated synthetic code probes + localhost production HTTP; not live-user traffic",
+  "checks": {
+    "fieldsLostOnReload": [
+      "cohort",
+      "executiveBiography",
+      "assignedCenter",
+      "churchOrMinistry",
+      "assignedMinistry",
+      "assignedProfileIds",
+      "leadershipPhilosophy",
+      "closedPersonalReflection",
+      "assessments",
+      "leaderOfTheMonthBadges",
+      "isCurrentLeaderOfTheMonth"
+    ],
+    "unassignedGroupAfterReload": "G01",
+    "oneMalformedRecord": {
+      "inputValidRecords": 1,
+      "restoredValidRecords": 0
+    },
+    "legacyAdminPasswordAccepted": true,
+    "ownerPasswordWithWrongIdentifierAccepted": true,
+    "forgedSessionAccepted": true,
+    "rawStoredPasswordMatches": true,
+    "pendingVolunteerLogin": "Pending Approval",
+    "pendingVolunteerCanVisitOthers": true,
+    "rejectedAccountCanLogin": true,
+    "unscopedCenterAdminCanAdjustAttendance": true,
+    "sameNameSlugCollision": true,
+    "arabicSlugA": ".",
+    "arabicSlugB": ".",
+    "accountCreationReportsSuccessOnWriteFailure": true,
+    "oversizePhotoReplaced": true,
+    "completenessBeforeAndAfterReload": {
+      "before": 33,
+      "after": 16
+    }
+  },
+  "bundle": [
+    {
+      "file": "index-BO9Cacem.css",
+      "bytes": 115337,
+      "gzipBytes": 17672
+    },
+    {
+      "file": "index-y1E1RzNR.js",
+      "bytes": 2198009,
+      "gzipBytes": 592368
+    },
+    {
+      "file": "index.es-BKbHgH4M.js",
+      "bytes": 159715,
+      "gzipBytes": 53535
+    },
+    {
+      "file": "purify.es-CYR4BTuT.js",
+      "bytes": 28930,
+      "gzipBytes": 11138
+    }
+  ],
+  "http": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=0",
+        "connection": "keep-alive",
+        "content-length": "1228",
+        "content-type": "text/html; charset=UTF-8",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"4cc-1a05770e689\"",
+        "keep-alive": "timeout=5",
+        "last-modified": "Mon, 31 Aug 2026 10:50:11 GMT",
+        "x-powered-by": "Express"
+      }
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "54",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"36-/MWBP/ZZ97Sckcz0WAPgKeuQiyU\"",
+        "keep-alive": "timeout=5",
+        "x-powered-by": "Express"
+      }
+    },
+    {
+      "path": "/api/missing",
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=0",
+        "connection": "keep-alive",
+        "content-length": "1228",
+        "content-type": "text/html; charset=UTF-8",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"4cc-1a05770e689\"",
+        "keep-alive": "timeout=5",
+        "last-modified": "Mon, 31 Aug 2026 10:50:11 GMT",
+        "x-powered-by": "Express"
+      }
+    },
+    {
+      "path": "/missing-page",
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=0",
+        "connection": "keep-alive",
+        "content-length": "1228",
+        "content-type": "text/html; charset=UTF-8",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"4cc-1a05770e689\"",
+        "keep-alive": "timeout=5",
+        "last-modified": "Mon, 31 Aug 2026 10:50:11 GMT",
+        "x-powered-by": "Express"
+      }
+    },
+    {
+      "path": "/server.cjs",
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=0",
+        "connection": "keep-alive",
+        "content-length": "2589",
+        "content-type": "application/octet-stream",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"a1d-1a057712b3c\"",
+        "keep-alive": "timeout=5",
+        "last-modified": "Mon, 31 Aug 2026 10:50:29 GMT",
+        "x-powered-by": "Express"
+      }
+    },
+    {
+      "path": "/server.cjs.map",
+      "status": 200,
+      "headers": {
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=0",
+        "connection": "keep-alive",
+        "content-length": "2634",
+        "content-type": "application/json; charset=UTF-8",
+        "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+        "etag": "W/\"a4a-1a057712b3b\"",
+        "keep-alive": "timeout=5",
+        "last-modified": "Mon, 31 Aug 2026 10:50:29 GMT",
+        "x-powered-by": "Express"
+      }
+    }
+  ],
+  "assetHeaders": {
+    "accept-ranges": "bytes",
+    "cache-control": "public, max-age=0",
+    "connection": "keep-alive",
+    "content-length": "2198009",
+    "content-type": "application/javascript; charset=UTF-8",
+    "date": "Mon, 31 Aug 2026 10:52:45 GMT",
+    "etag": "W/\"2189f9-1a05770e69d\"",
+    "keep-alive": "timeout=5",
+    "last-modified": "Mon, 31 Aug 2026 10:50:11 GMT",
+    "x-powered-by": "Express"
+  },
+  "latency": [
+    {
+      "path": "/api/health",
+      "samples": 30,
+      "concurrency": 1,
+      "medianMs": 0.7232000000000198,
+      "p95Ms": 1.0746999999999787
+    },
+    {
+      "path": "/",
+      "samples": 30,
+      "concurrency": 1,
+      "medianMs": 0.9706999999999937,
+      "p95Ms": 1.5003999999999849
+    }
+  ],
+  "dataSizes": [
+    {
+      "count": 100,
+      "utf8Bytes": 216291,
+      "stringifyMs": 0.5927000000000078
+    },
+    {
+      "count": 1000,
+      "utf8Bytes": 2163891,
+      "stringifyMs": 4.272099999999995
+    },
+    {
+      "count": 10000,
+      "utf8Bytes": 21648891,
+      "stringifyMs": 40.3091
+    }
+  ]
+}

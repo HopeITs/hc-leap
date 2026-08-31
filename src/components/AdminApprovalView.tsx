@@ -26,11 +26,10 @@ interface AdminApprovalViewProps {
   onSelectProfile: (id: string) => void;
   onUpdateProfileGroup: (id: string, group: string) => void;
   onUpdateSiteSettings: (newSettings: SiteSettings) => void;
-  onUpdateUserRole?: (profileId: string, newRole: UserRole) => void;
+  onUpdateUserRole?: (profileId: string, newRole: UserRole) => Promise<void>;
   onDesignateLeaderOfTheMonth?: (city: CityOption, profileId: string, monthYear: string, citation?: string) => void;
   onBackToLobby: () => void;
   userRole?: UserRole;
-  onSelectRole?: (role: UserRole) => void;
 }
 
 type AdminMainTab = 'statistics' | 'leaders-mgmt' | 'pages-content' | 'chess-arena';
@@ -49,7 +48,6 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   onDesignateLeaderOfTheMonth,
   onBackToLobby,
   userRole = 'master_admin',
-  onSelectRole,
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -78,13 +76,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [roleFilterTab, setRoleFilterTab] = useState<'all' | 'admins' | 'leaders' | 'trainers' | 'volunteers'>('all');
   const [roleUpdateNotice, setRoleUpdateNotice] = useState<string | null>(null);
 
-  const handlePromoteUser = (profileId: string, newRole: UserRole) => {
+  const handlePromoteUser = async (profileId: string, newRole: UserRole) => {
     if (!onUpdateUserRole) return;
     const target = profiles.find((p) => p.id === profileId);
     const targetName = target?.fullName || `${target?.name} ${target?.surname}`.trim() || 'User';
     const roleDef = getRoleDefinition(newRole);
 
-    onUpdateUserRole(profileId, newRole);
+    try { await onUpdateUserRole(profileId, newRole); }
+    catch (error) { setRoleUpdateNotice(error instanceof Error ? error.message : 'The role was not updated.'); return; }
 
     const roleTitle = isAr ? roleDef.titleAr : roleDef.titleEn;
     setRoleUpdateNotice(
@@ -518,7 +517,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
               <span className="material-symbols-outlined text-xs">verified</span>
-              <span>{isAr ? 'حساب المالك:' : 'Default Owner:'} <strong>ct.aleppo1@gmail.com ({DEFAULT_OWNER_ACCOUNT.username})</strong></span>
+              <span>{isAr ? 'الصلاحيات مُدارة من الخادم' : 'Permissions are managed by the server'}</span>
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight flex items-center gap-2">
@@ -556,7 +555,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <button
                   key={roleKey}
                   type="button"
-                  onClick={() => onSelectRole?.(roleKey)}
+                  aria-disabled="true"
                   className={`px-2.5 py-1 rounded text-[11px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer ${
                     isSelected
                       ? 'shadow-xs font-black'
@@ -850,7 +849,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 return (
                   <div
                     key={roleKey}
-                    onClick={() => onSelectRole?.(roleKey)}
+                    aria-disabled="true"
                     className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between space-y-4 ${
                       isSelected
                         ? 'border-[#073D55] bg-teal-50/40 shadow-lg ring-2 ring-[#3AA5AF]/40'
@@ -940,7 +939,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectRole?.(roleKey);
+
                       }}
                       className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 cursor-pointer ${
                         isSelected
@@ -950,7 +949,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     >
                       {isSelected
                         ? (isAr ? '✓ الدور المفعّل حالياً' : '✓ Active Role')
-                        : (isAr ? `تفعيل دور ${rDef.shortTitleAr}` : `Switch to ${rDef.shortTitleEn}`)}
+                        : (isAr ? `تفعيل دور ${rDef.shortTitleAr}` : `Role: ${rDef.shortTitleEn}`)}
                     </button>
                   </div>
                 );

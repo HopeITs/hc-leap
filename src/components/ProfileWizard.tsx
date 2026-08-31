@@ -17,7 +17,7 @@ import {
 
 interface ProfileWizardProps {
   profile: LeaderProfile;
-  onSaveProfile: (updatedProfile: LeaderProfile, completeAndNavigate?: boolean) => void;
+  onSaveProfile: (updatedProfile: LeaderProfile, completeAndNavigate?: boolean) => Promise<void>;
   onCancel?: () => void;
   isAdmin?: boolean;
   userRole?: UserRole;
@@ -41,60 +41,8 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   const targetRequiresFullProfile = doesRoleRequireFullProfile(profile.role || 'leader');
   const targetHasCompletionPercent = doesRoleHaveCompletionPercentage(profile.role || 'leader');
 
-  // Compute initial form data with localStorage draft recovery if a newer draft exists
+  // Sensitive records and drafts never persist in browser storage.
   const [formData, setFormData] = useState<LeaderProfile>(() => {
-    const draftKey = `leap_wizard_draft_${profile.id}`;
-    try {
-      const savedDraftJson = localStorage.getItem(draftKey);
-      if (savedDraftJson) {
-        const savedDraft = JSON.parse(savedDraftJson);
-        if (savedDraft && typeof savedDraft === 'object' && savedDraft.id === profile.id) {
-          return {
-            ...profile,
-            ...savedDraft,
-            personalIdentity: {
-              ...profile.personalIdentity,
-              ...savedDraft.personalIdentity,
-            },
-            personalReflection: {
-              ...profile.personalReflection,
-              ...savedDraft.personalReflection,
-            },
-            spiritualGrowth: {
-              ...profile.spiritualGrowth,
-              ...savedDraft.spiritualGrowth,
-            },
-            strategicAspect: {
-              ...profile.strategicAspect,
-              ...savedDraft.strategicAspect,
-            },
-            acquiredExperiences: {
-              ...profile.acquiredExperiences,
-              ...savedDraft.acquiredExperiences,
-            },
-            teamPerformance: {
-              ...profile.teamPerformance,
-              ...savedDraft.teamPerformance,
-            },
-            personalLeadershipEvaluation: {
-              ...profile.personalLeadershipEvaluation,
-              ...savedDraft.personalLeadershipEvaluation,
-            },
-            privateAdminNotes: {
-              ...profile.privateAdminNotes,
-              ...savedDraft.privateAdminNotes,
-            },
-            performanceMetrics: {
-              ...profile.performanceMetrics,
-              ...savedDraft.performanceMetrics,
-            },
-          };
-        }
-      }
-    } catch (e) {
-      console.warn('Could not read draft from localStorage', e);
-    }
-
     return {
       ...profile,
       name: profile.name || profile.fullName?.split(' ')[0] || '',
@@ -102,7 +50,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
       fatherName: profile.fatherName || '',
       motherName: profile.motherName || '',
       birthLocation: profile.birthLocation || '',
-      birthDate: profile.birthDate || '1998-05-15',
+      birthDate: profile.birthDate || '',
       gender: profile.gender || 'Male',
       address: profile.address || '',
       city: profile.city || 'Aleppo',
@@ -112,7 +60,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
       mobileWhatsapp: profile.mobileWhatsapp || '',
       executiveBiography: profile.executiveBiography || '',
       education: profile.education || {
-        academicQualification: "Bachelor's Degree",
+        academicQualification: '',
         fieldOfStudy: '',
         academicYear: '',
       },
@@ -136,7 +84,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
         personalValuesTest: profile.personalReflection?.personalValuesTest || '',
         personalValuesCrossReferenced: profile.personalReflection?.personalValuesCrossReferenced || '',
         distinguishingTraits: profile.personalReflection?.distinguishingTraits || '',
-        personalReflectionNotes: profile.personalReflection?.personalReflectionNotes || 'Through this transformative journey, I discovered how deep self-awareness and active listening form the bedrock of sustainable leadership.',
+        personalReflectionNotes: profile.personalReflection?.personalReflectionNotes || '',
         discPersonalityDescription: profile.personalReflection?.discPersonalityDescription || '',
         discPersonalityAnalysis: profile.personalReflection?.discPersonalityAnalysis || '',
         crystalTestPdfName: profile.personalReflection?.crystalTestPdfName || '',
@@ -187,16 +135,10 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   });
 
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string>('');
-  const [lastAutoSavedTime, setLastAutoSavedTime] = useState<string | null>(null);
-  const [isAutoSaving, setIsAutoSaving] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'phased' | 'all'>('phased');
 
-  // Ref to hold latest formData for the 30-second interval
-  const formDataRef = useRef<LeaderProfile>(formData);
-  useEffect(() => {
-    formDataRef.current = formData;
-  }, [formData]);
+  const savedFormSnapshot = useRef(JSON.stringify(formData));
 
   // Exact Requested Section Ordering with percentages & closed indicators
   const WIZARD_STEPS = [
@@ -394,47 +336,21 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     },
   ];
 
-  const handleSaveDraft = (e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    const computedFullName = `${formData.name} ${formData.surname}`.trim() || formData.fullName;
-    const updated: LeaderProfile = {
-      ...formData,
-      fullName: computedFullName,
-      status: formData.status || 'Draft',
-      completionPercentage: calculateProfileCompleteness(formData),
-      updatedAt: new Date().toISOString().split('T')[0],
-    };
-    onSaveProfile(updated, false);
-    const draftKey = `leap_wizard_draft_${profile.id}`;
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const saveLock = useRef(false);
+  const commitProfile = async () => {
+    if (saveLock.current) return;
+    saveLock.current = true; setIsSaving(true); setSaveError(''); setSaveSuccessMsg('');
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ ...updated, lastDraftSavedAt: new Date().toISOString() }));
-    } catch (err) {
-      // ignore
-    }
-    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setSaveSuccessMsg(`Draft saved successfully at ${nowStr}. You remain in edit mode.`);
+      await onSaveProfile({ ...formData, status: profile.status }, false);
+      savedFormSnapshot.current = JSON.stringify(formData);
+      setSaveSuccessMsg(isAr ? 'تم حفظ الملف على الخادم.' : 'Profile saved on the server.');
+    } catch (error) { setSaveError(error instanceof Error ? error.message : 'Save failed. Your changes have not been saved.'); }
+    finally { saveLock.current = false; setIsSaving(false); }
   };
-
-  const handleSaveAndUpdate = (e?: React.SyntheticEvent) => {
-    if (e) e.preventDefault();
-    const computedFullName = `${formData.name} ${formData.surname}`.trim() || formData.fullName;
-    const updated: LeaderProfile = {
-      ...formData,
-      fullName: computedFullName,
-      status: formData.status === 'Draft' ? 'Approved' : (formData.status || 'Approved'),
-      completionPercentage: calculateProfileCompleteness(formData),
-      updatedAt: new Date().toISOString().split('T')[0],
-    };
-    onSaveProfile(updated, false);
-    const draftKey = `leap_wizard_draft_${profile.id}`;
-    try {
-      localStorage.removeItem(draftKey);
-    } catch (err) {
-      // ignore
-    }
-    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setSaveSuccessMsg(`Profile updated successfully at ${nowStr}. You remain in edit mode.`);
-  };
+  const handleSaveDraft = (e?: React.MouseEvent) => { e?.preventDefault(); void commitProfile(); };
+  const handleSaveAndUpdate = (e?: React.SyntheticEvent) => { e?.preventDefault(); void commitProfile(); };
 
   const handleNextStep = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
@@ -456,55 +372,13 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
   const stepTrailRef = useRef<HTMLDivElement>(null);
 
-  // Auto-save form state to localStorage every 30 seconds to prevent data loss
   useEffect(() => {
-    const draftKey = `leap_wizard_draft_${profile.id}`;
-
-    const saveDraftToLocalStorage = () => {
-      try {
-        const current = formDataRef.current;
-        setIsAutoSaving(true);
-        const computedFullName = `${current.name || ''} ${current.surname || ''}`.trim() || current.fullName;
-        const draftPayload = {
-          ...current,
-          fullName: computedFullName,
-          completionPercentage: calculateProfileCompleteness(current),
-          lastDraftSavedAt: new Date().toISOString(),
-        };
-        localStorage.setItem(draftKey, JSON.stringify(draftPayload));
-        const timeFormatted = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setLastAutoSavedTime(timeFormatted);
-        setTimeout(() => setIsAutoSaving(false), 800);
-      } catch (err) {
-        console.warn('Auto-save to localStorage encountered an issue:', err);
-        setIsAutoSaving(false);
-      }
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      if (JSON.stringify(formData) !== savedFormSnapshot.current) { event.preventDefault(); event.returnValue = ''; }
     };
-
-    // Save initial draft snapshot if not already stored
-    saveDraftToLocalStorage();
-
-    // 30 seconds interval
-    const interval = setInterval(saveDraftToLocalStorage, 30000);
-
-    return () => {
-      clearInterval(interval);
-      // Perform a final flush on unmount
-      try {
-        const current = formDataRef.current;
-        const computedFullName = `${current.name || ''} ${current.surname || ''}`.trim() || current.fullName;
-        const draftPayload = {
-          ...current,
-          fullName: computedFullName,
-          completionPercentage: calculateProfileCompleteness(current),
-          lastDraftSavedAt: new Date().toISOString(),
-        };
-        localStorage.setItem(draftKey, JSON.stringify(draftPayload));
-      } catch (err) {
-        // ignore unmount storage errors
-      }
-    };
-  }, [profile.id]);
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [formData, profile]);
 
   useEffect(() => {
     if (saveSuccessMsg) {
@@ -916,33 +790,15 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const computedFullName = `${formData.name} ${formData.surname}`.trim() || formData.fullName;
-    const updated: LeaderProfile = {
-      ...formData,
-      fullName: computedFullName,
-      status: 'Completed',
-      completionPercentage: calculateProfileCompleteness(formData),
-      updatedAt: new Date().toISOString().split('T')[0],
-    };
-    onSaveProfile(updated, false);
-    // Clear draft from localStorage on final save/complete
-    const draftKey = `leap_wizard_draft_${profile.id}`;
-    try {
-      localStorage.removeItem(draftKey);
-    } catch (err) {
-      // ignore
-    }
-    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setSaveSuccessMsg(`Profile saved and completed at ${nowStr}. You remain in edit mode.`);
-  };
+  const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); void commitProfile(); };
 
   const currentCompletion = calculateProfileCompleteness(formData);
   const completenessBreakdown = getProfileCompletenessBreakdown(formData);
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 animate-fade-in font-['Be_Vietnam_Pro']">
+      {saveError && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">{saveError}</p>}
+      {isSaving && <p role="status" className="p-2 text-center">Saving securely… / جارٍ الحفظ</p>}
       {/* Settings Header Banner */}
       <div className="relative bg-[#073D55] text-white p-6 md:p-8 rounded-2xl border-b-4 border-[#3AA5AF] overflow-hidden mb-8 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 min-h-[160px]">
         {/* Background Watermark */}
@@ -960,7 +816,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           </p>
         </div>
 
-        {/* Completion Widget & Auto-save status */}
+        {/* Completion Widget & Server save status */}
         <div className="relative z-10 w-full md:w-80 bg-[#052b3c] border border-[#3AA5AF]/40 rounded-xl p-3.5 shadow-sm shrink-0">
           <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider mb-2">
             <span className="text-[#C0C0C0]">{isAr ? 'اكتمال الملف' : 'Profile Completion'}</span>
@@ -980,14 +836,9 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           {/* Auto-Save Live Status Indicator */}
           <div className="mt-2 pt-2 border-t border-[#3AA5AF]/20 flex items-center justify-between text-[10px]">
             <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-              <span className={`w-2 h-2 rounded-full ${isAutoSaving ? 'bg-amber-400 animate-ping' : 'bg-emerald-400'}`}></span>
-              <span>{isAutoSaving ? (isAr ? 'جارٍ الحفظ التلقائي...' : 'Auto-saving draft...') : (isAr ? 'الحفظ التلقائي نشط (كل ٣٠ ث)' : 'Auto-save active (every 30s)')}</span>
+              <span className={`w-2 h-2 rounded-full ${isSaving ? 'bg-amber-400 animate-ping' : 'bg-emerald-400'}`}></span>
+              <span>{isSaving ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'اضغط حفظ لتخزين التغييرات على الخادم' : 'Use Save to store changes on the server')}</span>
             </div>
-            {lastAutoSavedTime && (
-              <span className="text-[#3AA5AF] font-mono font-semibold">
-                {lastAutoSavedTime}
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -1423,6 +1274,8 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   type="email"
                   name="email"
                   value={formData.email}
+                  readOnly
+                  title="Account email is managed separately from profile details."
                   onChange={handleInputChange}
                   placeholder="e.g. elias.haddad@example.com"
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
@@ -2762,7 +2615,9 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               {onCancel && (
                 <button
                   type="button"
-                  onClick={onCancel}
+                  onClick={() => {
+                    if (JSON.stringify(formData) === savedFormSnapshot.current || window.confirm(isAr ? 'هل تريد المغادرة دون حفظ التغييرات؟' : 'Leave without saving your changes?')) onCancel?.();
+                  }}
                   className="w-full sm:w-auto px-5 py-2.5 border border-[#073D55]/30 text-[#073D55] rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#F4FAFC]"
                 >
                   Cancel
