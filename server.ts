@@ -2,7 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { securityHeaders, productionWeb } from './server/web';
-import { openDatabase, migrateDatabase } from './server/database';
+import { openDatabase } from './server/database';
+import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
 
 async function startServer() {
@@ -15,9 +16,11 @@ async function startServer() {
     throw new Error('Production APP_ORIGIN must be an explicit HTTPS origin.');
   }
   if (new URL(origin).origin !== origin) throw new Error('APP_ORIGIN must contain only scheme, host and port.');
-  const db = await openDatabase({ url: process.env.DATABASE_URL, production, directory: process.env.DEV_DATABASE_DIR });
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
+  if (!production || process.env.MIGRATE_ON_START === 'true') await runMigrations(databaseUrl);
+  const db = await openDatabase({ url: databaseUrl });
   try {
-  if (!production || process.env.MIGRATE_ON_START === 'true') await migrateDatabase(db);
   app.disable('x-powered-by');
   app.use(securityHeaders(production));
   app.use('/api', createApi(db, { production, origin }));

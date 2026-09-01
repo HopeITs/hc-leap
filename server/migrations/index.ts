@@ -1,5 +1,6 @@
 import type { Migration } from './types';
+import { initialSchema } from './0001_initial_schema';
 
 // Ordered registry. Append only — never edit or renumber a released migration,
 // because the runner verifies the checksum of everything already applied.
-export const migrations: Migration[] = [];
+export const migrations: Migration[] = [initialSchema];
