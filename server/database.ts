@@ -1,6 +1,4 @@
-import path from 'node:path';
-import { mkdir, open, unlink } from 'node:fs/promises';
-import { Pool } from 'pg';
+import mysql, { type Pool, type PoolConnection } from 'mysql2/promise';
 
 export interface Queryable {
   query<T = Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
@@ -10,47 +8,112 @@ export interface Database extends Queryable {
   close(): Promise<void>;
 }
 
-export async function openDatabase(options: { url?: string; production?: boolean; directory?: string } = {}): Promise<Database> {
-  if (options.url) {
-    // pg validates TLS certificates. Do not disable verification for convenience.
-    const pool = new Pool({ connectionString: options.url, max: 10, connectionTimeoutMillis: 5000, statement_timeout: 10000 });
-    return {
-      query: async <T>(sql: string, values: unknown[] = []) => ({ rows: (await pool.query(sql, values)).rows as T[] }),
-      async transaction<T>(operation: (tx: Queryable) => Promise<T>) {
-        const client = await pool.connect();
+/**
+ * MySQL 8 returns JSON columns already parsed; MariaDB returns a string because
+ * its JSON type is a longtext alias. The two are indistinguishable on the wire,
+ * so JSON columns are normalized explicitly at each read site.
+ */
+export function parseJson<T>(value: unknown): T {
+  return (typeof value === 'string' ? JSON.parse(value) : value) as T;
+}
+
+/** Builds an `IN (...)` placeholder list. Empty input yields a clause that matches nothing. */
+export function inList(values: readonly unknown[]): { clause: string; values: unknown[] } {
+  if (values.length === 0) return { clause: '(NULL)', values: [] };
+  return { clause: `(${values.map(() => '?').join(',')})`, values: [...values] };
+}
+
+/** MySQL raises errno 1062 (ER_DUP_ENTRY) for any unique-key violation. */
+export function isDuplicateKeyError(error: unknown): boolean {
+  return (error as { errno?: number } | null)?.errno === 1062;
+}
+
+// Session state every connection must carry. XAMPP ships without strict mode, which
+// silently truncates oversized values; READ COMMITTED matches the isolation level the
+// application logic was written against. The isolation level is set with the standard
+// statement because the system variable is named differently on each engine and neither
+// name works on both.
+const SESSION_SETUP = [
+  "SET SESSION sql_mode='STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO'",
+  "SET SESSION time_zone='+00:00'",
+  'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED',
+];
+
+export function poolOptions(url: string) {
+  const parsed = new URL(url);
+  const loopback = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
+  return {
+    uri: url,
+    connectionLimit: 10,
+    connectTimeout: 5000,
+    waitForConnections: true,
+    // Widening the parser to multiple statements would turn any injection into a
+    // second statement. It stays off.
+    multipleStatements: false,
+    timezone: 'Z',
+    dateStrings: false,
+    supportBigNumbers: true,
+    bigNumberStrings: true,
+    // TINYINT(1) is the boolean storage for is_owner, bound and is_reaction.
+    typeCast: (field: { type: string; length: number; string: () => string | null }, next: () => unknown) => {
+      if (field.type === 'TINY' && field.length === 1) {
+        const value = field.string();
+        return value === null ? null : value === '1';
+      }
+      return next();
+    },
+    ...(loopback ? {} : { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
+  };
+}
+
+// The pool's 'connection' event hands back the underlying callback-style connection,
+// not the promise-wrapped one — `.promise()` bridges it to the async API used elsewhere.
+interface RawPoolConnection { promise(): PoolConnection }
+
+async function applySessionSetup(rawConnection: RawPoolConnection): Promise<void> {
+  const connection = rawConnection.promise();
+  // mysql2 enqueues a connection's commands in call order, not await order. The pool
+  // hands this connection to the caller who requested it as soon as the synchronous
+  // 'connection' event handler returns — so every SET statement must be enqueued
+  // synchronously here (no `await` between them) or the caller's query can jump ahead
+  // of a later statement and run under stale session settings.
+  const pending = SESSION_SETUP.map(statement => connection.query(statement));
+  await Promise.all(pending);
+}
+
+export async function openDatabase(options: { url?: string } = {}): Promise<Database> {
+  const url = options.url;
+  if (!url) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
+
+  const pool: Pool = mysql.createPool(poolOptions(url) as never);
+  // Every pooled connection, including replacements created later, gets the session state.
+  pool.on('connection', connection => { void applySessionSetup(connection as unknown as RawPoolConnection); });
+
+  const runOn = async <T>(target: { execute: (sql: string, values: unknown[]) => Promise<[unknown, unknown]> },
+    sql: string, values: unknown[] = []) => {
+    const [rows] = await target.execute(sql, values);
+    return { rows: (Array.isArray(rows) ? rows : []) as T[] };
+  };
+
+  return {
+    query: <T>(sql: string, values: unknown[] = []) => runOn<T>(pool as never, sql, values),
+    async transaction<T>(operation: (tx: Queryable) => Promise<T>): Promise<T> {
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
         try {
-          await client.query('BEGIN');
-          const result = await operation({ query: async <R>(sql: string, values: unknown[] = []) => ({ rows: (await client.query(sql, values)).rows as R[] }) });
-          await client.query('COMMIT');
+          const result = await operation({
+            query: <R>(sql: string, values: unknown[] = []) => runOn<R>(connection as never, sql, values),
+          });
+          await connection.commit();
           return result;
         } catch (error) {
-          await client.query('ROLLBACK');
+          await connection.rollback();
           throw error;
-        } finally { client.release(); }
-      },
-      close: () => pool.end(),
-    };
-  }
-  if (options.production) throw new Error('DATABASE_URL is required in production. Embedded development storage is not a production fallback.');
-  const { PGlite } = await import('@electric-sql/pglite');
-  const directory = options.directory ?? path.resolve('.data/development');
-  const lockPath = directory.startsWith('memory://') ? undefined : path.join(directory, '.leap-process.lock');
-  if (lockPath) await mkdir(directory, { recursive: true });
-  const lock = lockPath ? await open(lockPath, 'wx').catch(() => {
-    throw new Error('Development database is locked. Stop the other LEAP process; after an unclean shutdown, verify no process is using this directory before removing .leap-process.lock.');
-  }) : undefined;
-  const releaseLock = async () => {
-    if (lock && lockPath) { await lock.close(); await unlink(lockPath); }
-  };
-  let local;
-  try {
-    await lock?.writeFile(String(process.pid));
-    local = await PGlite.create(directory);
-  } catch (error) { await releaseLock(); throw error; }
-  return {
-    query: <T>(sql: string, values: unknown[] = []) => local.query<T>(sql, values),
-    transaction: operation => local.transaction(tx => operation(tx)),
-    close: async () => { try { await local.close(); } finally { await releaseLock(); } },
+        }
+      } finally { connection.release(); }
+    },
+    close: () => pool.end(),
   };
 }
 
