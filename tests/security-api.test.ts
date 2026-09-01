@@ -55,6 +55,10 @@ test('protected data rejects missing and forged browser credentials', async () =
   assert.equal((await request('/profiles','GET',undefined,'leap_session_dev='+'a'.repeat(64))).status,401);
   assert.equal((await request('/profiles','GET',undefined,'leap_is_admin_v1=true; leap_user_role_v1=master_admin')).status,401);
 });
+test('liveness and readiness are distinct and require a migrated database', async()=>{
+  assert.deepEqual((await request('/live')).data,{status:'alive'});
+  assert.deepEqual((await request('/ready')).data,{status:'ready'});
+});
 test('cross-origin writes and unsupported media are rejected', async () => {
   assert.equal((await request('/auth/login','POST',{},'',{Origin:'https://attacker.invalid'})).status,403);
   assert.equal((await request('/auth/login','POST',{},'',{'X-Leap-Request':''})).status,403);
@@ -176,4 +180,83 @@ test('database rollback leaves no orphan account when profile creation fails', a
 test('unknown API routes return JSON 404 and production storage fails closed', async () => {
   assert.equal((await request('/missing')).status,404);
   await assert.rejects(()=>openDatabase({production:true}),/DATABASE_URL/);
+});
+test('program entries are server-authored and require administrator publication', async () => {
+  const entry={title:'Restricted calendar test',description:'Synthetic',date:'2027-01-10',category:'Training Session',city:'Aleppo',location:'Test hall',status:'Upcoming'};
+  const forged=await request('/program/entries','POST',{kind:'event',entry:{...entry,organizerProfileId:people.foreign.id}},people.leader.cookie);
+  assert.equal(forged.status,400);
+  const created=await request('/program/entries','POST',{kind:'event',entry},people.leader.cookie);
+  assert.equal(created.status,201);assert.equal(created.data.entry.organizerProfileId,people.leader.id);assert.equal(created.data.entry.publicationStatus,'pending');
+  const id=created.data.entry.id;
+  assert.equal((await request('/program/entries','GET',undefined,people.foreign.cookie)).data.events.some((item:{id:string})=>item.id===id),false);
+  assert.equal((await request(`/program/entries/${id}/publication`,'PATCH',{status:'published'},people.leader.cookie)).status,403);
+  assert.equal((await request(`/program/entries/${id}/publication`,'PATCH',{status:'published'},people.owner.cookie)).status,200);
+  assert.equal((await request('/program/entries','GET',undefined,people.foreign.cookie)).data.events.some((item:{id:string})=>item.id===id),true);
+  const rsvp=await request(`/program/events/${id}/rsvp`,'POST',{},people.foreign.cookie);
+  assert.deepEqual(new Set(rsvp.data.rsvps),new Set([people.leader.id,people.foreign.id]));
+});
+test('visit decisions derive participants from the session and target owner', async () => {
+  const created=await request('/program/visits','POST',{type:'request',otherProfileId:people.foreign.id,duration:'1_week',message:'Synthetic request'},people.leader.cookie);
+  assert.equal(created.status,201);
+  const leaderView=await request('/program/visits','GET',undefined,people.leader.cookie);
+  const pass=leaderView.data.passes.find((item:{targetProfileId:string})=>item.targetProfileId===people.foreign.id);
+  assert(pass);assert.equal(pass.requesterId,people.leader.id);assert.equal(pass.status,'pending');
+  assert.equal((await request(`/program/visits/${pass.id}`,'PATCH',{status:'approved',duration:'1_week'},people.leader.cookie)).status,403);
+  assert.equal((await request(`/program/visits/${pass.id}`,'PATCH',{status:'approved',duration:'1_week'},people.foreign.cookie)).status,200);
+  const targetView=await request('/program/visits','GET',undefined,people.foreign.cookie);
+  assert.equal(targetView.data.passes.find((item:{id:string})=>item.id===pass.id).status,'approved');
+});
+test('settings use administrator authority and optimistic revisions', async () => {
+  const settings={videoUrl:'https://www.youtube.com/embed/12345678901',homePhotos:[],currentLeadersOfTheMonth:{},leaderOfTheMonthHistory:[],aboutUs:{heroTitle:'About',heroSubtitle:'Subtitle',programBriefTitle:'Brief',programBriefText:'Text',growthTitle:'Growth',growthText:'Text',philosophyQuote:'Quote',platformTitle:'Platform',platformText:'Text',objectiveTitle:'Objective',objectiveText:'Text',pillars:[]}};
+  assert.equal((await request('/program/settings','PUT',{settings,revision:0},people.center.cookie)).status,403);
+  const saved=await request('/program/settings','PUT',{settings,revision:0},people.owner.cookie);
+  assert.equal(saved.status,200);assert.equal(saved.data.revision,1);
+  assert.equal((await request('/program/settings','PUT',{settings,revision:0},people.owner.cookie)).status,409);
+  assert.equal((await request('/program/settings','GET',undefined,people.leader.cookie)).data.settings.aboutUs.heroTitle,'About');
+});
+test('submission success is an acknowledged, audited server receipt', async () => {
+  const response=await request('/program/submissions','POST',{kind:'contact',name:'Synthetic sender',email:'sender@example.invalid',subject:'Question',message:'Stored safely'},people.leader.cookie);
+  assert.equal(response.status,202);assert.match(response.data.receiptId,/^[0-9a-f-]{36}$/);
+  const stored=await db.query<{actor_id:string;status:string}>('SELECT actor_id,status FROM submissions WHERE id=$1',[response.data.receiptId]);
+  assert.equal(stored.rows[0].actor_id,people.leader.id);assert.equal(stored.rows[0].status,'received');
+  const audit=await db.query<{count:string}>("SELECT COUNT(*) AS count FROM audit_events WHERE action='submission.received' AND target_id=$1",[response.data.receiptId]);
+  assert.equal(Number(audit.rows[0].count),1);
+});
+test('PDF attachments are private, validated and bound to their profile', async () => {
+  const upload = async (content: string, cookie: string, ownerId = people.leader.id) => {
+    const response = await fetch(base + '/program/attachments', { method:'POST', headers:{
+      Origin:origin,'Content-Type':'application/pdf','X-Leap-Request':'1','X-Leap-Attachment-Kind':'smart_goals',
+      'X-Leap-Attachment-Owner':ownerId,'X-Leap-Filename':encodeURIComponent('goals.pdf'),Cookie:cookie,
+    }, body:Buffer.from(content,'latin1') });
+    return {response,data:await response.json()};
+  };
+  assert.equal((await upload('%PDF-1.4\n/JavaScript evil',people.leader.cookie)).response.status,400);
+  assert.equal((await upload('%PDF-1.4\nsynthetic document\n%%EOF',people.foreign.cookie)).response.status,403);
+  const stored=await upload('%PDF-1.4\nsynthetic safe document\n%%EOF',people.leader.cookie);
+  assert.equal(stored.response.status,201);assert.match(stored.data.attachment.sha256,/^[a-f0-9]{64}$/);
+  const ownerRead=await fetch(base+stored.data.attachment.url.replace('/api',''),{headers:{Cookie:people.leader.cookie}});
+  assert.equal(ownerRead.status,200);assert.equal(ownerRead.headers.get('content-type'),'application/pdf');
+  const foreignRead=await fetch(base+stored.data.attachment.url.replace('/api',''),{headers:{Cookie:people.foreign.cookie}});
+  assert.equal(foreignRead.status,403);
+  const updated=await request(`/profiles/${people.leader.id}`,'PATCH',{revision:2,changes:{strategicAspect:{smartGoalsPdfName:'goals.pdf',smartGoalsPdfUrl:stored.data.attachment.url}}},people.leader.cookie);
+  assert.equal(updated.status,200);
+  const bound=await db.query<{bound:boolean}>('SELECT bound FROM attachments WHERE id=$1',[stored.data.attachment.id]);
+  assert.equal(bound.rows[0].bound,true);
+});
+test('competitive chess invitations, turns, moves and chat are server-authoritative', async () => {
+  const created=await request('/program/chess/invitations','POST',{targetId:people.foreign.id,timeControl:'5m',preferredColor:'white'},people.leader.cookie);
+  assert.equal(created.status,201);assert.equal(created.data.invitation.senderId,people.leader.id);
+  assert.equal((await request(`/program/chess/invitations/${created.data.invitation.id}`,'PATCH',{status:'accepted'},people.leader.cookie)).status,403);
+  const accepted=await request(`/program/chess/invitations/${created.data.invitation.id}`,'PATCH',{status:'accepted'},people.foreign.cookie);
+  assert.equal(accepted.status,200);assert.equal(accepted.data.room.whitePlayer.id,people.leader.id);assert.equal(accepted.data.room.revision,1);
+  const roomId=accepted.data.room.roomId;
+  assert.equal((await request(`/program/chess/rooms/${roomId}/moves`,'POST',{from:'e2',to:'e4',revision:1},people.volunteer.cookie)).status,403);
+  assert.equal((await request(`/program/chess/rooms/${roomId}/moves`,'POST',{from:'e2',to:'e5',revision:1},people.leader.cookie)).status,400);
+  const firstMove=await request(`/program/chess/rooms/${roomId}/moves`,'POST',{from:'e2',to:'e4',revision:1},people.leader.cookie);
+  assert.equal(firstMove.status,200);assert.equal(firstMove.data.room.turn,'b');assert.deepEqual(firstMove.data.room.history,['e4']);
+  assert.equal((await request(`/program/chess/rooms/${roomId}/moves`,'POST',{from:'d2',to:'d4',revision:2},people.leader.cookie)).status,403);
+  assert.equal((await request(`/program/chess/rooms/${roomId}/messages`,'POST',{message:'forged spectator',isReaction:false},people.volunteer.cookie)).status,404);
+  assert.equal((await request(`/program/chess/rooms/${roomId}/messages`,'POST',{message:'Good game',isReaction:false},people.foreign.cookie)).status,201);
+  const loaded=await request(`/program/chess/rooms/${roomId}`,'GET',undefined,people.leader.cookie);
+  assert.equal(loaded.data.room.chatMessages[0].text,'Good game');
 });

@@ -100,6 +100,13 @@ export function profileRoutes(db: Database, production: boolean) {
         updatedAt: new Date().toISOString() } as LeaderProfile;
       data.fullName = `${data.name} ${data.surname}`.trim();
       data.completionPercentage = calculateProfileCompleteness(data);
+      const attachmentIds=[data.strategicAspect?.smartGoalsPdfUrl,data.personalReflection?.crystalTestPdfUrl]
+        .map(value=>typeof value==='string'?value.match(/^\/api\/program\/attachments\/([0-9a-f-]{36})$/i)?.[1]:undefined).filter((value):value is string=>!!value);
+      if(attachmentIds.length){const owned=await tx.query<{id:string}>('SELECT id FROM attachments WHERE owner_id=$1 AND id=ANY($2::text[])',[data.id,attachmentIds]);if(owned.rows.length!==new Set(attachmentIds).size)throw new HttpError(403,'One or more attachments are unavailable.');await tx.query('UPDATE attachments SET bound=TRUE WHERE owner_id=$1 AND id=ANY($2::text[])',[data.id,attachmentIds]);}
+      const previousAttachmentIds=[row.data.strategicAspect?.smartGoalsPdfUrl,row.data.personalReflection?.crystalTestPdfUrl]
+        .map(value=>typeof value==='string'?value.match(/^\/api\/program\/attachments\/([0-9a-f-]{36})$/i)?.[1]:undefined).filter((value):value is string=>!!value);
+      const removedAttachmentIds=previousAttachmentIds.filter(id=>!attachmentIds.includes(id));
+      if(removedAttachmentIds.length)await tx.query('DELETE FROM attachments WHERE owner_id=$1 AND id=ANY($2::text[])',[data.id,removedAttachmentIds]);
       await tx.query('UPDATE profiles SET data=$1, revision=revision+1, updated_at=NOW() WHERE id=$2', [JSON.stringify(data), data.id]);
       await tx.query('UPDATE accounts SET name=$1,surname=$2,city=$3 WHERE id=$4', [data.name, data.surname, data.city, data.id]);
       await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES ($1,'profile.update',$2)", [actor.profileId, data.id]);

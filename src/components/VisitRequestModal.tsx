@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LeaderProfile, UserRole } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { LeaderAvatar } from './GhostAvatar';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface VisitRequestModalProps {
   isOpen: boolean;
@@ -9,7 +10,7 @@ interface VisitRequestModalProps {
   targetProfile: LeaderProfile;
   requesterProfile?: LeaderProfile | null;
   requesterRole: UserRole;
-  onRequestSubmitted: (targetProfileId: string, message: string) => void;
+  onRequestSubmitted: (targetProfileId: string, message: string) => Promise<void> | void;
 }
 
 export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
@@ -24,15 +25,18 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
   const isAr = language === 'ar';
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError,setSubmitError]=useState('');
+  const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    onRequestSubmitted(targetProfile.id, message);
-    setIsSubmitting(false);
-    onClose();
+    setSubmitError('');
+    try{await onRequestSubmitted(targetProfile.id,message);onClose();}
+    catch(error){setSubmitError(error instanceof Error?error.message:'Request was not saved.');}
+    finally{setIsSubmitting(false);}
   };
 
   const targetName = targetProfile.fullName || `${targetProfile.name} ${targetProfile.surname}`;
@@ -42,7 +46,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
-      <div 
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'طلب زيارة':'Request profile visit'} tabIndex={-1}
         className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -71,6 +75,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
 
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          {submitError&&<p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-red-800">{submitError}</p>}
           {/* Target Leader Mini Card */}
           <div className="flex items-center gap-3 p-3.5 bg-[#F4FAFC] border border-[#073D55]/10 rounded-xl">
             <LeaderAvatar

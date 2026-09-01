@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UserRole, CityOption, GenderOption, LeaderProfile } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { LeapLogoSvg } from './LeapLogoSvg';
@@ -8,6 +8,7 @@ import {
   AuthSession,
 } from '../utils/authManager';
 import { PUBLIC_REGISTRATION_ROLES, getRoleDefinition } from '../utils/roles';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface AuthPortalModalProps {
   isOpen: boolean;
@@ -22,6 +23,9 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
 }) => {
   const { language, setLanguage } = useLanguage();
   const isAr = language === 'ar';
+  const dialogRef=useRef<HTMLDivElement>(null);
+  useModalAccessibility(dialogRef,isOpen);
+  useEffect(()=>{if(!isOpen)return;const gate=document.getElementById('leap-auth-portal-gate');const siblings=Array.from(gate?.parentElement?.children??[]).filter(node=>node!==gate) as HTMLElement[];siblings.forEach(node=>{node.setAttribute('aria-hidden','true');node.inert=true;});return()=>siblings.forEach(node=>{node.removeAttribute('aria-hidden');node.inert=false;});},[isOpen]);
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
 
@@ -91,23 +95,23 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
       id="leap-auth-portal-gate"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto font-['Be_Vietnam_Pro'] animate-fade-in"
     >
-      <div className="bg-white text-[#073D55] max-w-xl w-full rounded-2xl md:rounded-3xl border-2 border-[#3AA5AF]/40 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[94vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" tabIndex={-1} className="bg-white text-[#073D55] max-w-xl w-full rounded-2xl md:rounded-3xl border-2 border-[#3AA5AF]/40 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[94vh]">
         {/* Top Branding Banner */}
-        <div className="relative bg-[#073D55] text-white p-5 sm:p-6 border-b-4 border-[#3AA5AF] shrink-0">
+        <div className="relative bg-[#073D55] text-white p-4 sm:p-6 border-b-4 border-[#3AA5AF] shrink-0">
           <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none hidden sm:block">
             <LeapLogoSvg className="w-24 h-24 text-[#3AA5AF]" fill="#3AA5AF" />
           </div>
 
-          <div className="flex items-center justify-between gap-3 relative z-10">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <div className="w-12 h-12 rounded-2xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 text-[#3AA5AF] flex items-center justify-center shrink-0 shadow-inner">
                 <span className="material-symbols-outlined text-2xl">verified_user</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#3AA5AF] bg-[#3AA5AF]/15 px-2.5 py-0.5 rounded-md mb-1 border border-[#3AA5AF]/30">
                   {isAr ? 'منظومة LEAP القيادية • مركز الرجاء' : 'LEAP Leadership Portal • Hope Center'}
                 </span>
-                <h1 className="font-['Cinzel'] font-black text-xl sm:text-2xl text-white tracking-tight">
+                <h1 id="auth-dialog-title" className="font-['Cinzel'] font-black text-lg sm:text-2xl text-white tracking-tight leading-tight">
                   {isAr ? 'بوابة الدخول والاعتماد' : 'Authentication & Access'}
                 </h1>
               </div>
@@ -116,7 +120,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
             <button
               type="button"
               onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 transition-colors border border-white/20 shrink-0 cursor-pointer flex items-center gap-1"
+              className="ms-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 transition-colors border border-white/20 shrink-0 cursor-pointer flex items-center gap-1"
               title="Switch Language / تغيير اللغة"
             >
               <span className="material-symbols-outlined text-base">language</span>
@@ -248,7 +252,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
             <form onSubmit={handleLoginSubmit} className="space-y-4 animate-fade-in">
               {/* Username or Email */}
               <div>
-                <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                <label htmlFor="login-identifier" className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
                   {isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or Email Address'}
                 </label>
                 <div className="relative">
@@ -256,6 +260,8 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     alternate_email
                   </span>
                   <input
+                    id="login-identifier"
+                    autoComplete="username"
                     type="text"
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
@@ -268,7 +274,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
 
               {/* Password */}
               <div>
-                <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                <label htmlFor="login-password" className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
                   {isAr ? 'كلمة المرور' : 'Password'}
                 </label>
                 <div className="relative">
@@ -276,6 +282,8 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     lock
                   </span>
                   <input
+                    id="login-password"
+                    autoComplete="current-password"
                     type={showLoginPassword ? 'text' : 'password'}
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
@@ -287,6 +295,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     type="button"
                     onClick={() => setShowLoginPassword(!showLoginPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    aria-label={showLoginPassword?(isAr?'إخفاء كلمة المرور':'Hide password'):(isAr?'إظهار كلمة المرور':'Show password')}
                   >
                     <span className="material-symbols-outlined text-base">
                       {showLoginPassword ? 'visibility_off' : 'visibility'}

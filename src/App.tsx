@@ -18,7 +18,6 @@ import { AuthPortalModal } from './components/AuthPortalModal';
 import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { readNavigation, navigationUrl } from './utils/navigation';
-import { loadSiteSettingsFromStorage, saveSiteSettingsToStorage } from './utils/storage';
 import { isAnyAdmin } from './utils/roles';
 import { fetchProfiles, saveProfile } from './utils/profileApi';
 import { normalizeGroupName } from './utils/groupUtils';
@@ -29,13 +28,7 @@ import {
   updateAccountStatus,
   AuthSession,
 } from './utils/authManager';
-import {
-  INITIAL_VISIT_PASSES,
-  loadVisitPassesFromStorage,
-  saveVisitPassesToStorage,
-  createVisitPass,
-  updateVisitPassStatus,
-} from './utils/visitPermissions';
+import {createVisitPassOnServer,fetchSiteSettings,fetchVisitPasses,saveSiteSettings,updateVisitPassOnServer} from './utils/programApi';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorDebugModal } from './components/ErrorDebugModal';
@@ -44,8 +37,6 @@ import {
   initGlobalErrorTracking,
   captureWarning,
 } from './utils/errorTracker';
-
-const SETTINGS_STORAGE_KEY = 'leap_site_settings_v1';
 
 function MainApp() {
   const { language } = useLanguage();
@@ -59,9 +50,7 @@ function MainApp() {
   const isAdmin = authSession?.status === 'Approved' && authSession.isAdmin === true;
   const loggedInLeaderId = authSession?.profileId ?? '';
 
-  const [visitPasses, setVisitPasses] = useState<ProfileVisitPass[]>(() => {
-    return loadVisitPassesFromStorage(INITIAL_VISIT_PASSES);
-  });
+  const [visitPasses, setVisitPasses] = useState<ProfileVisitPass[]>([]);
 
   const [isVisitHubOpen, setIsVisitHubOpen] = useState(false);
   const [isDebugModalOpen, setIsDebugModalOpen] = useState(false);
@@ -85,12 +74,8 @@ function MainApp() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
-    return loadSiteSettingsFromStorage(DEFAULT_SITE_SETTINGS, SETTINGS_STORAGE_KEY);
-  });
-  // These modules remain local until their separate server migration is verified.
-  useEffect(() => { saveSiteSettingsToStorage(siteSettings, SETTINGS_STORAGE_KEY); }, [siteSettings]);
-  useEffect(() => { saveVisitPassesToStorage(visitPasses); }, [visitPasses]);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const settingsRevision=useRef(0);
 
   // Profile currently being viewed or edited
   const [activeProfileId, updateActiveProfileId] = useState<string>(() => readNavigation(new URL(window.location.href)).profile);
@@ -110,11 +95,17 @@ function MainApp() {
   };
 
   const reloadProfiles = async () => { const next = await fetchProfiles(); setProfiles(next); return next; };
+  const reloadProgramState = async () => {
+    const [settings,visits]=await Promise.all([fetchSiteSettings(),fetchVisitPasses()]);
+    settingsRevision.current=settings.revision;
+    setSiteSettings(settings.settings??DEFAULT_SITE_SETTINGS);
+    setVisitPasses(visits.passes);
+  };
   const showOperationError = (error: unknown) => setNavNotice(error instanceof Error ? error.message : 'The operation failed. Please try again.');
 
   const handleAuthSuccess = async (session: AuthSession, _newProfile?: LeaderProfile) => {
     setAuthSession(session); setShowAuthModal(false); setActiveProfileId(session.profileId); setActiveTab('profile-view');
-    try { await reloadProfiles(); } catch (error) { showOperationError(error); }
+    try { await reloadProfiles(); if(session.status==='Approved')await reloadProgramState(); } catch (error) { showOperationError(error); }
   };
   useEffect(() => {
     let cancelled = false;
@@ -126,6 +117,7 @@ function MainApp() {
         if (session) {
           const next = await fetchProfiles();
           if (!cancelled) { setProfiles(next); setActiveProfileId(id => id || session.profileId); }
+          if(session.status==='Approved') await reloadProgramState();
         }
       } catch (error) { if (!cancelled) { showOperationError(error); setShowAuthModal(true); } }
       finally { if (!cancelled) setSessionLoading(false); }
@@ -198,14 +190,12 @@ function MainApp() {
   };
 
   // Site Settings update handler
-  const handleUpdateSiteSettings = (newSettings: SiteSettings) => {
-    setSiteSettings(newSettings);
-    if (newSettings.defaultAvatarStyle) {
-      try {
-        localStorage.setItem('leap_active_avatar_style', newSettings.defaultAvatarStyle);
-        window.dispatchEvent(new CustomEvent('leap-avatar-style-changed', { detail: newSettings.defaultAvatarStyle }));
-      } catch {}
-    }
+  const handleUpdateSiteSettings = async (newSettings: SiteSettings) => {
+    try {
+      const saved=await saveSiteSettings(newSettings,settingsRevision.current);
+      settingsRevision.current=saved.revision;setSiteSettings(saved.settings);
+      if(saved.settings.defaultAvatarStyle) window.dispatchEvent(new CustomEvent('leap-avatar-style-changed',{detail:saved.settings.defaultAvatarStyle}));
+    } catch(error) { showOperationError(error); }
   };
 
   const handleSaveProfile = async (updatedProfile: LeaderProfile, completeAndNavigate = false) => {
@@ -224,84 +214,31 @@ function MainApp() {
   };
 
   // Visit Pass Handlers
-  const handleRequestVisit = (targetProfileId: string, message: string) => {
+  const handleRequestVisit = async (targetProfileId: string, message: string) => {
     if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
-    const requester = profiles.find((p) => p.id === loggedInLeaderId) || loggedInProfile;
-    const target = profiles.find((p) => p.id === targetProfileId);
-    const newPass = createVisitPass({
-      type: 'request',
-      requesterId: loggedInLeaderId,
-      requesterName: requester?.fullName || `${requester?.name} ${requester?.surname}`,
-      requesterRole: userRole,
-      requesterPhoto: requester?.photo,
-      requesterEmail: requester?.email,
-      targetProfileId,
-      targetLeaderName: target?.fullName,
-      duration: '1_week',
-      message,
-      status: 'pending',
-    });
-
-    setVisitPasses((prev) => {
-      const filtered = prev.filter(
-        (p) => !(p.requesterId === loggedInLeaderId && p.targetProfileId === targetProfileId)
-      );
-      return [newPass, ...filtered];
-    });
+    try{await createVisitPassOnServer({type:'request',otherProfileId:targetProfileId,duration:'1_week',message});setVisitPasses((await fetchVisitPasses()).passes);}
+    catch(error){showOperationError(error);throw error;}
   };
 
-  const handleApproveVisitRequest = (passId: string, duration: VisitDuration = '1_week') => {
+  const handleApproveVisitRequest = async (passId: string, duration: VisitDuration = '1_week') => {
     if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
-    setVisitPasses((prev) =>
-      prev.map((p) =>
-        p.id === passId ? updateVisitPassStatus(p, 'approved', duration) : p
-      )
-    );
+    try{await updateVisitPassOnServer(passId,'approved',duration);setVisitPasses((await fetchVisitPasses()).passes);}catch(error){showOperationError(error);throw error;}
   };
 
-  const handleRejectVisitRequest = (passId: string) => {
+  const handleRejectVisitRequest = async (passId: string) => {
     if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
-    setVisitPasses((prev) =>
-      prev.map((p) =>
-        p.id === passId ? updateVisitPassStatus(p, 'rejected') : p
-      )
-    );
+    try{await updateVisitPassOnServer(passId,'rejected');setVisitPasses((await fetchVisitPasses()).passes);}catch(error){showOperationError(error);throw error;}
   };
 
-  const handleRevokeVisitPass = (passId: string) => {
+  const handleRevokeVisitPass = async (passId: string) => {
     if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
-    setVisitPasses((prev) =>
-      prev.map((p) =>
-        p.id === passId ? updateVisitPassStatus(p, 'revoked') : p
-      )
-    );
+    try{await updateVisitPassOnServer(passId,'revoked');setVisitPasses((await fetchVisitPasses()).passes);}catch(error){showOperationError(error);throw error;}
   };
 
-  const handleSendInvitation = (recipientProfileId: string, duration: VisitDuration, message: string) => {
+  const handleSendInvitation = async (recipientProfileId: string, duration: VisitDuration, message: string) => {
     if(authSession?.status !== 'Approved') { showOperationError(new Error('Account approval is required.')); return; }
-    const currentLeader = profiles.find((p) => p.id === loggedInLeaderId) || loggedInProfile;
-    const recipient = profiles.find((p) => p.id === recipientProfileId);
-
-    const newPass = createVisitPass({
-      type: 'invitation',
-      requesterId: recipientProfileId,
-      requesterName: recipient?.fullName || `${recipient?.name} ${recipient?.surname}`,
-      requesterRole: recipient?.role || 'leader',
-      requesterPhoto: recipient?.photo,
-      requesterEmail: recipient?.email,
-      targetProfileId: loggedInLeaderId,
-      targetLeaderName: currentLeader?.fullName,
-      duration,
-      message,
-      status: 'approved',
-    });
-
-    setVisitPasses((prev) => {
-      const filtered = prev.filter(
-        (p) => !(p.requesterId === recipientProfileId && p.targetProfileId === loggedInLeaderId)
-      );
-      return [newPass, ...filtered];
-    });
+    try{await createVisitPassOnServer({type:'invitation',otherProfileId:recipientProfileId,duration,message});setVisitPasses((await fetchVisitPasses()).passes);}
+    catch(error){showOperationError(error);throw error;}
   };
 
   const handleUpdateUserRole = async (profileId: string, role: UserRole) => {

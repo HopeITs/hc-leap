@@ -1,48 +1,6 @@
 import { ProfileVisitPass, UserRole, VisitDuration, LeaderProfile } from '../types';
 import { isAnyAdmin } from './roles';
 
-export const VISIT_PASSES_STORAGE_KEY = 'leap_profile_visit_passes_v1';
-
-export const INITIAL_VISIT_PASSES: ProfileVisitPass[] = [];
-
-export function getStoredVisitPasses(): ProfileVisitPass[] {
-  try {
-    const raw = localStorage.getItem(VISIT_PASSES_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (e) {
-    console.error('Failed to load visit passes from storage', e);
-  }
-  return INITIAL_VISIT_PASSES;
-}
-
-export function saveStoredVisitPasses(passes: ProfileVisitPass[]): void {
-  try {
-    localStorage.setItem(VISIT_PASSES_STORAGE_KEY, JSON.stringify(passes));
-  } catch (e) {
-    console.error('Failed to save visit passes to storage', e);
-  }
-}
-
-export const loadVisitPassesFromStorage = (fallback?: ProfileVisitPass[]) => {
-  try {
-    const raw = localStorage.getItem(VISIT_PASSES_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (e) {
-    console.error('Failed to load visit passes', e);
-  }
-  return fallback || INITIAL_VISIT_PASSES;
-};
-
-export const saveVisitPassesToStorage = (passes: ProfileVisitPass[]) => {
-  saveStoredVisitPasses(passes);
-};
-
 /**
  * Calculates expiration ISO timestamp from duration.
  */

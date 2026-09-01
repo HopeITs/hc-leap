@@ -3,9 +3,9 @@ import { LeaderProfile, CalendarEvent, InitiativeItem, CityOption, UserRole } fr
 import { LeapLogoSvg } from './LeapLogoSvg';
 import { LeaderAvatar } from './GhostAvatar';
 import { useLanguage } from '../context/LanguageContext';
-import { CALENDAR_STORAGE_KEY, INITIATIVES_STORAGE_KEY, INITIAL_EVENTS } from '../data/initialCalendar';
 import { createCalendarFile, eventDateLines, localDateValue, progressValue, PROGRAM_TIME_ZONE } from '../utils/calendar';
-import {actingProfile,toggleAttendance} from '../utils/accessPolicy';
+import {actingProfile} from '../utils/accessPolicy';
+import {createCalendarEvent,createInitiative,fetchProgramEntries,toggleProgramRsvp,type Published} from '../utils/programApi';
 
 interface MonthlyCalendarViewProps {
   profiles: LeaderProfile[];
@@ -16,97 +16,6 @@ interface MonthlyCalendarViewProps {
   onNavigateLobby?: () => void;
 }
 
-// Seed Initial Initiatives
-const INITIAL_INITIATIVES: InitiativeItem[] = [
-  {
-    id: 'init-1',
-    title: 'Aleppo Youth Hope Leadership Initiative',
-    description: 'Empowering young leaders in Aleppo through structured mentorship, community service projects, and conflict-resolution training.',
-    city: 'Aleppo',
-    leadName: 'HCCT (Aleppo)',
-    leadProfileId: 'lead-owner-hcct',
-    category: 'Youth Empowerment & Community Support',
-    startDate: '2026-06-01',
-    targetCompletionDate: '2026-11-30',
-    status: 'Active',
-    progressPercentage: 85,
-    keyObjectives: [
-      'Train 40 youth group leaders in Aleppo',
-      'Execute 3 community service field projects',
-      'Establish a monthly peer mentorship network',
-    ],
-    upcomingMilestones: [
-      { title: 'Regional Youth Summit', date: '2026-08-12', completed: false },
-      { title: 'Community Outreach Campaign', date: '2026-09-20', completed: false },
-      { title: 'Final Program Impact Report', date: '2026-11-15', completed: false },
-    ],
-  },
-  {
-    id: 'init-2',
-    title: 'Syria Leadership Capacity Building Series',
-    description: 'A nationwide series of virtual and hybrid workshops focusing on DISC assessment, strategic SMART goals, and administrative tools.',
-    city: 'Aleppo',
-    leadName: 'HCCT (Aleppo)',
-    leadProfileId: 'lead-owner-hcct',
-    category: 'Leadership Education',
-    startDate: '2026-05-15',
-    targetCompletionDate: '2026-12-15',
-    status: 'Active',
-    progressPercentage: 80,
-    keyObjectives: [
-      'Conduct 6 interactive online workshops',
-      'Distribute individual Crystal & DISC evaluation reports',
-      'Publish online training resource modules',
-    ],
-    upcomingMilestones: [
-      { title: 'DISC Personality & Team Workshop', date: '2026-08-18', completed: false },
-      { title: 'SMART Goal Evaluation Forum', date: '2026-09-15', completed: false },
-    ],
-  },
-  {
-    id: 'init-3',
-    title: 'Damascus Spiritual Growth & SHAPE Journey',
-    description: 'A dedicated spiritual formation program guiding church leaders through SHAPE spiritual gifts discovery, prayer retreats, and Christian leader case studies.',
-    city: 'Damascus',
-    leadName: 'Father Boutros Sarkis',
-    category: 'Spiritual Formation',
-    startDate: '2026-07-01',
-    targetCompletionDate: '2026-10-31',
-    status: 'Active',
-    progressPercentage: 50,
-    keyObjectives: [
-      'Guide 30 leaders through SHAPE spiritual gifts inventory',
-      'Host 2 quiet day spiritual retreats in Saydnaya',
-      'Create personalized spiritual growth maps for each participant',
-    ],
-    upcomingMilestones: [
-      { title: 'Saydnaya Quiet Day Retreat', date: '2026-08-22', completed: false },
-      { title: 'Spiritual Growth Map Submissions', date: '2026-10-05', completed: false },
-    ],
-  },
-  {
-    id: 'init-4',
-    title: 'Homs Relief & Dignity Outreach',
-    description: 'Direct humanitarian and pastoral care outreach providing essential food packages, warm winter clothing, and medical vouchers to elderly and vulnerable residents in Homs.',
-    city: 'Homs',
-    leadName: 'HCCT (Aleppo)',
-    leadProfileId: 'lead-owner-hcct',
-    category: 'Humanitarian & Pastoral Service',
-    startDate: '2026-04-10',
-    targetCompletionDate: '2026-12-31',
-    status: 'Active',
-    progressPercentage: 70,
-    keyObjectives: [
-      'Serve 150 vulnerable families in Homs',
-      'Mobilize 25 young Christian volunteers',
-      'Partner with local parish medical centers',
-    ],
-    upcomingMilestones: [
-      { title: 'August Relief Package Distribution', date: '2026-08-28', completed: false },
-      { title: 'Autumn Winter Preparation Drive', date: '2026-10-20', completed: false },
-    ],
-  },
-];
 
 export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   profiles,
@@ -125,31 +34,8 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const [viewMode, setViewMode] = useState<'calendar' | 'initiatives' | 'list'>('calendar');
 
   // Loaded Events & Initiatives
-  const [events, setEvents] = useState<CalendarEvent[]>(() => {
-    try {
-      const saved = localStorage.getItem(CALENDAR_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.error('Failed to parse saved calendar events', e);
-    }
-    return INITIAL_EVENTS;
-  });
-
-  const [initiatives, setInitiatives] = useState<InitiativeItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(INITIATIVES_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.error('Failed to parse saved initiatives', e);
-    }
-    return INITIAL_INITIATIVES;
-  });
+  const [events, setEvents] = useState<Published<CalendarEvent>[]>([]);
+  const [initiatives, setInitiatives] = useState<Published<InitiativeItem>[]>([]);
 
   // Filters
   const [selectedCity, setSelectedCity] = useState<string>('All Cities');
@@ -198,22 +84,13 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string>('');
   const [actionError, setActionError] = useState<string>('');
 
-  // Save to localStorage whenever events or initiatives update
+  // Shared records are loaded from the server. Browser storage is never authoritative.
   useEffect(() => {
-    try {
-      localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(events));
-    } catch (e) {
-      console.error('Failed to save events', e);
-    }
-  }, [events]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(INITIATIVES_STORAGE_KEY, JSON.stringify(initiatives));
-    } catch (e) {
-      console.error('Failed to save initiatives', e);
-    }
-  }, [initiatives]);
+    let cancelled=false;
+    void fetchProgramEntries().then(result=>{if(!cancelled){setEvents(result.events);setInitiatives(result.initiatives);}})
+      .catch(error=>{if(!cancelled)setActionError(error instanceof Error?error.message:'Could not load the shared calendar.');});
+    return()=>{cancelled=true;};
+  }, []);
 
   // Calendar Math
   const year = currentDate.getFullYear();
@@ -240,29 +117,14 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   };
 
   // RSVP toggle handler
-  const handleToggleRsvp = (eventId: string) => {
+  const handleToggleRsvp = async (eventId: string) => {
     if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
-    setEvents((prev) =>
-      prev.map((evt) => {
-        if (evt.id === eventId) {
-          const rsvps = evt.rsvps || [];
-          const updatedRsvps = toggleAttendance(rsvps,activeProfile.id);
-          
-          const updatedEvt = { ...evt, rsvps: updatedRsvps };
-          if (selectedEvent && selectedEvent.id === eventId) {
-            setSelectedEvent(updatedEvt);
-          }
-          return updatedEvt;
-        }
-        return evt;
-      })
-    );
-    setActionSuccessMsg('Your RSVP status has been updated successfully!');
-    setTimeout(() => setActionSuccessMsg(''), 3500);
+    try{const result=await toggleProgramRsvp(eventId);setEvents(prev=>prev.map(evt=>evt.id===eventId?{...evt,rsvps:result.rsvps}:evt));setSelectedEvent(current=>current?.id===eventId?{...current,rsvps:result.rsvps}:current);setActionSuccessMsg('Your RSVP status has been saved.');setTimeout(()=>setActionSuccessMsg(''),3500);}
+    catch(error){setActionError(error instanceof Error?error.message:'Could not update RSVP.');}
   };
 
   // Add Event submit
-  const handleAddEventSubmit = (e: React.FormEvent) => {
+  const handleAddEventSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
     if (!newEvent.title || !newEvent.date || !newEvent.location) return;
@@ -273,8 +135,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       return;
     }
 
-    const created: CalendarEvent = {
-      id: `evt-custom-${Date.now()}`,
+    const created = {
       title: newEvent.title || 'Untitled Event',
       description: newEvent.description || '',
       date: newEvent.date,
@@ -283,18 +144,16 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       category: (newEvent.category as any) || 'Training Session',
       city: (newEvent.city as any) || 'Aleppo',
       location: newEvent.location || 'Christian Hope Center',
-      organizerName: activeProfile.fullName,
-      organizerProfileId: activeProfile.id,
       initiativeId: newEvent.initiativeId,
       initiativeTitle: newEvent.initiativeTitle,
       status: (newEvent.status as any) || 'Upcoming',
       targetAudience: newEvent.targetAudience || '',
-      rsvps: [activeProfile.id],
     };
-
-    setEvents((prev) => [created, ...prev]);
+    let stored:Published<CalendarEvent>;
+    try{stored=(await createCalendarEvent(created)).entry;}catch(error){setActionError(error instanceof Error?error.message:'Event was not saved.');return;}
+    setEvents((prev) => [stored, ...prev]);
     setShowAddEventModal(false);
-    setActionSuccessMsg(`Event "${created.title}" scheduled successfully for ${created.date}!`);
+    setActionSuccessMsg(`Event "${stored.title}" was submitted for administrator approval.`);
     setTimeout(() => setActionSuccessMsg(''), 4000);
 
     // Reset form
@@ -313,7 +172,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   };
 
   // Add Initiative submit
-  const handleAddInitiativeSubmit = (e: React.FormEvent) => {
+  const handleAddInitiativeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
     if (!newInitiative.title || !newInitiative.description) return;
@@ -332,13 +191,10 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       return;
     }
 
-    const created: InitiativeItem = {
-      id: `init-custom-${Date.now()}`,
+    const created = {
       title: newInitiative.title || 'New Initiative',
       description: newInitiative.description || '',
       city: (newInitiative.city as any) || 'Aleppo',
-      leadName: activeProfile.fullName,
-      leadProfileId: activeProfile.id,
       category: newInitiative.category || 'Youth Leadership',
       startDate,
       targetCompletionDate,
@@ -348,9 +204,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       upcomingMilestones: [],
     };
 
-    setInitiatives((prev) => [created, ...prev]);
+    let stored:Published<InitiativeItem>;
+    try{stored=(await createInitiative(created)).entry;}catch(error){setActionError(error instanceof Error?error.message:'Initiative was not saved.');return;}
+    setInitiatives((prev) => [stored, ...prev]);
     setShowAddInitiativeModal(false);
-    setActionSuccessMsg(`Initiative "${created.title}" launched successfully!`);
+    setActionSuccessMsg(`Initiative "${stored.title}" was submitted for administrator approval.`);
     setTimeout(() => setActionSuccessMsg(''), 4000);
   };
 
@@ -417,11 +275,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     }
   };
   return (
-    <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 space-y-8 font-['Be_Vietnam_Pro']">
+    <div className="w-full min-w-0 max-w-[1280px] mx-auto px-3 sm:px-4 md:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8 font-['Be_Vietnam_Pro']">
       {actionError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-lg flex items-center justify-between gap-3"><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss calendar error">Dismiss</button></div>}
       
       {/* Top Banner Header */}
-      <div className="bg-gradient-to-r from-[#073D55] via-[#0a4d6b] to-[#073D55] rounded-3xl p-6 md:p-10 text-white shadow-xl relative overflow-hidden border-b-4 border-[#3AA5AF]">
+      <div className="bg-gradient-to-r from-[#073D55] via-[#0a4d6b] to-[#073D55] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 text-white shadow-xl relative overflow-hidden border-b-4 border-[#3AA5AF]">
         <div className="absolute right-0 top-0 w-96 h-96 bg-[#3AA5AF]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute right-2 md:right-6 top-0 bottom-0 opacity-25 pointer-events-none hidden sm:flex items-center justify-end pr-4 md:pr-6">
           <LeapLogoSvg className="w-36 h-36 md:w-48 md:h-48 text-[#3AA5AF]" fill="#3AA5AF" />
@@ -494,7 +352,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
         <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
           
           {/* View Mode Tabs */}
-          <div className="flex items-center p-1 bg-[#F4FAFC] rounded-xl border border-[#073D55]/10 shrink-0">
+          <div className="flex items-center overflow-x-auto p-1 bg-[#F4FAFC] rounded-xl border border-[#073D55]/10 shrink-0 max-w-full">
             <button
               onClick={() => setViewMode('calendar')}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
@@ -668,8 +526,9 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             </div>
           </div>
 
+          <div className="overflow-x-auto" role="region" aria-label={isAr?'شبكة التقويم، قابلة للتمرير أفقياً':'Calendar grid, horizontally scrollable'} tabIndex={0}>
           {/* Weekday Labels Grid Header */}
-          <div className="grid grid-cols-7 bg-[#F4FAFC] border-b border-[#073D55]/10 text-center text-xs font-black text-[#073D55] uppercase tracking-wider py-3">
+          <div className="grid grid-cols-7 min-w-[700px] bg-[#F4FAFC] border-b border-[#073D55]/10 text-center text-xs font-black text-[#073D55] uppercase tracking-wider py-3">
             <div>Sun</div>
             <div>Mon</div>
             <div>Tue</div>
@@ -680,7 +539,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           </div>
 
           {/* Calendar Days Grid */}
-          <div className="grid grid-cols-7 divide-x divide-y divide-[#073D55]/10 bg-slate-50 min-h-[500px]">
+          <div className="grid grid-cols-7 min-w-[700px] divide-x divide-y divide-[#073D55]/10 bg-slate-50 min-h-[500px]">
             {/* Empty slots before day 1 */}
             {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
               <div key={`empty-${idx}`} className="bg-slate-100/50 min-h-[110px] p-2" />
@@ -753,6 +612,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
       )}
@@ -1013,10 +873,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* MODAL 1: EVENT DETAILS DIALOG */}
       {selectedEvent && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={selectedEvent.title} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setSelectedEvent(null)}
+              aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span className="material-symbols-outlined text-2xl">close</span>
@@ -1143,10 +1004,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* MODAL 2: SCHEDULE NEW EVENT */}
       {showAddEventModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={isAr?'جدولة فعالية':'Schedule event'} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setShowAddEventModal(false)}
+              aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span className="material-symbols-outlined text-2xl">close</span>
@@ -1307,10 +1169,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* MODAL 3: LAUNCH NEW INITIATIVE */}
       {showAddInitiativeModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-amber-400 animate-fade-in max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={isAr?'إطلاق مبادرة':'Launch initiative'} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-amber-400 animate-fade-in max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setShowAddInitiativeModal(false)}
+              aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span className="material-symbols-outlined text-2xl">close</span>
@@ -1422,3 +1285,4 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     </div>
   );
 };
+

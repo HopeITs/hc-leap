@@ -40,13 +40,13 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
   const settings = siteSettings || DEFAULT_SITE_SETTINGS;
   const welcomeTitle = isAr
-    ? 'برنامج تمكين وإنجاز القيادات'
+    ? (settings.homeWelcomeTitleAr || DEFAULT_SITE_SETTINGS.homeWelcomeTitleAr)
     : (settings.homeWelcomeTitle || DEFAULT_SITE_SETTINGS.homeWelcomeTitle);
   const welcomeSubtitle = isAr
-    ? 'منصة LEAP القيادية'
+    ? (settings.homeWelcomeSubtitleAr || DEFAULT_SITE_SETTINGS.homeWelcomeSubtitleAr)
     : (settings.homeWelcomeSubtitle || DEFAULT_SITE_SETTINGS.homeWelcomeSubtitle);
   const welcomeMessage = isAr
-    ? 'مرحباً بكم في منصة LEAP الرسمية. نحن مكرسون لإعداد وتنمية جيل جديد من القادة المسيحيين السوريين المرتكزين على خادميّة القيادة، والإيمان الأصيل، والرؤية الاستراتيجية، والأثر المجتمعي المستدام في سوريا وخارجها.'
+    ? (settings.homeWelcomeMessageAr || DEFAULT_SITE_SETTINGS.homeWelcomeMessageAr)
     : (settings.homeWelcomeMessage || DEFAULT_SITE_SETTINGS.homeWelcomeMessage);
   const photos = settings.homePhotos ?? DEFAULT_SITE_SETTINGS.homePhotos ?? [];
 
@@ -577,7 +577,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
               {/* Leadership Quotes Slider */}
               <div className="lg:col-span-6 h-full">
-                <QuotesSlider />
+                <QuotesSlider quotes={settings.quotes} />
               </div>
             </div>
           </section>

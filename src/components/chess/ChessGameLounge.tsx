@@ -12,7 +12,6 @@ import {
   ChessMatchResult,
   ChessPieceColor,
   ChessPlayerInfo,
-  ChessRoomState,
   ChessTimeControl,
 } from '../../types/chess';
 import { LeaderProfile, UserRole } from '../../types';
@@ -21,13 +20,8 @@ import { ChessPieceSvg } from './ChessPieceSvg';
 import { chessAudio } from '../../utils/chessAudio';
 import {
   getAIMove,
-  getStoredInvitations,
-  saveStoredInvitations,
-  getStoredActiveRoom,
-  saveStoredActiveRoom,
-  subscribeToChessSync,
-  notifyChessUpdate,
 } from '../../utils/chessEngine';
+import {chessAction,createChessInvitation,fetchChessLobby,fetchChessRoom,makeChessMove,respondToChessInvitation,sendChessMessage,type ServerChessRoom} from '../../utils/chessApi';
 import { addMatchResult } from '../../utils/chessLeaderboard';
 import { ChessChallengesArena } from './ChessChallengesArena';
 import { ChessResultsHistory } from './ChessResultsHistory';
@@ -118,7 +112,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   const [blackTime, setBlackTime] = useState<number>(300);
 
   // Invitations & Matchmaking
-  const [invitations, setInvitations] = useState<ChessGameInvitation[]>(() => getStoredInvitations());
+  const [invitations, setInvitations] = useState<ChessGameInvitation[]>([]);
+  const [activeRoomId,setActiveRoomId]=useState('');
+  const [roomRevision,setRoomRevision]=useState(0);
+  const [drawOfferedBy,setDrawOfferedBy]=useState<ChessPieceColor|null>(null);
+  const [networkError,setNetworkError]=useState('');
   const [selectedTargetLeader, setSelectedTargetLeader] = useState<string>(profiles[1]?.id || profiles[0]?.id || '');
   const [inviteTimeControl, setInviteTimeControl] = useState<ChessTimeControl>('5m');
   const [inviteColor, setInviteColor] = useState<'white' | 'black' | 'random'>('random');
@@ -137,15 +135,20 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   const [chatInput, setChatInput] = useState('');
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  // Subscribe to real-time events from other tabs
+  const hydrateServerRoom=(room:ServerChessRoom)=>{
+    const loaded=new Chess();if(room.pgn)loaded.loadPgn(room.pgn);else loaded.load(room.fen);
+    setGame(loaded);setGameMode('invite-online');setActiveRoomId(room.roomId);setRoomRevision(room.revision);
+    setWhitePlayer(room.whitePlayer);setBlackPlayer(room.blackPlayer);setTimeControl(room.timeControl);
+    setOrientation(room.whitePlayer.id===currentUserProfile.id?'w':'b');setIsGameOver(room.isGameOver);
+    setWinner(room.winner);setGameResult(room.gameResult);setChatMessages(room.chatMessages??[]);setDrawOfferedBy(room.drawOfferedBy??null);setWhiteTime(room.whiteTimeRemaining);setBlackTime(room.blackTimeRemaining);gameEnded.current=room.isGameOver;
+  };
+
+  // Load server invitations and resume the latest online room.
   useEffect(() => {
-    const unsub = subscribeToChessSync((type) => {
-      if (type === 'invitations') {
-        setInvitations(getStoredInvitations());
-      }
-    });
-    return () => unsub();
-  }, []);
+    if(!currentUserProfile.id)return;
+    void fetchChessLobby().then(data=>{setInvitations(data.invitations);const active=data.rooms.find(room=>!room.isGameOver);if(active)hydrateServerRoom(active);}).catch(error=>setNetworkError(error instanceof Error?error.message:'Chess service is unavailable.'));
+  }, [currentUserProfile.id]);
+  useEffect(()=>{if(!activeRoomId||gameMode!=='invite-online')return;const timer=setInterval(()=>{void fetchChessRoom(activeRoomId).then(hydrateServerRoom).catch(error=>setNetworkError(error instanceof Error?error.message:'Chess room could not refresh.'));},2000);return()=>clearInterval(timer);},[activeRoomId,gameMode,currentUserProfile.id]);
 
   // Helper to record match outcome into leaderboard results
   const recordCompletedGame = (
@@ -179,12 +182,12 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       mode: gameMode,
     };
 
-    addMatchResult(newResult);
+    if(gameMode!=='invite-online')addMatchResult(newResult);
   };
 
   // Elapsed time, not callback counts: a throttled tab still loses the correct time.
   useEffect(() => {
-    if(isGameOver || timeControl === 'none') return;
+    if(isGameOver || timeControl === 'none' || gameMode==='invite-online') return;
     const timer=setInterval(()=>{
       if(gameEnded.current) return;
       const remaining=clock.current.sample(performance.now());
@@ -193,7 +196,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       else if(remaining.black <= 0) handleTimeOut('b');
     },250);
     return ()=>clearInterval(timer);
-  },[game,isGameOver,timeControl]);
+  },[game,isGameOver,timeControl,gameMode]);
 
   // Scroll chat to bottom
   useEffect(() => {
@@ -262,7 +265,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     promotion?: string;
   }): boolean => {
     if (isGameOver || gameEnded.current || isThinkingAI) return false;
-    if(timeControl !== 'none') {
+    if(gameMode==='invite-online'){
+      const actorColor=whitePlayer.id===currentUserProfile.id?'w':blackPlayer.id===currentUserProfile.id?'b':null;
+      if(!activeRoomId||actorColor!==game.turn())return false;
+    }
+    if(timeControl !== 'none' && gameMode!=='invite-online') {
       const remaining=clock.current.sample(performance.now());
       if(remaining.white<=0 || remaining.black<=0) {handleTimeOut(remaining.white<=0?'w':'b');return false;}
     }
@@ -288,6 +295,14 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       setGame(newGame);
       setLastMove({ from, to });
       checkGameState(newGame);
+
+      if(gameMode==='invite-online'){
+        void makeChessMove(activeRoomId,{from,to,promotion},roomRevision).then(room=>{setNetworkError('');hydrateServerRoom(room);}).catch(error=>{
+          setNetworkError(error instanceof Error?error.message:'The server rejected that move.');
+          void fetchChessRoom(activeRoomId).then(hydrateServerRoom);
+        });
+        return true;
+      }
 
       // Trigger AI Move if playing vs AI and game is still ongoing
       if (gameMode === 'ai' && !newGame.isGameOver() && newGame.turn() === 'b') {
@@ -343,6 +358,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     tControl: ChessTimeControl = timeControl,
     opponentProfile?: LeaderProfile
   ) => {
+    if(mode==='invite-online'){setNetworkError(isAr?'أرسل الدعوة وانتظر قبولها لبدء مباراة موثقة.':'Send an invitation and wait for acceptance to start a verified match.');setLoungeTab('challenges');return;}
     pendingAI.current.cancel();
     gameEnded.current=false;
     const freshGame = new Chess();
@@ -411,6 +427,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   // Resign
   const handleResign = () => {
     if (isGameOver) return;
+    if(gameMode==='invite-online'&&activeRoomId){void chessAction(activeRoomId,'resign').then(hydrateServerRoom).catch(error=>setNetworkError(error instanceof Error?error.message:'Resignation was not recorded.'));return;}
     const resigningSide = gameMode === 'ai' ? 'w' : game.turn();
     const winSide = resigningSide === 'w' ? 'b' : 'w';
     setIsGameOver(true);
@@ -425,6 +442,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   // Draw offer
   const handleOfferDraw = () => {
     if (isGameOver) return;
+    if(gameMode==='invite-online'&&activeRoomId){const myColor=whitePlayer.id===currentUserProfile.id?'w':'b';const action=drawOfferedBy&&drawOfferedBy!==myColor?'accept_draw':'offer_draw';void chessAction(activeRoomId,action).then(hydrateServerRoom).catch(error=>setNetworkError(error instanceof Error?error.message:'Draw request was not recorded.'));return;}
     if (gameMode === 'ai') {
       // AI evaluates if it accepts draw
       const isAIWinning = game.turn() === 'b';
@@ -451,6 +469,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     const text = textToSend || chatInput.trim();
     if (!text) return;
 
+    if(gameMode==='invite-online'&&activeRoomId){void sendChessMessage(activeRoomId,text,QUICK_EMOJIS.includes(text)).then(newMsg=>{setChatMessages(prev=>[...prev,newMsg]);setNetworkError('');}).catch(error=>setNetworkError(error instanceof Error?error.message:'Message was not sent.'));if(!textToSend)setChatInput('');return;}
     const newMsg: ChessChatMessage = {
       id: `chat-${Date.now()}-${Math.random()}`,
       senderId: currentUserProfile.id,
@@ -530,50 +549,13 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   }, [game]);
 
   // Send Invitation Handler
-  const handleSendInvitation = (e: React.FormEvent) => {
-    e.preventDefault();
-    const target = profiles.find((p) => p.id === selectedTargetLeader);
-
-    const newInvite: ChessGameInvitation = {
-      id: `inv-${Date.now()}`,
-      senderId: currentUserProfile.id,
-      senderName: currentUserProfile.fullName || 'Leader',
-      senderRole: currentUserProfile.role,
-      senderCity: currentUserProfile.city,
-      senderPhoto: currentUserProfile.photo,
-      senderGender: currentUserProfile.gender,
-      targetId: selectedTargetLeader,
-      targetName: target ? target.fullName : 'Public Lobby',
-      timeControl: inviteTimeControl,
-      preferredColor: inviteColor,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      roomId: `room-${Date.now()}`,
-    };
-
-    const updated = [newInvite, ...invitations];
-    setInvitations(updated);
-    saveStoredInvitations(updated);
-
-    setInviteSuccessMsg(
-      isAr
-        ? `تم إرسال دعوة التحدي بنجاح إلى القائد (${target?.fullName || 'بهو القادة'})!`
-        : `Challenge invitation sent successfully to (${target?.fullName || 'Public Lobby'})!`
-    );
-
-    setTimeout(() => setInviteSuccessMsg(null), 3500);
+  const handleSendInvitation = async (targetId:string,tc:ChessTimeControl,color:'white'|'black'|'random') => {
+    const newInvite=await createChessInvitation(targetId,tc,color);setInvitations(prev=>[newInvite,...prev]);setNetworkError('');
   };
 
   // Accept Invitation Handler
-  const handleAcceptInvitation = (invite: ChessGameInvitation) => {
-    const updated = invitations.map((inv) =>
-      inv.id === invite.id ? { ...inv, status: 'accepted' as const } : inv
-    );
-    setInvitations(updated);
-    saveStoredInvitations(updated);
-
-    const opponent = profiles.find((p) => p.id === invite.senderId);
-    startNewGame('invite-online', 'medium', invite.timeControl, opponent);
+  const handleRespondInvitation = async (invite: ChessGameInvitation,status:'accepted'|'declined') => {
+    const room=await respondToChessInvitation(invite.id,status);setInvitations(prev=>prev.map(item=>item.id===invite.id?{...item,status}:item));if(room)hydrateServerRoom(room);setNetworkError('');
   };
 
   // Format seconds to mm:ss
@@ -715,6 +697,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             )}
           </div>
         </div>
+        {networkError&&<p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">{networkError}</p>}
 
         {/* LOCKED LOBBY ADMIN NOTICE BANNER */}
         <div className="bg-amber-50 border border-amber-300/80 rounded-2xl p-3.5 px-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-xs">
@@ -1129,7 +1112,13 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
           <ChessChallengesArena
             profiles={profiles}
             currentUserId={currentUserProfile.id}
+            invitations={invitations}
+            preferredTargetId={selectedTargetLeader}
+            onSendChallenge={handleSendInvitation}
+            onRespondChallenge={handleRespondInvitation}
+            onEnterRoom={async roomId=>{hydrateServerRoom(await fetchChessRoom(roomId));setNetworkError('');}}
             onStartGameWithOpponent={(mode, opp, tc, diff) => {
+              if(mode==='invite-online'){setSelectedTargetLeader(opp?.id??'');setNetworkError(isAr?'استخدم نموذج الدعوة الآمن لإنشاء المباراة.':'Use the verified invitation form to create this match.');return;}
               startNewGame(mode, diff || 'medium', tc || '5m', opp);
             }}
           />
@@ -1154,7 +1143,8 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             currentUserId={currentUserProfile.id}
             onChallengePlayer={(target) => {
               setSelectedTargetLeader(target.id);
-              startNewGame('invite-online', 'medium', '5m', target);
+              setLoungeTab('challenges');
+              setNetworkError(isAr?'أرسل دعوة موثقة لهذا القائد من نموذج التحدي.':'Send this leader a verified invitation from the challenge form.');
             }}
           />
         )}

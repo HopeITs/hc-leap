@@ -17,7 +17,7 @@ async function startServer() {
   if (new URL(origin).origin !== origin) throw new Error('APP_ORIGIN must contain only scheme, host and port.');
   const db = await openDatabase({ url: process.env.DATABASE_URL, production, directory: process.env.DEV_DATABASE_DIR });
   try {
-  await migrateDatabase(db);
+  if (!production || process.env.MIGRATE_ON_START === 'true') await migrateDatabase(db);
   app.disable('x-powered-by');
   app.use(securityHeaders(production));
   app.use('/api', createApi(db, { production, origin }));
@@ -37,7 +37,15 @@ async function startServer() {
   const server = app.listen(PORT, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
     console.log(`Server running on port ${PORT}`);
   });
-  const shutdown = () => server.close(() => { void db.close().finally(() => process.exit(0)); });
+  server.requestTimeout=30_000;
+  server.headersTimeout=35_000;
+  server.keepAliveTimeout=5_000;
+  let shuttingDown=false;
+  const shutdown = () => {
+    if(shuttingDown)return;shuttingDown=true;
+    server.close(() => { void db.close().finally(() => process.exit(0)); });
+    setTimeout(()=>{server.closeAllConnections();void db.close().finally(()=>process.exit(1));},15_000).unref();
+  };
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);
   } catch (error) {

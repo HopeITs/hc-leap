@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LeaderProfile, VisitDuration, ProfileVisitPass } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { DURATION_OPTIONS } from '../utils/visitPermissions';
 import { LeaderAvatar } from './GhostAvatar';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface InviteVisitModalProps {
   isOpen: boolean;
@@ -14,7 +15,7 @@ interface InviteVisitModalProps {
     recipientProfileId: string,
     duration: VisitDuration,
     message: string
-  ) => void;
+  ) => Promise<void> | void;
 }
 
 export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
@@ -26,6 +27,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
+  const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   const otherProfiles = allProfiles.filter((p) => p.id !== currentLeaderProfile.id);
   const [selectedRecipientId, setSelectedRecipientId] = useState<string>(
@@ -34,6 +36,8 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedDuration, setSelectedDuration] = useState<VisitDuration>('1_week');
   const [message, setMessage] = useState('');
+  const [isSubmitting,setIsSubmitting]=useState(false);
+  const [submitError,setSubmitError]=useState('');
 
   if (!isOpen) return null;
 
@@ -49,16 +53,19 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
 
   const selectedCandidate = otherProfiles.find((p) => p.id === selectedRecipientId);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRecipientId) return;
-    onSendInvitation(selectedRecipientId, selectedDuration, message);
-    onClose();
+    setIsSubmitting(true);setSubmitError('');
+    try{await onSendInvitation(selectedRecipientId,selectedDuration,message);onClose();}
+    catch(error){setSubmitError(error instanceof Error?error.message:'Invitation was not saved.');}
+    finally{setIsSubmitting(false);}
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
       <div
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'دعوة لزيارة الملف':'Invite profile visit'} tabIndex={-1}
         className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -89,6 +96,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
 
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
+          {submitError&&<p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-red-800">{submitError}</p>}
           {/* Step 1: Select Recipient */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-2">

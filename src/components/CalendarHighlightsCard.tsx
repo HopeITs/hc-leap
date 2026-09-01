@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarEvent } from '../types';
-import { getStoredCalendarEvents } from '../data/initialCalendar';
+import { fetchProgramEntries } from '../utils/programApi';
 import { useLanguage } from '../context/LanguageContext';
 
 interface CalendarHighlightsCardProps {
@@ -17,8 +17,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
   const [selectedEventModal, setSelectedEventModal] = useState<CalendarEvent | null>(null);
 
   useEffect(() => {
-    const loadedEvents = getStoredCalendarEvents();
-    setEvents(loadedEvents);
+    let active=true;void fetchProgramEntries().then(data=>{if(active)setEvents(data.events.filter(event=>event.publicationStatus==='published'));}).catch(()=>{if(active)setEvents([]);});return()=>{active=false;};
   }, []);
 
   // Format today's date YYYY-MM-DD

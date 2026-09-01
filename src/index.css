@@ -5,6 +5,26 @@
   font-style: normal !important;
 }
 
+html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+button, [role="button"], a, input, select, textarea { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #F59E0B !important; outline-offset: 3px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .material-symbols-outlined { font-size: 18px; }
+  button, input, select, textarea { max-width: 100%; }
+}
+
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: start; }
+
 html[lang="ar"], html[dir="rtl"] {
   font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
 }

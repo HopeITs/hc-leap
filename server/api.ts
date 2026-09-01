@@ -5,6 +5,7 @@ import type { Database } from './database';
 import { createSession, findSession, registerAccount, sessionFor, type AccountRow } from './accounts';
 import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
 import { profileRoutes } from './profiles';
+import { programRoutes } from './program';
 
 export function createApi(db: Database, options: { production: boolean; origin: string }) {
   const api = express.Router();
@@ -16,7 +17,8 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   api.use((req, _res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
     // Browser callers must be same-origin JSON clients. No credentialed CORS is enabled.
-    if (req.headers.origin !== options.origin || req.get('X-Leap-Request') !== '1' || !req.is('application/json')) {
+    const attachmentPdf=req.path==='/program/attachments'&&req.method==='POST'&&req.is('application/pdf');
+    if (req.headers.origin !== options.origin || req.get('X-Leap-Request') !== '1' || (!req.is('application/json')&&!attachmentPdf)) {
       return next(new HttpError(403, 'Request origin or content type is not allowed.'));
     }
     next();
@@ -24,7 +26,9 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   api.use(express.json({ limit: '1mb', strict: true }));
   const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false,
     message: { error: 'Too many authentication attempts. Please retry later.' } });
-  api.get('/health', run(async (_req, res) => { await db.query('SELECT 1'); res.json({ status: 'ok' }); }));
+  api.get('/live', (_req,res)=>res.json({status:'alive'}));
+  api.get('/health', run(async (_req, res) => { await db.query('SELECT 1 FROM accounts LIMIT 1'); res.json({ status: 'ready' }); }));
+  api.get('/ready', run(async (_req, res) => { await db.query('SELECT 1 FROM accounts LIMIT 1'); res.json({ status: 'ready' }); }));
   api.get('/auth/session', run(async (req, res) => { res.json({ session: await findSession(db, requestToken(req, options.production)) }); }));
   api.post('/auth/register', authLimit, run(async (req, res) => {
     const result = await registerAccount(db, req.body, requestToken(req, options.production));
@@ -48,6 +52,7 @@ export function createApi(db: Database, options: { production: boolean; origin: 
     res.json({ success: true });
   }));
   api.use('/profiles', profileRoutes(db, options.production));
+  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
   api.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid request.', fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) });

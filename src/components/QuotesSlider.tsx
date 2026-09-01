@@ -141,32 +141,6 @@ export const LEADERSHIP_QUOTES: QuoteItem[] = [
   },
 ];
 
-export const QUOTES_STORAGE_KEY = 'leap_leadership_quotes_v1';
-
-export const getStoredQuotes = (): QuoteItem[] => {
-  try {
-    const saved = localStorage.getItem(QUOTES_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-        return parsed;
-      }
-    }
-  } catch (e) {
-    console.error('Error loading quotes from localStorage:', e);
-  }
-  return LEADERSHIP_QUOTES;
-};
-
-export const saveStoredQuotes = (quotes: QuoteItem[]) => {
-  try {
-    localStorage.setItem(QUOTES_STORAGE_KEY, JSON.stringify(quotes));
-    window.dispatchEvent(new Event('quotes-updated'));
-  } catch (e) {
-    console.error('Error saving quotes to localStorage:', e);
-  }
-};
-
 // Fisher-Yates shuffle algorithm
 const shuffleArray = <T,>(array: T[]): T[] => {
   const shuffled = [...array];
@@ -177,22 +151,17 @@ const shuffleArray = <T,>(array: T[]): T[] => {
   return shuffled;
 };
 
-export const QuotesSlider: React.FC = () => {
+export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configuredQuotes}) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
 
   // Shuffled on initial mount
-  const [quotes, setQuotes] = useState<QuoteItem[]>(() => shuffleArray(getStoredQuotes()));
+  const [quotes, setQuotes] = useState<QuoteItem[]>(() => shuffleArray(configuredQuotes??LEADERSHIP_QUOTES));
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
-    const handleQuotesUpdate = () => {
-      setQuotes(shuffleArray(getStoredQuotes()));
-      setCurrentIndex(0);
-    };
-    window.addEventListener('quotes-updated', handleQuotesUpdate);
-    return () => window.removeEventListener('quotes-updated', handleQuotesUpdate);
-  }, []);
+    setQuotes(shuffleArray(configuredQuotes??LEADERSHIP_QUOTES));setCurrentIndex(0);
+  }, [configuredQuotes]);
 
   const currentQuote = quotes[currentIndex] || quotes[0];
 

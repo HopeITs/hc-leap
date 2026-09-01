@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "packageManager": "npm@11.9.0",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=build/server.cjs",
@@ -13,6 +15,9 @@
     "check:bundle": "node scripts/check-bundle.cjs",
     "check": "npm run lint && npm test && npm run build && npm run check:bundle && npm audit --audit-level=low",
     "admin:create": "node --import tsx scripts/create-admin.ts",
+    "db:migrate": "node --import tsx scripts/migrate-database.ts",
+    "db:backup": "node scripts/backup-production.cjs",
+    "db:restore": "node scripts/restore-production.cjs",
     "preview": "vite preview",
     "clean": "node scripts/clean.cjs",
     "lint": "tsc --noEmit"
@@ -25,8 +30,6 @@
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^4.2.1",
     "motion": "^12.23.24",
     "pg": "^8.23.0",
     "react": "^19.0.1",

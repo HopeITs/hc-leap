@@ -11,6 +11,7 @@ import {
 import { isPassActive } from '../utils/visitPermissions';
 import { LeaderAvatar } from './GhostAvatar';
 import { VisitNotificationsHubModal } from './VisitNotificationsHubModal';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface NavbarProps {
   activeTab: ViewTab;
@@ -57,6 +58,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [internalVisitHubOpen, setInternalVisitHubOpen] = useState(false);
+  const accountDialogRef=useRef<HTMLDivElement>(null),helpDialogRef=useRef<HTMLDivElement>(null);
+  useModalAccessibility(accountDialogRef,showAccountModal,()=>setShowAccountModal(false));
+  useModalAccessibility(helpDialogRef,showHelpModal,()=>setShowHelpModal(false));
 
   const approvedActor = activeProfile?.status === 'Approved';
   const showHub = approvedActor && (isVisitHubOpen || internalVisitHubOpen);
@@ -104,9 +108,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="bg-[#073D55] text-white px-4 md:px-8 py-3 sticky top-0 z-50 shrink-0 border-b-4 border-[#3AA5AF] shadow-md font-['Be_Vietnam_Pro']">
       <div className="max-w-[1280px] mx-auto flex justify-between items-center gap-3">
         {/* Logo & Brand */}
-        <div 
+        <button type="button"
           className="cursor-pointer flex items-center gap-2.5 sm:gap-3 group min-w-0" 
           onClick={() => setActiveTab('home')}
+          aria-label={isAr?'الصفحة الرئيسية':'LEAP home'}
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#3AA5AF] rounded-lg flex items-center justify-center text-[#073D55] shadow-sm group-hover:bg-[#4cbcc7] transition-colors shrink-0 p-1.5">
             <LeapLogoSvg className="w-6 h-6 sm:w-7 sm:h-7 text-[#073D55]" fill="#073D55" />
@@ -119,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {language === 'ar' ? 'مركز رجاء المسيحي' : 'Christian Hope Center'}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Desktop Navigation Links - strictly hidden on screens smaller than xl (1280px) to prevent wrapping */}
         <nav className="hidden xl:flex items-center gap-5 text-xs uppercase font-bold tracking-wider shrink-0">
@@ -233,6 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={toggleLang}
             className="p-1.5 text-[#3AA5AF] hover:text-[#4cbcc7] hover:scale-110 transition-all shrink-0 cursor-pointer flex items-center justify-center focus:outline-none"
             title={language === 'ar' ? 'Switch interface to English' : 'تحويل الواجهة إلى العربية'}
+            aria-label={language === 'ar' ? 'Switch interface to English' : 'تحويل الواجهة إلى العربية'}
           >
             <span className="material-symbols-outlined text-2xl leading-none">
               language
@@ -245,6 +251,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setHubOpen(true)}
             className="relative p-1.5 text-[#3AA5AF] hover:text-[#4cbcc7] hover:scale-110 transition-all shrink-0 cursor-pointer flex items-center justify-center focus:outline-none"
             title={isAr ? 'مركز إشعارات وتصاريح الزيارة' : 'Visit Requests & Access Hub'}
+            aria-label={isAr ? 'مركز إشعارات وتصاريح الزيارة' : 'Visit Requests & Access Hub'}
           >
             <span className="material-symbols-outlined text-2xl leading-none">
               notifications
@@ -320,6 +327,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="p-1.5 flex items-center justify-center text-[#3AA5AF] hover:text-[#4cbcc7] focus:outline-none transition-colors"
             title="Menu options"
+            aria-label={isAr?'فتح قائمة التنقل':'Open navigation menu'}
+            aria-expanded={isMenuOpen}
           >
             <span className="material-symbols-outlined text-3xl leading-none">
               {isMenuOpen ? 'close' : 'menu'}
@@ -331,8 +340,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="absolute end-0 top-14 w-72 max-w-[calc(100vw-1.5rem)] max-h-[85vh] overflow-y-auto bg-[#052B3C] border-2 border-[#3AA5AF]/40 rounded-2xl shadow-2xl z-50 py-2 text-xs font-semibold text-white animate-fade-in divide-y divide-[#3AA5AF]/20">
               {/* Active Profile Header */}
               {activeProfile && (
-                <div 
-                  className="px-4 py-2.5 bg-[#073D55]/80 cursor-pointer hover:bg-[#073D55] transition-colors"
+                <button type="button"
+                  className="w-full text-start px-4 py-2.5 bg-[#073D55]/80 cursor-pointer hover:bg-[#073D55] transition-colors"
                   onClick={() => {
                     setIsMenuOpen(false);
                     setShowAccountModal(true);
@@ -353,7 +362,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                   <p className="text-sm font-bold truncate text-white">{activeProfile.fullName}</p>
                   <p className="text-[11px] text-[#C0C0C0]">{activeProfile.city}, {language === 'ar' ? 'سوريا' : 'Syria'}</p>
-                </div>
+                </button>
               )}
 
               {/* Role info Pill in Drawer */}
@@ -541,7 +550,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Authenticated Account Profile Modal */}
       {showAccountModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-[#3AA5AF] shadow-2xl animate-fade-in relative font-['Be_Vietnam_Pro']">
+          <div ref={accountDialogRef} role="dialog" aria-modal="true" aria-label={isAr?'الحساب':'Account'} tabIndex={-1} className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-[#3AA5AF] shadow-2xl animate-fade-in relative font-['Be_Vietnam_Pro']">
             <button
               onClick={() => setShowAccountModal(false)}
               className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors cursor-pointer"
@@ -661,7 +670,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Need Help Modal */}
       {showHelpModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-[#3AA5AF] shadow-2xl animate-fade-in relative">
+          <div ref={helpDialogRef} role="dialog" aria-modal="true" aria-label={isAr?'المساعدة':'Help'} tabIndex={-1} className="bg-white text-[#073D55] max-w-md w-full rounded-2xl p-6 border-2 border-[#3AA5AF] shadow-2xl animate-fade-in relative">
             <button
               onClick={() => setShowHelpModal(false)}
               className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors"

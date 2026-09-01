@@ -5,6 +5,7 @@ import { LeaderProfile } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { LeapLogoSvg } from './LeapLogoSvg';
 import { LeaderAvatar } from './GhostAvatar';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface PrintPreviewModalProps {
   profile: LeaderProfile;
@@ -46,6 +47,8 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const printableContainerRef = useRef<HTMLDivElement>(null);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  useModalAccessibility(dialogRef,isOpen,onClose);
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [viewMode, setViewMode] = useState<'single' | 'all'>('all');
@@ -300,75 +303,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
   // Direct High-Resolution PDF Export using jsPDF + html2canvas per page
   const handleExportPDF = async () => {
-    setIsExportingPdf(true);
-    setPrintFeedback(isAr ? 'جارٍ إنشاء ملف PDF عالي الدقة (A4)...' : 'Generating high-definition A4 PDF...');
-
-    const prevMode = viewMode;
-    setViewMode('all');
-
-    // Wait for DOM to render all pages cleanly
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    try {
-      const container = printableContainerRef.current;
-      if (!container) throw new Error('Print container not found');
-
-      const sheets = Array.from(container.querySelectorAll('.a4-page-sheet')) as HTMLElement[];
-      if (sheets.length === 0) throw new Error('No page sheets found');
-
-      const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-        compress: true,
-      });
-
-      for (let i = 0; i < sheets.length; i++) {
-        const sheet = sheets[i];
-        
-        // Render sheet directly to high-DPI canvas
-        const canvas = await html2canvas(sheet, {
-          scale: 2.5,
-          useCORS: true,
-          logging: false,
-          backgroundColor: '#ffffff',
-          windowWidth: 1000,
-          onclone: (clonedDoc) => {
-            // Ensure fonts and pure colors in clone
-            const clonedSheets = clonedDoc.querySelectorAll('.a4-page-sheet');
-            clonedSheets.forEach((s) => {
-              const el = s as HTMLElement;
-              el.style.boxShadow = 'none';
-              el.style.border = 'none';
-              el.style.margin = '0';
-              el.style.transform = 'none';
-            });
-          },
-        });
-
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
-        if (i > 0) {
-          pdf.addPage('a4', 'portrait');
-        }
-        // Exactly 210 x 297 mm
-        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-      }
-
-      const safeName = (profile.fullName || 'Leader_Profile').replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, '_');
-      pdf.save(`${safeName}_LEAP_Official.pdf`);
-
-      setPrintFeedback(isAr ? 'تم تنزيل ملف PDF بنجاح!' : 'PDF downloaded successfully!');
-      setTimeout(() => setPrintFeedback(null), 4000);
-    } catch (err) {
-      console.error('PDF generation error:', err);
-      setPrintFeedback(isAr ? 'تعذر إنشاء PDF، يمكنك استخدام أمر الطباعة المباشر.' : 'PDF generation error, fallback to print.');
-    } finally {
-      setIsExportingPdf(false);
-      if (prevMode !== 'all') {
-        setViewMode(prevMode);
-      }
-    }
+    return handleTriggerPrint();
   };
 
   // Browser Print trigger with high-resolution iframe isolation
@@ -395,10 +330,6 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         <head>
           <meta charset="utf-8" />
           <title>${escapeHtml(fileName)}</title>
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet">
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
           <style>
             @page {
               size: 210mm 297mm;
@@ -414,29 +345,29 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               color: #073D55 !important;
               margin: 0 !important;
               padding: 0 !important;
-              font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+              font-family: Arial, 'Segoe UI', Tahoma, sans-serif;
             }
             .a4-page-sheet {
               width: 210mm !important;
-              height: 297mm !important;
-              max-height: 297mm !important;
+              min-height: 273mm !important;
+              height: auto !important;
               padding: 12mm 14mm !important;
               box-sizing: border-box !important;
-              display: flex !important;
-              flex-direction: column !important;
-              justify-content: space-between !important;
+              display: block !important;
               page-break-after: always !important;
               break-after: page !important;
               background: #ffffff !important;
               box-shadow: none !important;
               border: none !important;
               margin: 0 !important;
-              overflow: hidden !important;
+              overflow: visible !important;
             }
             .a4-page-sheet:last-child {
               page-break-after: avoid !important;
               break-after: avoid !important;
             }
+            .material-symbols-outlined { display: none !important; }
+            section, article, table, blockquote { break-inside: avoid; page-break-inside: avoid; }
           </style>
         </head>
         <body>
@@ -966,6 +897,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         >
           {/* Print Screen Modal Container */}
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="print-preview-title"
+            tabIndex={-1}
             key="print-preview-modal-card"
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -980,7 +916,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   <span className="material-symbols-outlined text-lg">print</span>
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold font-['Cinzel'] tracking-wide">
+                  <h2 id="print-preview-title" className="text-sm font-bold font-['Cinzel'] tracking-wide">
                     {isAr ? 'معاينة وتصدير السجل الرسمي (A4)' : 'OFFICIAL LEAP A4 RECORD'}
                   </h2>
                   <p className="text-[11px] text-slate-300">
@@ -1113,7 +1049,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     ) : (
                       <>
                         <span className="material-symbols-outlined text-base">picture_as_pdf</span>
-                        <span>{isAr ? 'تنزيل ملف PDF رسمي' : 'Download Official PDF'}</span>
+                        <span>{isAr ? 'طباعة / حفظ PDF نصي' : 'Print / Save Accessible PDF'}</span>
                       </>
                     )}
                   </button>
@@ -1402,3 +1338,4 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     </AnimatePresence>
   );
 };
+

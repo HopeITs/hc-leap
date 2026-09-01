@@ -1,26 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { GenderOption, AvatarStyle } from '../types';
 
-export const AVATAR_STYLE_STORAGE_KEY = 'leap_active_avatar_style';
-
 export type AvatarStyleOption = 'minimal-silhouette' | 'slate-minimal';
 
 export function getActiveAvatarStyle(): AvatarStyle {
-  try {
-    const saved = localStorage.getItem(AVATAR_STYLE_STORAGE_KEY) as AvatarStyle;
-    if (saved && ['minimal-silhouette', 'slate-minimal', 'classic-outline'].includes(saved)) {
-      if (saved === 'classic-outline') return 'slate-minimal';
-      return saved;
-    }
-  } catch {}
   return 'minimal-silhouette';
 }
 
 export function setActiveAvatarStyle(style: AvatarStyle) {
-  try {
-    localStorage.setItem(AVATAR_STYLE_STORAGE_KEY, style);
-    window.dispatchEvent(new CustomEvent('leap-avatar-style-changed', { detail: style }));
-  } catch {}
+  window.dispatchEvent(new CustomEvent('leap-avatar-style-changed', { detail: style }));
 }
 
 export interface AvatarStyleOptionInfo {

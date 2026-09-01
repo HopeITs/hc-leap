@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SiteSettings, ContactUsDetails } from '../types';
 import { DEFAULT_SITE_SETTINGS } from '../data/defaultSettings';
 import { useLanguage } from '../context/LanguageContext';
 import { LeapLogoSvg } from './LeapLogoSvg';
 import { copyToClipboard } from '../utils/clipboard';
+import {submitProgramForm} from '../utils/programApi';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface ContactUsModalProps {
   isOpen: boolean;
@@ -18,6 +20,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
+  const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   const contact: ContactUsDetails = siteSettings?.contactUs || DEFAULT_SITE_SETTINGS.contactUs!;
 
@@ -27,6 +30,9 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
   const [formSubject, setFormSubject] = useState('');
   const [formMessage, setFormMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting,setIsSubmitting]=useState(false);
+  const [submitError,setSubmitError]=useState('');
+  const [receiptId,setReceiptId]=useState('');
 
   if (!isOpen) return null;
 
@@ -38,18 +44,13 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formMessage.trim()) return;
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setFormName('');
-      setFormEmail('');
-      setFormSubject('');
-      setFormMessage('');
-      setIsSubmitted(false);
-      onClose();
-    }, 2800);
+    setIsSubmitting(true);setSubmitError('');
+    try{const result=await submitProgramForm({kind:'contact',name:formName,email:formEmail||undefined,subject:formSubject||undefined,message:formMessage});setReceiptId(result.receiptId);setIsSubmitted(true);setFormName('');setFormEmail('');setFormSubject('');setFormMessage('');}
+    catch(error){setSubmitError(error instanceof Error?error.message:'Message was not received.');}
+    finally{setIsSubmitting(false);}
   };
 
   const chcUrl = contact.chcWebsiteUrl || 'https://www.hcsyria.org';
@@ -62,6 +63,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'تواصل معنا':'Contact us'} tabIndex={-1}
         id="contact-us-modal-card"
         className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden my-8"
         onClick={(e) => e.stopPropagation()}
@@ -250,12 +252,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl text-center space-y-1">
                 <span className="material-symbols-outlined text-3xl text-emerald-600">check_circle</span>
                 <p className="text-xs font-bold">{isAr ? 'تم إرسال رسالتك بنجاح!' : 'Message Sent Successfully!'}</p>
-                <p className="text-[11px] text-emerald-700">
-                  {isAr ? 'سيتواصل معك فريق البرنامج بأقرب وقت ممكن.' : 'The LEAP program team will get back to you promptly.'}
-                </p>
+                <p className="text-[11px] text-emerald-700">{isAr ? `تم الاستلام. رقم المرجع: ${receiptId}` : `Received by the server. Receipt: ${receiptId}`}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
+                {submitError&&<p role="alert" className="rounded-lg bg-red-50 border border-red-300 p-3 text-red-800">{submitError}</p>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-[#073D55] mb-1">
@@ -322,10 +323,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                   </button>
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     className="px-5 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">send</span>
-                    <span>{isAr ? 'إرسال الرسالة' : 'Send Message'}</span>
+                    <span>{isSubmitting?(isAr?'جارٍ الإرسال…':'Sending…'):(isAr ? 'إرسال الرسالة' : 'Send Message')}</span>
                   </button>
                 </div>
               </form>

@@ -5,6 +5,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   homeWelcomeTitle: 'LEADERSHIP EMPOWERMENT & ACHIEVEMENT PROGRAM',
   homeWelcomeSubtitle: 'LEAP PLATFORM',
   homeWelcomeMessage: 'Welcome to the official LEAP platform. We are dedicated to nurturing a new generation of Syrian Christian leaders grounded in servant leadership, authentic faith, strategic vision, and community impact across Syria and beyond.',
+  homeWelcomeTitleAr: 'برنامج تمكين وإنجاز القيادات',
+  homeWelcomeSubtitleAr: 'منصة LEAP القيادية',
+  homeWelcomeMessageAr: 'مرحباً بكم في منصة LEAP الرسمية. نحن مكرسون لإعداد وتنمية جيل جديد من القادة المسيحيين السوريين المرتكزين على خادميّة القيادة، والإيمان الأصيل، والرؤية الاستراتيجية، والأثر المجتمعي المستدام في سوريا وخارجها.',
   homePhotos: [
     {
       id: 'hp-1',
@@ -25,20 +28,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       caption: 'Celebrating spiritual gifts, SHAPE training missions, and long-term community dedication.',
     },
   ],
-  currentLeadersOfTheMonth: {
-    Aleppo: 'lead-owner-hcct',
-  },
-  leaderOfTheMonthHistory: [
-    {
-      id: 'lotm-001',
-      profileId: 'lead-owner-hcct',
-      leaderName: 'HCCT (Aleppo)',
-      city: 'Aleppo',
-      monthYear: 'August 2026',
-      isCurrent: true,
-      citation: 'Recognized for distinguished servant leadership, institutional direction, and community impact.',
-    },
-  ],
+  currentLeadersOfTheMonth: {},
+  leaderOfTheMonthHistory: [],
   aboutUs: {
     heroTitle: 'ABOUT US',
     heroSubtitle: 'Empowering Christian leaders through authentic self-reflection, unified vision, and continuous spiritual & organizational development.',

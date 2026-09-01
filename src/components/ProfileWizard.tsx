@@ -3,6 +3,7 @@ import {navigationGuard} from '../utils/navigationGuard';
 import { motion, AnimatePresence } from 'motion/react';
 import { CityOption, GenderOption, LeaderProfile, TrainingCourse, WorkExperience, LeadershipExperienceItem, UserRole } from '../types';
 import { compressImage } from '../utils/imageCompressor';
+import { uploadPdf } from '../utils/attachmentApi';
 import { calculateProfileCompleteness, getProfileCompletenessBreakdown } from '../utils/completeness';
 import { useLanguage } from '../context/LanguageContext';
 import { LeaderAvatar, GhostAvatar } from './GhostAvatar';
@@ -338,6 +339,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   ];
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [saveError, setSaveError] = useState('');
   const saveLock = useRef(false);
   const [leaveRequest, setLeaveRequest] = useState<(() => void) | null>(null);
@@ -606,26 +608,22 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     }));
   };
 
-  const handlePdfUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        alert('Please select a valid PDF file.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const resultUrl = reader.result as string;
+      setSaveError(''); setIsUploadingPdf(true);
+      try {
+        const stored = await uploadPdf(profile.id, 'crystal_assessment', file);
         setFormData((prev) => ({
           ...prev,
           personalReflection: {
             ...prev.personalReflection,
-            crystalTestPdfName: file.name,
-            crystalTestPdfUrl: resultUrl,
+            crystalTestPdfName: stored.name,
+            crystalTestPdfUrl: stored.url,
           },
         }));
-      };
-      reader.readAsDataURL(file);
+      } catch (error) { setSaveError(error instanceof Error ? error.message : 'The PDF could not be uploaded.'); }
+      finally { setIsUploadingPdf(false); e.target.value=''; }
     }
   };
 
@@ -702,26 +700,22 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     }));
   };
 
-  const handleSmartGoalsPdfUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSmartGoalsPdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        alert('Please select a valid PDF file.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const resultUrl = reader.result as string;
+      setSaveError(''); setIsUploadingPdf(true);
+      try {
+        const stored = await uploadPdf(profile.id, 'smart_goals', file);
         setFormData((prev) => ({
           ...prev,
           strategicAspect: {
             ...prev.strategicAspect,
-            smartGoalsPdfName: file.name,
-            smartGoalsPdfUrl: resultUrl,
+            smartGoalsPdfName: stored.name,
+            smartGoalsPdfUrl: stored.url,
           },
         }));
-      };
-      reader.readAsDataURL(file);
+      } catch (error) { setSaveError(error instanceof Error ? error.message : 'The PDF could not be uploaded.'); }
+      finally { setIsUploadingPdf(false); e.target.value=''; }
     }
   };
 
@@ -2152,8 +2146,9 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                     <span>Upload Personal SMART Goals PDF Document</span>
                     <input
                       type="file"
-                      accept=".pdf"
+                      accept="application/pdf,.pdf"
                       onChange={handleSmartGoalsPdfUpload}
+                      disabled={isUploadingPdf}
                       className="hidden"
                     />
                   </label>
@@ -2408,8 +2403,9 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                     <span>Upload Crystal Personality Report PDF</span>
                     <input
                       type="file"
-                      accept=".pdf"
+                      accept="application/pdf,.pdf"
                       onChange={handlePdfUpload}
+                      disabled={isUploadingPdf}
                       className="hidden"
                     />
                   </label>

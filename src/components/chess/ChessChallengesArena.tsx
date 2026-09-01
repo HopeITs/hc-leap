@@ -8,11 +8,6 @@ import {
   ChessGameMode,
 } from '../../types/chess';
 import { CHESS_PUZZLES_DATA, getSolvedPuzzleIds } from '../../utils/chessPuzzles';
-import {
-  getStoredInvitations,
-  saveStoredInvitations,
-  notifyChessUpdate,
-} from '../../utils/chessEngine';
 import { ChessPuzzleSolver } from './ChessPuzzleSolver';
 import { LeaderAvatar } from '../GhostAvatar';
 import { useLanguage } from '../../context/LanguageContext';
@@ -27,12 +22,22 @@ interface ChessChallengesArenaProps {
     aiDiff?: ChessAIDifficulty
   ) => void;
   onSelectPuzzle?: (puzzle: ChessPuzzleChallenge) => void;
+  invitations?: ChessGameInvitation[];
+  onSendChallenge?: (targetId:string,timeControl:ChessTimeControl,color:'white'|'black'|'random')=>Promise<void>;
+  onRespondChallenge?: (invitation:ChessGameInvitation,status:'accepted'|'declined')=>Promise<void>;
+  preferredTargetId?: string;
+  onEnterRoom?: (roomId:string)=>Promise<void>;
 }
 
 export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   profiles,
   currentUserId = '',
   onStartGameWithOpponent,
+  invitations = [],
+  onSendChallenge,
+  onRespondChallenge,
+  preferredTargetId,
+  onEnterRoom,
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -47,17 +52,16 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   const [puzzleFilter, setPuzzleFilter] = useState<string>('all');
 
   // Direct challenge creator state
-  const [invitations, setInvitations] = useState<ChessGameInvitation[]>(() => getStoredInvitations());
   const [targetLeaderId, setTargetLeaderId] = useState<string>(profiles[1]?.id || profiles[0]?.id || '');
   const [challengeTimeControl, setChallengeTimeControl] = useState<ChessTimeControl>('5m');
   const [challengeColor, setChallengeColor] = useState<'white' | 'black' | 'random'>('random');
   const [challengeSuccessMsg, setChallengeSuccessMsg] = useState<string | null>(null);
 
   const currentUserProfile = profiles.find((p) => p.id === currentUserId);
+  useEffect(()=>{if(preferredTargetId)setTargetLeaderId(preferredTargetId);},[preferredTargetId]);
 
   useEffect(() => {
     const handleSync = () => {
-      setInvitations(getStoredInvitations());
       setSolvedIds(getSolvedPuzzleIds());
     };
     window.addEventListener('leap-chess-event', handleSync);
@@ -65,7 +69,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   }, []);
 
   // Send new challenge
-  const handleSendChallenge = (e: React.FormEvent) => {
+  const handleSendChallenge = async (e: React.FormEvent) => {
     e.preventDefault();
     if(!currentUserProfile || currentUserProfile.status !== 'Approved') {
       setChallengeSuccessMsg(isAr ? 'يلزم حساب موافق عليه لإرسال التحدي.' : 'An approved account is required to send a challenge.');
@@ -73,32 +77,8 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
     }
 
     const targetLeader = profiles.find((p) => p.id === targetLeaderId);
-    const newInvitation: ChessGameInvitation = {
-      id: `inv-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      senderId: currentUserProfile.id,
-      senderName: currentUserProfile?.fullName || 'LEAP Leader',
-      senderRole: currentUserProfile?.role,
-      senderCity: currentUserProfile?.city,
-      senderPhoto: currentUserProfile?.photo,
-      senderGender: currentUserProfile?.gender,
-      targetId: targetLeaderId,
-      targetName: targetLeader ? targetLeader.fullName : isAr ? 'طاولة عامة' : 'Open Table',
-      timeControl: challengeTimeControl,
-      preferredColor: challengeColor,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      roomId: `room-${Date.now()}`,
-    };
-
-    const updated = [newInvitation, ...invitations];
-    setInvitations(updated);
-    saveStoredInvitations(updated);
-
-    setChallengeSuccessMsg(
-      isAr
-        ? `تم إرسال التحدي بنجاح إلى ${newInvitation.targetName}!`
-        : `Challenge sent successfully to ${newInvitation.targetName}!`
-    );
+    if(!targetLeader||!onSendChallenge){setChallengeSuccessMsg(isAr?'اختر قائداً صالحاً.':'Choose a valid participant.');return;}
+    try{await onSendChallenge(targetLeader.id,challengeTimeControl,challengeColor);setChallengeSuccessMsg(isAr?`تم إرسال التحدي بنجاح إلى ${targetLeader.fullName}!`:`Challenge sent successfully to ${targetLeader.fullName}!`);}catch(error){setChallengeSuccessMsg(error instanceof Error?error.message:'Challenge was not sent.');}
 
     setTimeout(() => {
       setChallengeSuccessMsg(null);
@@ -106,24 +86,11 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   };
 
   const handleAcceptChallenge = (invite: ChessGameInvitation) => {
-    const updated = invitations.map((inv) =>
-      inv.id === invite.id ? { ...inv, status: 'accepted' as const } : inv
-    );
-    setInvitations(updated);
-    saveStoredInvitations(updated);
-
-    const opponent = profiles.find((p) => p.id === invite.senderId);
-    if (onStartGameWithOpponent) {
-      onStartGameWithOpponent('invite-online', opponent, invite.timeControl);
-    }
+    void onRespondChallenge?.(invite,'accepted');
   };
 
   const handleDeclineChallenge = (inviteId: string) => {
-    const updated = invitations.map((inv) =>
-      inv.id === inviteId ? { ...inv, status: 'declined' as const } : inv
-    );
-    setInvitations(updated);
-    saveStoredInvitations(updated);
+    const invite=invitations.find(item=>item.id===inviteId);if(invite)void onRespondChallenge?.(invite,'declined');
   };
 
   const filteredPuzzles = CHESS_PUZZLES_DATA.filter((p) => {
@@ -535,14 +502,8 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
 
                         {inv.status === 'accepted' && (
                           <button
-                            onClick={() => {
-                              const opp = profiles.find(
-                                (p) => p.id === (isSentByMe ? inv.targetId : inv.senderId)
-                              );
-                              if (onStartGameWithOpponent) {
-                                onStartGameWithOpponent('invite-online', opp, inv.timeControl);
-                              }
-                            }}
+                            onClick={() => {if(inv.roomId)void onEnterRoom?.(inv.roomId);}}
+                            disabled={!inv.roomId}
                             className="py-1.5 px-3 rounded-xl bg-[#073D55] hover:bg-[#063347] text-white font-bold text-xs flex items-center gap-1 shadow-xs transition-colors"
                           >
                             <span className="material-symbols-outlined text-sm">play_arrow</span>

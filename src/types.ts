@@ -319,12 +319,17 @@ export interface SiteSettings {
   homeWelcomeTitle?: string;
   homeWelcomeSubtitle?: string;
   homeWelcomeMessage?: string;
+  homeWelcomeTitleAr?: string;
+  homeWelcomeSubtitleAr?: string;
+  homeWelcomeMessageAr?: string;
   homePhotos?: HomePhoto[];
   currentLeadersOfTheMonth?: Record<CityOption, string>; // city -> profileId
   leaderOfTheMonthHistory?: LeaderOfTheMonthSelection[];
   aboutUs: AboutUsDetails;
   contactUs?: ContactUsDetails;
   defaultAvatarStyle?: AvatarStyle;
+  leadershipGroups?: string[];
+  quotes?: Array<{id:string;quote:string;quoteAr?:string;author:string;authorAr?:string;category:string;categoryAr?:string;isBiblical?:boolean}>;
 }
 
 export type VisitDuration = '1_day' | '3_days' | '1_week' | '1_month' | 'permanent';

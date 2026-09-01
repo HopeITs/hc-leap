@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { UserRole, CityOption, LeaderProfile } from '../types';
 import {
   PUBLIC_REGISTRATION_ROLES,
@@ -7,6 +7,7 @@ import {
 } from '../utils/roles';
 import { useLanguage } from '../context/LanguageContext';
 import { LeapLogoSvg } from './LeapLogoSvg';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface FirstTimeRoleSelectorModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
 }) => {
   const { language, setLanguage } = useLanguage();
   const isAr = language === 'ar';
+  const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   const defaultRole: UserRole = PUBLIC_REGISTRATION_ROLES.includes(currentRole) ? currentRole : 'leader';
   const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole);
@@ -48,7 +50,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto font-['Be_Vietnam_Pro'] animate-fade-in">
-      <div className="bg-white text-[#073D55] max-w-3xl w-full rounded-2xl md:rounded-3xl border border-[#073D55]/20 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'اختيار الدور':'Select account role'} tabIndex={-1} className="bg-white text-[#073D55] max-w-3xl w-full rounded-2xl md:rounded-3xl border border-[#073D55]/20 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
         
         {/* Modal Header */}
         <div className="relative bg-[#073D55] text-white p-5 md:p-7 border-b-4 border-[#3AA5AF] shrink-0">

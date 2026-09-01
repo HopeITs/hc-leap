@@ -1,8 +1,8 @@
 # LEAP Profiles
 
-React/TypeScript interface with an Express API. Authentication and profiles now use server-side PostgreSQL-compatible persistence. Other modules are still being migrated: see [remediation tracker](<C:/xampp/htdocs/Leap Profile/audit/REMEDIATION-TRACKER.md>).
+React/TypeScript interface with an Express API and PostgreSQL-compatible persistence. Profiles, approvals, calendar entries, site settings, visit permissions, submissions, protected PDF attachments, and competitive chess use authenticated server APIs.
 
-**This remediation is in progress. Do not deploy this checkout as a completed production system or enter real sensitive participant information yet.** Calendar, visits, site settings, secure document uploads, recovery/MFA, operations and the remaining UI audit items are not finished.
+**This remediation is in progress. Do not deploy this checkout as a completed production system or enter real sensitive participant information yet.** External infrastructure, historical-data review, recovery drills, MFA, and remaining UI verification still require completion.
 
 ## Local development
 
@@ -84,6 +84,8 @@ The current login limiter is per process. A shared limiter/edge policy and real 
 
 Old browser passwords/session keys are retired. Browser profile records are **not** automatically imported or deleted. They were not authoritative and can contain manipulated privileges or malformed records. A reviewed migration/export procedure must be completed before bringing historical data into the server database. Do not treat the empty new database as proof that historical participant data has been deleted from a device.
 
-New profile changes use revision checks: an outdated edit receives HTTP 409 rather than overwriting newer work. Profile drafts are no longer stored in browser local storage; Save reports success only after the server responds. Secure document attachment storage remains unfinished, so embedded PDF uploads are rejected rather than silently stored in browser records.
+New profile changes use revision checks: an outdated edit receives HTTP 409 rather than overwriting newer work. Profile drafts are no longer stored in browser local storage; Save reports success only after the server responds. PDF attachments use authenticated private storage, size/signature/active-content validation, and profile ownership binding.
+
+Production startup does not run migrations by default. Run `npm run db:migrate` as a controlled release step. Back up with `npm run db:backup`; restore only into an isolated target with `npm run db:restore`. The readiness, monitoring, recovery, and rollback procedure is in `audit/OPERATIONS-RUNBOOK.md`.
 
 All remaining findings and verification limits are tracked in `audit/REMEDIATION-TRACKER.md`.

@@ -3,7 +3,7 @@ import { LeaderProfile, SiteSettings, CityOption, UserRole, ContactUsDetails, Av
 import { formatYouTubeEmbedUrl, DEFAULT_SITE_SETTINGS } from '../data/defaultSettings';
 import { LeaderBadgeIcon } from './LeaderBadgeIcon';
 import { LeaderAvatar, GhostAvatar, AVATAR_STYLE_OPTIONS, getActiveAvatarStyle, setActiveAvatarStyle } from './GhostAvatar';
-import { QuoteItem, getStoredQuotes, saveStoredQuotes, LEADERSHIP_QUOTES } from './QuotesSlider';
+import { QuoteItem, LEADERSHIP_QUOTES } from './QuotesSlider';
 import { useLanguage } from '../context/LanguageContext';
 import {
   ALL_USER_ROLES,
@@ -62,7 +62,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [contentSubTab, setContentSubTab] = useState<ContentSubTab>('home-content');
 
   // Leadership Quotes Management State
-  const [quotesList, setQuotesList] = useState<QuoteItem[]>(() => getStoredQuotes());
+  const [quotesList, setQuotesList] = useState<QuoteItem[]>(() => siteSettings.quotes ?? LEADERSHIP_QUOTES);
   const [newQuoteText, setNewQuoteText] = useState('');
   const [newQuoteAuthor, setNewQuoteAuthor] = useState('');
   const [newQuoteCategory, setNewQuoteCategory] = useState('Servant Leadership');
@@ -111,7 +111,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
     const updated = [newQuote, ...quotesList];
     setQuotesList(updated);
-    saveStoredQuotes(updated);
+    onUpdateSiteSettings({...siteSettings,quotes:updated});
 
     setNewQuoteText('');
     setNewQuoteAuthor('');
@@ -128,7 +128,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
     const updated = quotesList.map((q) => (q.id === editingQuote.id ? editingQuote : q));
     setQuotesList(updated);
-    saveStoredQuotes(updated);
+    onUpdateSiteSettings({...siteSettings,quotes:updated});
     setEditingQuote(null);
 
     setQuotesSavedNotice(true);
@@ -139,7 +139,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     if (!quoteToDelete) return;
     const updated = quotesList.filter((q) => q.id !== quoteToDelete.id);
     setQuotesList(updated);
-    saveStoredQuotes(updated);
+    onUpdateSiteSettings({...siteSettings,quotes:updated});
     if (editingQuote && editingQuote.id === quoteToDelete.id) {
       setEditingQuote(null);
     }
@@ -150,7 +150,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
   const confirmResetQuotesToDefault = () => {
     setQuotesList(LEADERSHIP_QUOTES);
-    saveStoredQuotes(LEADERSHIP_QUOTES);
+    onUpdateSiteSettings({...siteSettings,quotes:LEADERSHIP_QUOTES});
     setShowResetQuotesConfirm(false);
     setQuotesSavedNotice(true);
     setTimeout(() => setQuotesSavedNotice(false), 3000);
@@ -164,6 +164,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [welcomeTitle, setWelcomeTitle] = useState(siteSettings.homeWelcomeTitle || '');
   const [welcomeSubtitle, setWelcomeSubtitle] = useState(siteSettings.homeWelcomeSubtitle || '');
   const [welcomeMessage, setWelcomeMessage] = useState(siteSettings.homeWelcomeMessage || '');
+  const [welcomeTitleAr, setWelcomeTitleAr] = useState(siteSettings.homeWelcomeTitleAr || '');
+  const [welcomeSubtitleAr, setWelcomeSubtitleAr] = useState(siteSettings.homeWelcomeSubtitleAr || '');
+  const [welcomeMessageAr, setWelcomeMessageAr] = useState(siteSettings.homeWelcomeMessageAr || '');
   const [welcomeSavedNotice, setWelcomeSavedNotice] = useState(false);
 
   // Leader of the Month Form State
@@ -183,26 +186,16 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     setWelcomeTitle(siteSettings.homeWelcomeTitle || '');
     setWelcomeSubtitle(siteSettings.homeWelcomeSubtitle || '');
     setWelcomeMessage(siteSettings.homeWelcomeMessage || '');
+    setWelcomeTitleAr(siteSettings.homeWelcomeTitleAr || '');
+    setWelcomeSubtitleAr(siteSettings.homeWelcomeSubtitleAr || '');
+    setWelcomeMessageAr(siteSettings.homeWelcomeMessageAr || '');
     setPhotosList(siteSettings.homePhotos || []);
+    if(siteSettings.quotes!==undefined)setQuotesList(siteSettings.quotes);
+    if(siteSettings.leadershipGroups!==undefined)setGroups(siteSettings.leadershipGroups);
   }, [siteSettings]);
 
   // Group Management State
-  const GROUPS_STORAGE_KEY = 'leap_leadership_groups_v1';
-  const [groups, setGroups] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          return migrateGroupList(parsed);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load groups:', e);
-    }
-    const existing = profiles.map((p) => p.group).filter(Boolean) as string[];
-    return migrateGroupList(existing);
-  });
+  const [groups, setGroups] = useState<string[]>(() => siteSettings.leadershipGroups??migrateGroupList(profiles.map(p=>p.group).filter(Boolean) as string[]));
 
   const [newGroupName, setNewGroupName] = useState('');
   const [groupFeedbackNotice, setGroupFeedbackNotice] = useState<string | null>(null);
@@ -226,14 +219,6 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     () => siteSettings.defaultAvatarStyle || getActiveAvatarStyle()
   );
   const [avatarStyleSavedNotice, setAvatarStyleSavedNotice] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(groups));
-    } catch (e) {
-      console.error('Failed to save groups:', e);
-    }
-  }, [groups]);
 
   // Keep local form in sync if siteSettings changes externally
   useEffect(() => {
@@ -263,6 +248,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
     const updated = migrateGroupList([...groups, normalized]);
     setGroups(updated);
+    onUpdateSiteSettings({...siteSettings,leadershipGroups:updated});
     setNewGroupName('');
     const successMsg = isAr
       ? `تم إنشاء المجموعة المعيارية "${normalized}" بنجاح!`
@@ -274,7 +260,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const handleDeleteGroup = (groupToDelete: string) => {
     const normalizedToDelete = normalizeGroupName(groupToDelete);
     if (confirm(`Are you sure you want to delete group "${normalizedToDelete}"? Leaders in this group will become unassigned.`)) {
-      setGroups(groups.filter((g) => g !== normalizedToDelete));
+      const updated=groups.filter((g) => g !== normalizedToDelete);setGroups(updated);onUpdateSiteSettings({...siteSettings,leadershipGroups:updated});
       profiles.forEach((p) => {
         if (normalizeGroupName(p.group) === normalizedToDelete) {
           onUpdateProfileGroup(p.id, '');
@@ -339,6 +325,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       homeWelcomeTitle: welcomeTitle,
       homeWelcomeSubtitle: welcomeSubtitle,
       homeWelcomeMessage: welcomeMessage,
+      homeWelcomeTitleAr: welcomeTitleAr,
+      homeWelcomeSubtitleAr: welcomeSubtitleAr,
+      homeWelcomeMessageAr: welcomeMessageAr,
     });
     setWelcomeSavedNotice(true);
     setTimeout(() => setWelcomeSavedNotice(false), 3000);
@@ -2332,6 +2321,19 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   className="w-full p-3 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] leading-relaxed focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
+
+              <fieldset dir="rtl" className="space-y-3 rounded-2xl border border-[#3AA5AF]/30 bg-[#F4FAFC] p-4">
+                <legend className="px-2 text-xs font-bold text-[#073D55]">المحتوى العربي للصفحة الرئيسية</legend>
+                <label className="block text-xs font-bold text-[#073D55]">الشارة العربية
+                  <input type="text" value={welcomeSubtitleAr} onChange={e=>setWelcomeSubtitleAr(e.target.value)} className="mt-1 w-full p-2.5 bg-white border border-[#073D55]/20 rounded-xl text-xs" />
+                </label>
+                <label className="block text-xs font-bold text-[#073D55]">العنوان العربي
+                  <input type="text" value={welcomeTitleAr} onChange={e=>setWelcomeTitleAr(e.target.value)} className="mt-1 w-full p-2.5 bg-white border border-[#073D55]/20 rounded-xl text-sm font-bold" />
+                </label>
+                <label className="block text-xs font-bold text-[#073D55]">رسالة الترحيب العربية
+                  <textarea rows={4} value={welcomeMessageAr} onChange={e=>setWelcomeMessageAr(e.target.value)} className="mt-1 w-full p-3 bg-white border border-[#073D55]/20 rounded-xl text-xs leading-relaxed" />
+                </label>
+              </fieldset>
 
               <div className="flex justify-end pt-2">
                 <button

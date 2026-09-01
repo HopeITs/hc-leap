@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LeaderProfile, ProfileVisitPass, VisitDuration, UserRole } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { DURATION_OPTIONS, formatRemainingTime, isPassActive } from '../utils/visitPermissions';
 import { LeaderAvatar } from './GhostAvatar';
+import {useModalAccessibility} from '../utils/modalAccessibility';
 
 interface VisitNotificationsHubModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
 }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
+  const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   const [activeTab, setActiveTab] = useState<'requests' | 'invitations' | 'active-passes' | 'my-requests'>('requests');
   const [selectedDurations, setSelectedDurations] = useState<Record<string, VisitDuration>>({});
@@ -68,6 +70,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
       <div
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'إشعارات الزيارة':'Visit notifications'} tabIndex={-1}
         className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-[#073D55]/15 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >

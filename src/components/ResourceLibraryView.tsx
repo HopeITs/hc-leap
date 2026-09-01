@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import {submitProgramForm} from '../utils/programApi';
 
 interface ResourceLibraryViewProps {
   onNavigateLobby?: () => void;
@@ -14,23 +15,22 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({ onNavi
   const [suggestModalOpen, setSuggestModalOpen] = useState(false);
   const [suggestion, setSuggestion] = useState('');
   const [suggestSubmitted, setSuggestSubmitted] = useState(false);
+  const [submitError,setSubmitError]=useState('');
+  const [isSubmitting,setIsSubmitting]=useState(false);
 
-  const handleNotifySubmit = (e: React.FormEvent) => {
+  const handleNotifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (notifyEmail.trim()) {
-      setSubmitted(true);
+      setIsSubmitting(true);setSubmitError('');
+      try{await submitProgramForm({kind:'resource_notify',email:notifyEmail});setSubmitted(true);}catch(error){setSubmitError(error instanceof Error?error.message:'Request was not received.');}finally{setIsSubmitting(false);}
     }
   };
 
-  const handleSuggestSubmit = (e: React.FormEvent) => {
+  const handleSuggestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (suggestion.trim()) {
-      setSuggestSubmitted(true);
-      setTimeout(() => {
-        setSuggestModalOpen(false);
-        setSuggestSubmitted(false);
-        setSuggestion('');
-      }, 2000);
+      setIsSubmitting(true);setSubmitError('');
+      try{await submitProgramForm({kind:'resource_suggestion',message:suggestion});setSuggestSubmitted(true);setSuggestion('');}catch(error){setSubmitError(error instanceof Error?error.message:'Suggestion was not received.');}finally{setIsSubmitting(false);}
     }
   };
 
@@ -172,6 +172,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({ onNavi
               </div>
             ) : (
               <form onSubmit={handleNotifySubmit} className="flex flex-col sm:flex-row gap-2">
+                {submitError&&<p role="alert" className="text-red-700">{submitError}</p>}
                 <input
                   type="email"
                   required
@@ -242,6 +243,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({ onNavi
               </div>
             ) : (
               <form onSubmit={handleSuggestSubmit} className="space-y-4">
+                {submitError&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{submitError}</p>}
                 <p className="text-xs text-[#778C8E]">
                   {isAr
                     ? 'ما هي المواضيع، أو الكتب، أو الكتيبات التي ترغب في توفرها في مكتبة موارد القادة المسيحيين في سوريا؟'
