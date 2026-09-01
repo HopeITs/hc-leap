@@ -1,6 +1,7 @@
 import 'dotenv/config';
-import {migrateDatabase,openDatabase} from '../server/database';
+import { runMigrations } from '../server/migrate';
 
-if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL is required.');
-const db=await openDatabase({url:process.env.DATABASE_URL,production:true});
-try{await migrateDatabase(db);console.log('Database migration completed.');}finally{await db.close();}
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL is required.');
+const result = await runMigrations(url, { log: line => console.log(line) });
+console.log(JSON.stringify({ event: 'migration_complete', applied: result.applied }));
