@@ -23,7 +23,13 @@
 - Use `connection.execute()` (true prepared statements), never `connection.query()`, and never enable `multipleStatements`.
 - The exported shape of `Database`, `Queryable`, and `transaction()` must not change.
 - Behaviour-preserving port: no change to API routes, response bodies, status codes, or frontend code.
-- `npm run lint` is `tsc --noEmit` and must pass at the end of every task.
+- `npm run lint` is `tsc --noEmit`. It **cannot be fully green until Task 9**, because the port
+  necessarily breaks callers before the task that owns them rewires them: narrowing
+  `openDatabase` to `{ url? }` in Task 2 breaks `server.ts`, `scripts/create-admin.ts`,
+  `scripts/migrate-database.ts` (rewired in Task 4) and the two database-touching test files
+  (rewired in Task 9). The standard for Tasks 2–8 is therefore: **no lint errors in the files
+  that task owns**, and no *new* errors in files it does not own. Task 9 must end with a fully
+  clean `tsc --noEmit`, and Task 10 gates on `npm run check`.
 
 ---
 
