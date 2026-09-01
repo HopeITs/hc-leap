@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
-import { securityHeaders, productionWeb } from './server/web';
+import { securityHeaders, productionWeb, parseTrustProxy } from './server/web';
 import { openDatabase } from './server/database';
 import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
@@ -11,6 +11,9 @@ async function startServer() {
   const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
   const production = process.env.NODE_ENV === 'production';
+  // Rate limiting keys on req.ip, which is only the real client behind a proxy when the
+  // exact hop count is configured. See parseTrustProxy for why `true` is not allowed.
+  app.set('trust proxy', parseTrustProxy(process.env.APP_TRUST_PROXY));
   const origin = process.env.APP_ORIGIN || `http://localhost:${PORT}`;
   if (production && (!process.env.APP_ORIGIN || new URL(origin).protocol !== 'https:')) {
     throw new Error('Production APP_ORIGIN must be an explicit HTTPS origin.');

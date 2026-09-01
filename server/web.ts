@@ -4,6 +4,23 @@ import { existsSync } from 'node:fs';
 import helmet from 'helmet';
 import compression from 'compression';
 
+/**
+ * Number of reverse-proxy hops in front of the app, from APP_TRUST_PROXY.
+ *
+ * express-rate-limit keys on `req.ip`. With trust proxy unset, `req.ip` behind a
+ * proxy is the proxy's own address — identical for every visitor — so one client can
+ * burn the shared limit and lock everyone out. Setting it to `true` is the opposite
+ * failure: any client can spoof X-Forwarded-For and get an unlimited budget. Only an
+ * exact hop count is safe, so the boolean forms are rejected outright.
+ */
+export function parseTrustProxy(raw: string | undefined): number {
+  const value = Number(raw ?? 0);
+  if (!Number.isInteger(value) || value < 0 || value > 10) {
+    throw new Error('APP_TRUST_PROXY must be an integer hop count between 0 and 10, not a boolean.');
+  }
+  return value;
+}
+
 export function securityHeaders(production: boolean) {
   return helmet({
     strictTransportSecurity: production ? undefined : false,
