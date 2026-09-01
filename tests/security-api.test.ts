@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import express from 'express';
 import type { Server } from 'node:http';
-import { openDatabase, migrateDatabase, type Database } from '../server/database';
+import { openDatabase, parseJson, type Database } from '../server/database';
+import { openTestDatabase, truncateAll } from './helpers/database';
 import { createApi } from '../server/api';
 import { createSession } from '../server/accounts';
 import { hashPassword } from '../server/security';
@@ -21,8 +22,8 @@ async function request(path: string, method = 'GET', body?: unknown, cookie = ''
   return { status: response.status, data, cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '', headers: response.headers };
 }
 before(async () => {
-  db = await openDatabase({ directory: 'memory://' });
-  await migrateDatabase(db);
+  db = await openTestDatabase();
+  await truncateAll(db);
   const hash = await hashPassword(password);
   for (const [key, role, city, status] of [
     ['owner','master_admin','Aleppo','Approved'], ['center','system_admin','Aleppo','Approved'],
@@ -37,8 +38,8 @@ before(async () => {
       privateAdminNotes: { adminNotesAndEvaluation: 'PRIVATE_MANAGEMENT_NOTE', trainersNotes: 'TRAINER_NOTE' },
       closedPersonalReflection: { identity: 'PRIVATE_REFLECTION' }, assessments: { disc: 'test' },
       completionPercentage: 0, createdAt: '', updatedAt: '' };
-    await db.query('INSERT INTO accounts(id,email,username,password_hash,name,surname,role,city,status,is_owner) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [id,`${key}@example.invalid`,key,hash,key,'Synthetic',role,city,status,key === 'owner']);
-    await db.query('INSERT INTO profiles(id,data) VALUES ($1,$2)', [id,JSON.stringify(profile)]);
+    await db.query('INSERT INTO accounts(id,email,username,password_hash,name,surname,role,city,status,is_owner) VALUES (?,?,?,?,?,?,?,?,?,?)', [id,`${key}@example.invalid`,key,hash,key,'Synthetic',role,city,status,key === 'owner']);
+    await db.query('INSERT INTO profiles(id,data) VALUES (?,?)', [id,JSON.stringify(profile)]);
     people[key] = { id, profile, cookie: `leap_session_dev=${await createSession(db,id)}` };
   }
   const app = express(); app.use('/api',createApi(db,{ production:false, origin }));
@@ -78,7 +79,7 @@ test('signup atomically persists the matching profile, hashes passwords and surv
   assert.match(result.headers.get('set-cookie') ?? '',/HttpOnly/i);
   assert.match(result.headers.get('set-cookie') ?? '',/SameSite=Strict/i);
   assert.equal(JSON.stringify(result.data).includes(password),false);
-  const saved = await db.query<{ password_hash:string }>('SELECT password_hash FROM accounts WHERE id=$1',[result.data.profile.id]);
+  const saved = await db.query<{ password_hash:string }>('SELECT password_hash FROM accounts WHERE id=?',[result.data.profile.id]);
   assert.match(saved.rows[0].password_hash,/^scrypt-v1\$/);
   assert.notEqual(saved.rows[0].password_hash,password);
   const refreshed = await request('/auth/session','GET',undefined,result.cookie);
@@ -130,9 +131,10 @@ test('roles, approval and private notes cannot be changed through profile writes
 test('profile updates preserve untouched fields and reject stale revisions', async () => {
   const result = await request(`/profiles/${people.leader.id}`,'PATCH',{revision:1,changes:{leadershipQuote:'Updated safely'}},people.leader.cookie);
   assert.equal(result.status,200); assert.equal(result.data.profile.revision,2);
-  const stored = await db.query<{data:Record<string,unknown>}>('SELECT data FROM profiles WHERE id=$1',[people.leader.id]);
-  assert.deepEqual(stored.rows[0].data.assessments,{disc:'test'});
-  assert.equal((stored.rows[0].data.privateAdminNotes as Record<string,string>).adminNotesAndEvaluation,'PRIVATE_MANAGEMENT_NOTE');
+  const stored = await db.query<{data:unknown}>('SELECT data FROM profiles WHERE id=?',[people.leader.id]);
+  const storedData = parseJson<Record<string,unknown>>(stored.rows[0].data);
+  assert.deepEqual(storedData.assessments,{disc:'test'});
+  assert.equal((storedData.privateAdminNotes as Record<string,string>).adminNotesAndEvaluation,'PRIVATE_MANAGEMENT_NOTE');
   assert.equal((await request(`/profiles/${people.leader.id}`,'PATCH',{revision:1,changes:{name:'Outdated'}},people.leader.cookie)).status,409);
 });
 test('two concurrent edits cannot silently overwrite each other', async () => {
@@ -172,14 +174,18 @@ test('privilege changes revoke previous sessions and protect the owner', async (
   assert.equal((await request(`/profiles/${people.owner.id}/role`,'PATCH',{role:'leader'},people.owner.cookie)).status,403);
 });
 test('database rollback leaves no orphan account when profile creation fails', async () => {
-  await db.query("ALTER TABLE profiles ADD CONSTRAINT reject_rollback_fixture CHECK (data->>'name' <> 'RollbackFixture')");
+  // MariaDB 10.4 has no ->> operator; JSON_UNQUOTE(JSON_EXTRACT()) is the portable form.
+  await db.query("ALTER TABLE profiles ADD CONSTRAINT reject_rollback_fixture CHECK (JSON_UNQUOTE(JSON_EXTRACT(data,'$.name')) <> 'RollbackFixture')");
   const result = await request('/auth/register','POST',{name:'RollbackFixture',surname:'Test',username:'rollbackfixture',email:'rollback@example.invalid',password,role:'leader',city:'Aleppo'});
   assert.equal(result.status,500);
   assert.equal(Number((await db.query<{count:string}>("SELECT COUNT(*) AS count FROM accounts WHERE username='rollbackfixture'")).rows[0].count),0);
+  // The fixture constraint is schema-level, so truncateAll cannot remove it. Drop it
+  // here or it survives into the next run and the ALTER fails as a duplicate name.
+  await db.query('ALTER TABLE profiles DROP CONSTRAINT reject_rollback_fixture');
 });
 test('unknown API routes return JSON 404 and production storage fails closed', async () => {
   assert.equal((await request('/missing')).status,404);
-  await assert.rejects(()=>openDatabase({production:true}),/DATABASE_URL/);
+  await assert.rejects(()=>openDatabase({}),/DATABASE_URL/);
 });
 test('program entries are server-authored and require administrator publication', async () => {
   const entry={title:'Restricted calendar test',description:'Synthetic',date:'2027-01-10',category:'Training Session',city:'Aleppo',location:'Test hall',status:'Upcoming'};
@@ -217,9 +223,9 @@ test('settings use administrator authority and optimistic revisions', async () =
 test('submission success is an acknowledged, audited server receipt', async () => {
   const response=await request('/program/submissions','POST',{kind:'contact',name:'Synthetic sender',email:'sender@example.invalid',subject:'Question',message:'Stored safely'},people.leader.cookie);
   assert.equal(response.status,202);assert.match(response.data.receiptId,/^[0-9a-f-]{36}$/);
-  const stored=await db.query<{actor_id:string;status:string}>('SELECT actor_id,status FROM submissions WHERE id=$1',[response.data.receiptId]);
+  const stored=await db.query<{actor_id:string;status:string}>('SELECT actor_id,status FROM submissions WHERE id=?',[response.data.receiptId]);
   assert.equal(stored.rows[0].actor_id,people.leader.id);assert.equal(stored.rows[0].status,'received');
-  const audit=await db.query<{count:string}>("SELECT COUNT(*) AS count FROM audit_events WHERE action='submission.received' AND target_id=$1",[response.data.receiptId]);
+  const audit=await db.query<{count:string}>("SELECT COUNT(*) AS count FROM audit_events WHERE action='submission.received' AND target_id=?",[response.data.receiptId]);
   assert.equal(Number(audit.rows[0].count),1);
 });
 test('PDF attachments are private, validated and bound to their profile', async () => {
@@ -240,7 +246,7 @@ test('PDF attachments are private, validated and bound to their profile', async 
   assert.equal(foreignRead.status,403);
   const updated=await request(`/profiles/${people.leader.id}`,'PATCH',{revision:2,changes:{strategicAspect:{smartGoalsPdfName:'goals.pdf',smartGoalsPdfUrl:stored.data.attachment.url}}},people.leader.cookie);
   assert.equal(updated.status,200);
-  const bound=await db.query<{bound:boolean}>('SELECT bound FROM attachments WHERE id=$1',[stored.data.attachment.id]);
+  const bound=await db.query<{bound:boolean}>('SELECT bound FROM attachments WHERE id=?',[stored.data.attachment.id]);
   assert.equal(bound.rows[0].bound,true);
 });
 test('competitive chess invitations, turns, moves and chat are server-authoritative', async () => {
