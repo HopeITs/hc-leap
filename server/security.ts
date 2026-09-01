@@ -19,16 +19,42 @@ export const registrationSchema = z.object({
   mobileWhatsapp: z.string().trim().max(40).optional(),
 }).strict();
 
-// Node's maintained scrypt implementation; bounded concurrency protects memory.
+// Node's maintained scrypt implementation. At these parameters a derivation costs
+// roughly 270 ms and 128 MB, so concurrency stays capped to bound peak memory — but
+// callers queue rather than fail. A cohort signing in together is normal traffic, not
+// an attack, and the previous `>= 2 throw 429` gate turned it into a wall of errors on
+// a completely healthy server. Load is shed only at the queue-depth cap, which takes a
+// genuine flood to reach.
+// Each derivation allocates 128*N*r bytes = 128 MB at these parameters, so the cap is a
+// memory budget: 2 slots is ~256 MB peak transient, 4 is ~512 MB. The default preserves
+// the memory profile this server already had; raise it only on a host with headroom to
+// spare, and remember it multiplies against everything else resident.
+const MAX_CONCURRENT_HASHES = Math.min(8, Math.max(1, Number(process.env.AUTH_HASH_CONCURRENCY ?? 2)));
+const MAX_QUEUE_DEPTH = 120;
 let activeHashes = 0;
-async function derive(password: string, salt: string): Promise<Buffer> {
-  if (activeHashes >= 2) throw new HttpError(429, 'Authentication is busy. Please retry shortly.');
+const waiting: Array<() => void> = [];
+
+async function acquireHashSlot(): Promise<void> {
+  if (activeHashes < MAX_CONCURRENT_HASHES) { activeHashes++; return; }
+  if (waiting.length >= MAX_QUEUE_DEPTH) {
+    throw new HttpError(429, 'Authentication is busy. Please retry shortly.');
+  }
+  await new Promise<void>(resolve => waiting.push(resolve));
   activeHashes++;
+}
+
+function releaseHashSlot(): void {
+  activeHashes--;
+  waiting.shift()?.();
+}
+
+async function derive(password: string, salt: string): Promise<Buffer> {
+  await acquireHashSlot();
   try {
     return await new Promise<Buffer>((resolve, reject) => {
       scrypt(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key));
     });
-  } finally { activeHashes--; }
+  } finally { releaseHashSlot(); }
 }
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(24).toString('hex');
