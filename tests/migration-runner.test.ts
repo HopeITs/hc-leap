@@ -13,7 +13,21 @@ const second: Migration = { version: '0002', name: 'add_widget_note',
   statements: ['ALTER TABLE widgets ADD COLUMN note VARCHAR(200) NULL'] };
 
 before(async () => { assert(url, 'TEST_DATABASE_URL must be set.'); db = await openDatabase({ url }); });
-after(async () => { if (db) await db.close(); });
+// This file drives the runner with fixture migrations that deliberately reuse
+// version 0001. Leaving them in the shared ledger would make every later file's
+// runMigrations() fail the checksum guard, so the real schema is restored here.
+after(async () => {
+  if (!db) return;
+  await db.query('SET FOREIGN_KEY_CHECKS=0');
+  for (const table of ['widgets','chess_messages','chess_rooms','chess_invitations','attachments',
+    'submissions','visit_passes','site_settings','program_entries','audit_events','sessions',
+    'profiles','accounts','schema_migrations']) {
+    await db.query(`DROP TABLE IF EXISTS ${table}`);
+  }
+  await db.query('SET FOREIGN_KEY_CHECKS=1');
+  await db.close();
+  await runMigrations(url!);
+});
 beforeEach(async () => {
   await db.query('DROP TABLE IF EXISTS widgets');
   await db.query('DROP TABLE IF EXISTS schema_migrations');

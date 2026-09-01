@@ -11,7 +11,7 @@
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=build/server.cjs",
     "start": "node scripts/start-production.cjs",
-    "test": "node --import tsx --env-file-if-exists=.env --test tests/*.test.ts",
+    "test": "node --import tsx --env-file-if-exists=.env --test-concurrency=1 --test tests/*.test.ts",
     "check:bundle": "node scripts/check-bundle.cjs",
     "check": "npm run lint && npm test && npm run build && npm run check:bundle && npm audit --audit-level=low",
     "admin:create": "node --import tsx scripts/create-admin.ts",

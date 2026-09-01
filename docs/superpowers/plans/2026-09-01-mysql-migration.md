@@ -2183,3 +2183,29 @@ git commit -m "chore: port backup and restore to mysqldump and refresh the docum
 **Naming consistency.** `parseJson`, `inList`, `isDuplicateKeyError`, `poolOptions`, `openDatabase`, `runMigrations`, `migrationStatus`, `checksumOf`, `openTestDatabase`, `truncateAll`, and `testDatabaseUrl` are each defined in exactly one task and used with the same signature everywhere after.
 
 **Deliberate ordering.** Task 2 leaves the obsolete `migrateDatabase` in place so `npm run lint` stays green; Task 4 deletes it in the same commit that supplies its replacement and rewires both callers.
+
+---
+
+## Execution deviations
+
+Recorded during execution on 1 September 2026. The plan is otherwise followed verbatim.
+
+**Task 9 Step 1 was pulled forward into Task 7.** Tasks 4, 5 and 7 each add a test file, and each
+file's own single-file command passes — but the files assume exclusive ownership of the test
+database, so running them together fails three ways: `schema-constraints` dropped every table in
+its `before()` and pulled them out from under the other files (`ER_NO_SUCH_TABLE`), cross-file
+`DELETE FROM accounts` raced (`ER_ROW_IS_REFERENCED_2`), and `migration-runner` left its fixture
+`0001 create_widgets` in the shared ledger so every later `runMigrations()` failed the checksum
+guard. The defect is invisible until `npm test` runs the whole suite, which is the Phase 1 gate.
+
+Fixes applied:
+- `tests/helpers/database.ts` (the Task 9 Step 1 helper) created early; `schema-constraints`,
+  `accounts-mysql` and `profiles-mysql` now use `openTestDatabase()` and `truncateAll()` instead
+  of hand-rolled drop/delete blocks. Task 9 Step 1 is therefore already complete when reached.
+- `npm test` gained `--test-concurrency=1`. The suite shares one MySQL database, so file-level
+  parallelism is not safe regardless of the helper.
+- `migration-runner.test.ts` gained an `after()` hook that drops its fixture tables and the ledger,
+  then re-runs the real migrations, because its fixtures deliberately reuse version `0001`.
+
+**Task 4 note.** `tests/schema-constraints.test.ts` is described in the plan as seven tests; it is
+six. No assertion was dropped — the count in the plan text was wrong.

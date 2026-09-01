@@ -1,17 +1,16 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { openDatabase, type Database } from '../server/database';
-import { runMigrations } from '../server/migrate';
+import { type Database } from '../server/database';
 import { registerAccount, createSession, findSession } from '../server/accounts';
+import { openTestDatabase, truncateAll } from './helpers/database';
 
-const url = process.env.TEST_DATABASE_URL;
 let db: Database;
 const input = { name: 'Test', surname: 'Owner', username: 'bootstrapowner', email: 'owner@example.invalid',
   password: 'Synthetic owner test password!', city: 'Aleppo', role: 'leader' } as const;
 
-before(async () => { assert(url, 'TEST_DATABASE_URL must be set.'); await runMigrations(url!); db = await openDatabase({ url }); });
+before(async () => { db = await openTestDatabase(); });
 after(async () => { if (db) await db.close(); });
-beforeEach(async () => { await db.query('DELETE FROM sessions'); await db.query('DELETE FROM audit_events'); await db.query('DELETE FROM profiles'); await db.query('DELETE FROM accounts'); });
+beforeEach(async () => { await truncateAll(db); });
 
 test('owner provisioning is atomic, unique and mints no browser session', async () => {
   await registerAccount(db, input, undefined, true);

@@ -1,10 +1,9 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { openDatabase, parseJson, isDuplicateKeyError, type Database } from '../server/database';
-import { runMigrations } from '../server/migrate';
+import { parseJson, isDuplicateKeyError, type Database } from '../server/database';
+import { openTestDatabase, truncateAll } from './helpers/database';
 
-const url = process.env.TEST_DATABASE_URL;
 let db: Database;
 
 async function newAccount(isOwner = false) {
@@ -16,22 +15,9 @@ async function newAccount(isOwner = false) {
   return id;
 }
 
-before(async () => {
-  assert(url, 'TEST_DATABASE_URL must be set.');
-  db = await openDatabase({ url });
-  for (const table of ['chess_messages','chess_rooms','chess_invitations','attachments','submissions',
-    'visit_passes','site_settings','program_entries','audit_events','sessions','profiles','accounts','schema_migrations']) {
-    await db.query(`DROP TABLE IF EXISTS ${table}`);
-  }
-  await runMigrations(url!);
-});
+before(async () => { db = await openTestDatabase(); });
 after(async () => { if (db) await db.close(); });
-beforeEach(async () => {
-  await db.query('DELETE FROM program_entries');
-  await db.query('DELETE FROM visit_passes');
-  await db.query('DELETE FROM profiles');
-  await db.query('DELETE FROM accounts');
-});
+beforeEach(async () => { await truncateAll(db); });
 
 test('only one account may be the program owner', async () => {
   await newAccount(true);
