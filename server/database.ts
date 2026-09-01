@@ -77,7 +77,8 @@ async function applySessionSetup(rawConnection: RawPoolConnection): Promise<void
   // 'connection' event handler returns — so every SET statement must be enqueued
   // synchronously here (no `await` between them) or the caller's query can jump ahead
   // of a later statement and run under stale session settings.
-  for (const statement of SESSION_SETUP) await connection.query(statement);
+  const pending = SESSION_SETUP.map(statement => connection.query(statement));
+  await Promise.all(pending);
 }
 
 /**
@@ -163,8 +164,6 @@ export async function openDatabase(options: { url?: string } = {}): Promise<Data
   const withSessionReadyConnection = async <T>(operation: (connection: PoolConnection) => Promise<T>): Promise<T> => {
     const connection = await pool.getConnection();
     try {
-      const ready = sessionReady.get((connection as unknown as { connection: object }).connection);
-      if (ready) await ready;
       return await operation(connection);
     } finally { connection.release(); }
   };
