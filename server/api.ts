@@ -37,7 +37,8 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   }));
   api.post('/auth/login', authLimit, run(async (req, res) => {
     const input = z.object({ identifier: z.string().trim().min(1).max(254).toLowerCase(), password: z.string().min(1).max(128) }).strict().parse(req.body);
-    const { rows } = await db.query<AccountRow>('SELECT * FROM accounts WHERE email = $1 OR username = $1', [input.identifier]);
+    const { rows } = await db.query<AccountRow>('SELECT * FROM accounts WHERE email = ? OR username = ?',
+      [input.identifier, input.identifier]);
     const account = rows[0];
     const valid = await verifyPassword(input.password, account?.password_hash);
     if (!valid || !account || account.status === 'Rejected') throw new HttpError(401, 'Invalid credentials or unavailable account.');
@@ -47,7 +48,7 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   }));
   api.post('/auth/logout', run(async (req, res) => {
     const token = requestToken(req, options.production);
-    if (token) await db.query('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)]);
+    if (token) await db.query('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
     res.clearCookie(cookieName(options.production), { httpOnly: true, secure: options.production, sameSite: 'strict', path: '/' });
     res.json({ success: true });
   }));

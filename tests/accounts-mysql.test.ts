@@ -54,3 +54,12 @@ test('creating a session purges the previous token and expired rows', async () =
   assert.equal(await findSession(db, first), null);
   assert.equal(Number((await db.query<{ count: number }>('SELECT COUNT(*) AS count FROM sessions')).rows[0].count), 1);
 });
+
+test('login resolves an account by either email or username', async () => {
+  await registerAccount(db, input, undefined, true);
+  for (const identifier of [input.email, input.username]) {
+    const { rows } = await db.query<{ id: string }>('SELECT * FROM accounts WHERE email = ? OR username = ?',
+      [identifier, identifier]);
+    assert.equal(rows.length, 1, `identifier ${identifier} must resolve exactly one account`);
+  }
+});
