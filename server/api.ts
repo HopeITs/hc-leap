@@ -52,7 +52,10 @@ export function createApi(db: Database, options: { production: boolean; origin: 
     res.clearCookie(cookieName(options.production), { httpOnly: true, secure: options.production, sameSite: 'strict', path: '/' });
     res.json({ success: true });
   }));
-  api.use('/profiles', profileRoutes(db, options.production));
+  // The directory is the heaviest endpoint in the system and was the only major one
+  // with no limiter. The ceiling is generous enough for normal browsing and paging.
+  api.use('/profiles', rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production));
   api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
   api.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

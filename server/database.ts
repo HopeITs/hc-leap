@@ -44,7 +44,10 @@ export function poolOptions(url: string) {
   const loopback = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
   return {
     uri: url,
-    connectionLimit: 10,
+    // Every query acquires its own connection, so pool pressure tracks request rate
+    // rather than concurrent user count. 16 suits a single host; raise it with the
+    // database server's own max_connections in mind, not just the app's load.
+    connectionLimit: Math.min(64, Math.max(4, Number(process.env.DATABASE_POOL_SIZE ?? 16))),
     connectTimeout: 5000,
     waitForConnections: true,
     // Widening the parser to multiple statements would turn any injection into a
