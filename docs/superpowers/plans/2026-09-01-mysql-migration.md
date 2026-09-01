@@ -149,8 +149,10 @@ Expected: a JSON line `{"event":"local_database_ready",...}`.
 Then confirm the user can actually connect and has no access outside its schemas:
 
 ```bash
-"C:/xampp/mysql/bin/mysql.exe" -h 127.0.0.1 -u leap_app -p'local-dev-password-2026' -e "SHOW DATABASES;"
+"C:/xampp/mysql/bin/mysql.exe" -h 127.0.0.1 -u leap_app -p -e "SHOW DATABASES;"
 ```
+
+Note the bare `-p` with no value attached: it makes the client prompt for the password rather than exposing it in the process table. Never append the password to `-p`.
 
 Expected: `information_schema`, `leap_profile`, `leap_profile_test` only. If other databases appear, the grant is too broad — fix before continuing.
 
