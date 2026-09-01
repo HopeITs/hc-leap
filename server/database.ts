@@ -68,7 +68,7 @@ export function poolOptions(url: string) {
 
 // The pool's 'connection' event hands back the underlying callback-style connection,
 // not the promise-wrapped one — `.promise()` bridges it to the async API used elsewhere.
-interface RawPoolConnection { promise(): PoolConnection }
+interface RawPoolConnection { promise(): PoolConnection; destroy(): void }
 
 async function applySessionSetup(rawConnection: RawPoolConnection): Promise<void> {
   const connection = rawConnection.promise();
@@ -81,37 +81,92 @@ async function applySessionSetup(rawConnection: RawPoolConnection): Promise<void
   await Promise.all(pending);
 }
 
+/**
+ * Wires session setup onto a connection the pool just created. A failure here must
+ * never become an unhandled rejection — one bad connection (a dropped handshake, a
+ * managed host that rejects one sql_mode flag) would otherwise crash the entire
+ * process. It also must never leave the connection looking usable: a connection
+ * silently missing STRICT_ALL_TABLES would truncate data, which is the exact hazard
+ * this layer exists to prevent. So a failure destroys the connection (the pool
+ * replaces it) and records the rejection in `sessionReady` so any caller that later
+ * awaits it (see `withSessionReadyConnection`) gets the error instead of a query
+ * result. Exported so this failure path is exercisable without deliberately breaking
+ * a live database.
+ */
+export function handleNewConnection(
+  raw: RawPoolConnection,
+  sessionReady: WeakMap<object, Promise<void>>,
+  log: (message: string, detail: string) => void = (message, detail) => console.error(message, detail),
+): void {
+  const ready = applySessionSetup(raw).catch((error: unknown) => {
+    try { raw.destroy(); } catch { /* connection already gone */ }
+    log(
+      'mysql2 pool: failed to configure a new connection\'s session state; the connection was destroyed.',
+      error instanceof Error ? error.message : String(error),
+    );
+    throw error;
+  });
+  sessionReady.set(raw as unknown as object, ready);
+  // The rejection above is re-thrown so `sessionReady` carries it for real consumers,
+  // but nobody is guaranteed to await this particular promise reference — attach a
+  // no-op handler so an unclaimed failure never surfaces as an unhandled rejection.
+  ready.catch(() => {});
+}
+
 export async function openDatabase(options: { url?: string } = {}): Promise<Database> {
   const url = options.url;
   if (!url) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
 
   const pool: Pool = mysql.createPool(poolOptions(url) as never);
+  const sessionReady = new WeakMap<object, Promise<void>>();
   // Every pooled connection, including replacements created later, gets the session state.
-  pool.on('connection', connection => { void applySessionSetup(connection as unknown as RawPoolConnection); });
+  pool.on('connection', connection => { handleNewConnection(connection as unknown as RawPoolConnection, sessionReady); });
 
-  const runOn = async <T>(target: { execute: (sql: string, values: unknown[]) => Promise<[unknown, unknown]> },
-    sql: string, values: unknown[] = []) => {
-    const [rows] = await target.execute(sql, values);
+  const runOn = async <T>(connection: PoolConnection, sql: string, values: unknown[] = []) => {
+    const [rows] = await (connection as unknown as { execute: (sql: string, values: unknown[]) => Promise<[unknown, unknown]> }).execute(sql, values);
     return { rows: (Array.isArray(rows) ? rows : []) as T[] };
   };
 
+  // Every query goes through an explicitly acquired connection (rather than the pool's
+  // own query/execute convenience methods) so we can await that connection's session
+  // setup before ever sending a caller's real command on it. That is what guarantees a
+  // caller never runs against a connection whose STRICT_ALL_TABLES/time_zone/isolation
+  // setup failed or hasn't finished yet.
+  const withSessionReadyConnection = async <T>(operation: (connection: PoolConnection) => Promise<T>): Promise<T> => {
+    const connection = await pool.getConnection();
+    try {
+      const ready = sessionReady.get((connection as unknown as { connection: object }).connection);
+      if (ready) await ready;
+      return await operation(connection);
+    } finally { connection.release(); }
+  };
+
   return {
-    query: <T>(sql: string, values: unknown[] = []) => runOn<T>(pool as never, sql, values),
-    async transaction<T>(operation: (tx: Queryable) => Promise<T>): Promise<T> {
-      const connection = await pool.getConnection();
-      try {
+    query: <T>(sql: string, values: unknown[] = []) =>
+      withSessionReadyConnection(connection => runOn<T>(connection, sql, values)),
+    transaction<T>(operation: (tx: Queryable) => Promise<T>): Promise<T> {
+      return withSessionReadyConnection(async connection => {
         await connection.beginTransaction();
         try {
           const result = await operation({
-            query: <R>(sql: string, values: unknown[] = []) => runOn<R>(connection as never, sql, values),
+            query: <R>(sql: string, values: unknown[] = []) => runOn<R>(connection, sql, values),
           });
           await connection.commit();
           return result;
         } catch (error) {
-          await connection.rollback();
+          try {
+            await connection.rollback();
+          } catch (rollbackError) {
+            // The rollback failure is a secondary symptom; the original error is the
+            // one the caller needs to see and diagnose, so it is preserved as the
+            // thrown value with the rollback failure attached rather than discarded.
+            if (error && typeof error === 'object') {
+              try { (error as { cause?: unknown }).cause = rollbackError; } catch { /* non-configurable, ignore */ }
+            }
+          }
           throw error;
         }
-      } finally { connection.release(); }
+      });
     },
     close: () => pool.end(),
   };
