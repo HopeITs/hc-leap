@@ -415,7 +415,24 @@ git add server/api.ts server/database.ts .env.example
 git commit -m "fix(api): rate-limit the profile directory and make the pool size configurable"
 ```
 
-**Phase 2 gate:** `npm run check` green, and a manual concurrency probe — 30 simultaneous `POST /api/auth/login` requests must all return 200 or 401, never 429.
+**Phase 2 gate:** `npm run check` green, and the concurrency gate automated as
+`tests/login-concurrency.test.ts` rather than run by hand.
+
+**Correction to this phase as written.** The gate originally said "30 simultaneous
+`POST /api/auth/login` requests must all return 200 or 401, never 429". That is wrong:
+30 logins from one IP *should* hit the 20/15-minute auth limiter, so the stated gate
+would have failed for the right reason and invited someone to weaken the limiter to make
+it pass. The real scenario is 30 *different* people, which also exercises Task 2.1, so
+the test drives distinct `X-Forwarded-For` clients through one trusted proxy hop. It
+additionally asserts the inverse: brute force from a single client is still throttled,
+and a bystander still succeeds while an attacker is exhausted — the end-to-end proof
+that H-03 is fixed.
+
+**Correction to Task 2.2.** The step said `MAX_CONCURRENT_HASHES = 4`. Each derivation
+allocates 128*N*r bytes = 128 MB at N=131072, r=8, so 4 slots is ~512 MB of peak
+transient memory — not a safe default on a modest host. The defect was the *rejection*,
+not the cap, so the shipped default is 2 (~256 MB, matching the previous profile),
+configurable via `AUTH_HASH_CONCURRENCY`.
 
 ---
 
