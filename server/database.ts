@@ -77,8 +77,7 @@ async function applySessionSetup(rawConnection: RawPoolConnection): Promise<void
   // 'connection' event handler returns — so every SET statement must be enqueued
   // synchronously here (no `await` between them) or the caller's query can jump ahead
   // of a later statement and run under stale session settings.
-  const pending = SESSION_SETUP.map(statement => connection.query(statement));
-  await Promise.all(pending);
+  for (const statement of SESSION_SETUP) await connection.query(statement);
 }
 
 /**
@@ -113,6 +112,35 @@ export function handleNewConnection(
   ready.catch(() => {});
 }
 
+/**
+ * Runs `operation` inside a transaction, committing on success. On failure it rolls
+ * back and re-throws the original error — not a wrapper — so callers see exactly what
+ * failed. If the rollback itself also fails, that secondary failure is attached to the
+ * original error as `cause` rather than discarded or thrown in its place, since the
+ * original error is what a caller needs to diagnose. Exported so this error-preservation
+ * path is testable against a stub connection, without a real database.
+ */
+export async function runTransactionBody<T>(
+  connection: { beginTransaction(): Promise<void>; commit(): Promise<void>; rollback(): Promise<void> },
+  operation: () => Promise<T>,
+): Promise<T> {
+  await connection.beginTransaction();
+  try {
+    const result = await operation();
+    await connection.commit();
+    return result;
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch (rollbackError) {
+      if (error && typeof error === 'object') {
+        try { (error as { cause?: unknown }).cause = rollbackError; } catch { /* non-configurable, ignore */ }
+      }
+    }
+    throw error;
+  }
+}
+
 export async function openDatabase(options: { url?: string } = {}): Promise<Database> {
   const url = options.url;
   if (!url) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
@@ -145,28 +173,11 @@ export async function openDatabase(options: { url?: string } = {}): Promise<Data
     query: <T>(sql: string, values: unknown[] = []) =>
       withSessionReadyConnection(connection => runOn<T>(connection, sql, values)),
     transaction<T>(operation: (tx: Queryable) => Promise<T>): Promise<T> {
-      return withSessionReadyConnection(async connection => {
-        await connection.beginTransaction();
-        try {
-          const result = await operation({
-            query: <R>(sql: string, values: unknown[] = []) => runOn<R>(connection, sql, values),
-          });
-          await connection.commit();
-          return result;
-        } catch (error) {
-          try {
-            await connection.rollback();
-          } catch (rollbackError) {
-            // The rollback failure is a secondary symptom; the original error is the
-            // one the caller needs to see and diagnose, so it is preserved as the
-            // thrown value with the rollback failure attached rather than discarded.
-            if (error && typeof error === 'object') {
-              try { (error as { cause?: unknown }).cause = rollbackError; } catch { /* non-configurable, ignore */ }
-            }
-          }
-          throw error;
-        }
-      });
+      return withSessionReadyConnection(connection =>
+        runTransactionBody(connection, () => operation({
+          query: <R>(sql: string, values: unknown[] = []) => runOn<R>(connection, sql, values),
+        })),
+      );
     },
     close: () => pool.end(),
   };
