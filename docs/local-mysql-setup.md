@@ -42,8 +42,15 @@ server-wide privileges.
 You can confirm this scope directly:
 
 ```bash
-"C:/xampp/mysql/bin/mysql.exe" -h 127.0.0.1 -u leap_app -p'choose-a-strong-password-16+chars' -e "SHOW DATABASES;"
+"C:/xampp/mysql/bin/mysql.exe" -h 127.0.0.1 -u leap_app -p -e "SHOW DATABASES;"
 ```
+
+Note the bare `-p` with no value attached: it makes the client prompt for the
+password on the terminal instead of taking it as a command-line argument.
+Never append the password directly to `-p` (e.g. `-p'the-password'`) — command-line
+arguments are visible to any other user on the host via the process table
+(`ps`, Task Manager, etc.), so an inline password leaks the credential to
+anyone else with access to the machine.
 
 This should list only `information_schema`, `leap_profile`, and
 `leap_profile_test`. If any other database appears, the grant is too broad —
