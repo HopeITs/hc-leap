@@ -1,6 +1,6 @@
 # LEAP Profiles
 
-React/TypeScript interface with an Express API and PostgreSQL-compatible persistence. Profiles, approvals, calendar entries, site settings, visit permissions, submissions, protected PDF attachments, and competitive chess use authenticated server APIs.
+React/TypeScript interface with an Express API and MySQL/MariaDB persistence. Profiles, approvals, calendar entries, site settings, visit permissions, submissions, protected PDF attachments, and competitive chess use authenticated server APIs.
 
 **This remediation is in progress. Do not deploy this checkout as a completed production system or enter real sensitive participant information yet.** External infrastructure, historical-data review, recovery drills, MFA, and remaining UI verification still require completion.
 
@@ -15,7 +15,9 @@ npm run dev
 
 Open `http://localhost:3000`. If PowerShell blocks or misresolves `npm.ps1`, use `npm.cmd`.
 
-Without `DATABASE_URL`, development uses PGlite (embedded PostgreSQL) in `.data/development`. This directory is private, git-ignored, and must not be served publicly. It is for one development process, not production or multiple server instances. Development binds to loopback by default.
+`DATABASE_URL` is required in every environment. There is no embedded database fallback: the server refuses to start without a MySQL or MariaDB connection string. See [docs/local-mysql-setup.md](docs/local-mysql-setup.md) for provisioning the local `leap_profile` and `leap_profile_test` databases and the least-privilege `leap_app` account. Development binds to loopback by default.
+
+Schema changes are versioned migrations under `server/migrations/`, applied by `npm run db:migrate` and listed by `npm run db:migrate:status`. Applied migrations are checksummed, so editing a released migration is refused; express the change as a new one. Development applies migrations on start; production does so only when `MIGRATE_ON_START=true`.
 
 A process lock prevents two development writers from opening the same database. If a process is forcibly terminated, its `.leap-process.lock` may remain. Verify that no LEAP process is using that directory before removing that specific lock file; do not remove database files to fix a startup error.
 
@@ -54,7 +56,7 @@ npm run check:bundle
 npm audit
 ```
 
-`lint` means strict TypeScript checking. The suite exercises actual API requests, database rollback, profile preservation, sessions, permissions, concurrent edits, print injection, routing, calendar exports, database locks and production HTTP middleware. Tests use isolated PostgreSQL-compatible instances and temporary fixtures; they never read the development database or browser storage. `check:bundle` measures the entry/home JavaScript dependency graph and enforces a 200 kB gzip ceiling. This is a regression budget, not a real-device latency measurement.
+`lint` means strict TypeScript checking. The suite exercises actual API requests, database rollback, profile preservation, sessions, permissions, concurrent edits, print injection, routing, calendar exports, database locks and production HTTP middleware. Tests run against the dedicated `TEST_DATABASE_URL` database and temporary fixtures; they never read the development database or browser storage. The suite runs single-threaded (`--test-concurrency=1`) because every file shares that one database. `check:bundle` measures the entry/home JavaScript dependency graph and enforces a 200 kB gzip ceiling. This is a regression budget, not a real-device latency measurement.
 
 The GitHub Actions workflow runs these checks and npm dependency auditing on Node 24. The GitLab mirror now depends on the same quality job succeeding. Its pre-existing force-mirror behavior is unchanged; branch protection and hosted checks still require repository-owner verification. No remote workflow or mirror was executed during this remediation.
 
@@ -62,7 +64,7 @@ The bundle gate also limits every individual JavaScript chunk to 500 kB raw. Cha
 
 Phase 2 verification and remaining decisions are documented in `audit/PHASE-2-REPORT.md`. Synthetic browser fixtures can be prepared with `node --import tsx audit/phase2-fixtures.ts` while the dedicated verification server is stopped. The fixture script targets only `.data/phase2-verification`, never the production connection or the default development database.
 
-Client output goes to `dist/`; server output goes to `build/`. `npm start` always sets production mode. It will **refuse to start** without both a production PostgreSQL connection and an explicit HTTPS `APP_ORIGIN`; it cannot silently fall back to Vite or embedded storage.
+Client output goes to `dist/`; server output goes to `build/`. `npm start` always sets production mode. It will **refuse to start** without both a production MySQL connection and an explicit HTTPS `APP_ORIGIN`; it cannot silently fall back to Vite or embedded storage.
 
 Public assets negotiate compression and hashed assets receive immutable caching. HTML must revalidate; API data uses `no-store` and is outside this compression layer. Helmet supplies production security headers. TLS termination and the deployed proxy configuration still require verification.
 
@@ -71,14 +73,16 @@ Public assets negotiate compression and hashed assets receive immutable caching.
 Required environment:
 
 ```text
-DATABASE_URL=<PostgreSQL connection configured with validated TLS>
+DATABASE_URL=<MySQL connection configured with validated TLS>
 APP_ORIGIN=https://<your actual hostname>
 PORT=3000
 ```
 
-Use managed secrets, a least-privilege database account, encrypted storage/backups, a correctly configured HTTPS reverse proxy and external monitoring. The application never disables PostgreSQL certificate verification itself. Configure the connection securely; do not use `rejectUnauthorized=false` or insecure SSL modes.
+Use managed secrets, a least-privilege database account, encrypted storage/backups, a correctly configured HTTPS reverse proxy and external monitoring. The application never disables MySQL certificate verification itself. Non-loopback connections require TLS 1.2 or better with certificate verification enabled. Configure the connection securely; do not use `rejectUnauthorized=false` or insecure SSL modes.
 
-The current login limiter is per process. A shared limiter/edge policy and real PostgreSQL concurrency tests are still needed for a multiple-instance deployment. Automatic startup migrations are currently suitable for the development workflow; a controlled production migration/rollback procedure remains part of the operations work.
+The current login limiter is per process. A shared limiter/edge policy and real MySQL concurrency tests are still needed for a multiple-instance deployment. `APP_TRUST_PROXY` must be set to the exact number of reverse-proxy hops or per-client rate limiting does not work.
+
+Backups use `mysqldump` (`npm run db:backup`, writing a `.sql` and a `.sha256` beside it) and restores verify that checksum before touching the database (`npm run db:restore`, gated on `LEAP_RESTORE_CONFIRM=RESTORE`). The `leap_app` account needs `LOCK TABLES` for a restore to complete. When the MySQL client tools are not on `PATH` — XAMPP does not add them — set `LEAP_MYSQLDUMP` and `LEAP_MYSQL_CLIENT` to the binaries. A backup you have never restored from is not a backup: run the round-trip as a drill before relying on it.
 
 ## Data and migration safety
 

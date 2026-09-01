@@ -2209,3 +2209,17 @@ Fixes applied:
 
 **Task 4 note.** `tests/schema-constraints.test.ts` is described in the plan as seven tests; it is
 six. No assertion was dropped — the count in the plan text was wrong.
+
+**Task 10 notes.**
+- The plan expected `grep -c "CREATE TABLE"` on the dump to report 12. It reports 13: the
+  `schema_migrations` ledger introduced in Task 3 is a real table and is correctly included in
+  the backup, so a restore brings back the schema version along with the data.
+- The restore failed on first attempt with `ERROR 1044 ... Access denied`. `mysqldump` emits
+  `LOCK TABLES` statements for fast reload and the least-privilege `leap_app` account had no
+  such grant, so a restore would stop part-way and leave the database half-populated. The grant
+  was added to `scripts/setup-local-database.cjs`. This is exactly the class of failure a drill
+  exists to find, and it would have been discovered during a real incident otherwise.
+- The drill performed was a full destroy-and-restore, not a dry run: a fixture row was seeded,
+  backed up, every table dropped (verified 0 tables remaining), then restored and the fixture
+  marker, row counts and migration ledger all verified intact. The checksum guard and the
+  `LEAP_RESTORE_CONFIRM` guard were each confirmed to refuse.

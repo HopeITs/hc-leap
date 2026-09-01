@@ -27,7 +27,9 @@ async function main() {
     // nothing anywhere else, and no privileges on the server as a whole.
     for (const name of ['leap_profile', 'leap_profile_test']) {
       await connection.query(
-        `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES ON \`${name}\`.* TO 'leap_app'@'127.0.0.1'`,
+        // LOCK TABLES is required by mysqldump output on restore; without it a restore
+        // fails part-way with ERROR 1044 and leaves the database half-populated.
+        `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES, LOCK TABLES ON \`${name}\`.* TO 'leap_app'@'127.0.0.1'`,
       );
     }
     await connection.query('FLUSH PRIVILEGES');

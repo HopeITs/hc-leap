@@ -40,6 +40,16 @@ async function startServer() {
   const server = app.listen(PORT, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
     console.log(`Server running on port ${PORT}`);
   });
+  // A port collision must fail loudly: a stale process left bound to this port would
+  // otherwise keep answering, and anyone testing the site would be testing the ghost.
+  server.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${PORT} is already in use. Stop the other process before starting LEAP.`);
+    } else {
+      console.error('Server failed to start:', error.message);
+    }
+    void db.close().finally(() => process.exit(1));
+  });
   server.requestTimeout=30_000;
   server.headersTimeout=35_000;
   server.keepAliveTimeout=5_000;
