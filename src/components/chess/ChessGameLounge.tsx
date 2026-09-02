@@ -148,7 +148,24 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     if(!currentUserProfile.id)return;
     void fetchChessLobby().then(data=>{setInvitations(data.invitations);const active=data.rooms.find(room=>!room.isGameOver);if(active)hydrateServerRoom(active);}).catch(error=>setNetworkError(error instanceof Error?error.message:'Chess service is unavailable.'));
   }, [currentUserProfile.id]);
-  useEffect(()=>{if(!activeRoomId||gameMode!=='invite-online')return;const timer=setInterval(()=>{void fetchChessRoom(activeRoomId).then(hydrateServerRoom).catch(error=>setNetworkError(error instanceof Error?error.message:'Chess room could not refresh.'));},2000);return()=>clearInterval(timer);},[activeRoomId,gameMode,currentUserProfile.id]);
+  // The server pushes the position over SSE. This previously polled every two seconds,
+  // and each poll ran a write plus two selects, so forty concurrent games meant twenty
+  // write-transactions per second to observe a board that usually had not changed.
+  // EventSource reconnects on its own, so a dropped connection needs no handling here.
+  useEffect(()=>{
+    if(!activeRoomId||gameMode!=='invite-online')return;
+    const source=new EventSource(`/api/program/chess/rooms/${activeRoomId}/stream`);
+    source.addEventListener('room',event=>{
+      try{hydrateServerRoom(JSON.parse((event as MessageEvent<string>).data).room);}
+      catch{setNetworkError('A chess update could not be read.');}
+    });
+    source.onopen=()=>setNetworkError('');
+    source.onerror=()=>{
+      // EventSource retries automatically; only a permanently closed stream is an error.
+      if(source.readyState===EventSource.CLOSED)setNetworkError('Chess room connection was lost.');
+    };
+    return()=>source.close();
+  },[activeRoomId,gameMode,currentUserProfile.id]);
 
   // Helper to record match outcome into leaderboard results
   const recordCompletedGame = (
