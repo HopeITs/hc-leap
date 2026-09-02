@@ -5,6 +5,10 @@ import express from 'express';
 import type { Server } from 'node:http';
 import type { Database } from '../server/database';
 import { createApi } from '../server/api';
+import { createBlobStore } from '../server/blobStore';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import nodePath from 'node:path';
 import { hashPassword } from '../server/security';
 import { openTestDatabase } from './helpers/database';
 
@@ -31,7 +35,7 @@ before(async () => {
   // One trusted proxy hop, so each request's X-Forwarded-For identifies a distinct client
   // and the auth limiter gives each their own budget — the real deployment shape.
   app.set('trust proxy', 1);
-  app.use('/api', createApi(db, { production: false, origin }));
+  app.use('/api', createApi(db, { production: false, origin, storage: createBlobStore(await mkdtemp(nodePath.join(tmpdir(), "leap-api-"))) }));
   server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));
   const address = server.address();

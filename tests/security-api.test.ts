@@ -6,6 +6,10 @@ import type { Server } from 'node:http';
 import { openDatabase, parseJson, type Database } from '../server/database';
 import { openTestDatabase, truncateAll } from './helpers/database';
 import { createApi } from '../server/api';
+import { createBlobStore } from '../server/blobStore';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import nodePath from 'node:path';
 import { createSession } from '../server/accounts';
 import { hashPassword } from '../server/security';
 
@@ -42,7 +46,7 @@ before(async () => {
     await db.query('INSERT INTO profiles(id,data) VALUES (?,?)', [id,JSON.stringify(profile)]);
     people[key] = { id, profile, cookie: `leap_session_dev=${await createSession(db,id)}` };
   }
-  const app = express(); app.use('/api',createApi(db,{ production:false, origin }));
+  const app = express(); app.use('/api',createApi(db,{ production:false, origin, storage: createBlobStore(await mkdtemp(nodePath.join(tmpdir(),"leap-api-"))) }));
   server = app.listen(0,'127.0.0.1');
   await new Promise<void>(resolve => server.once('listening',resolve));
   const address = server.address();

@@ -2,12 +2,13 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import type { Database } from './database';
+import type { BlobStore } from './blobStore';
 import { createSession, findSession, registerAccount, sessionFor, type AccountRow } from './accounts';
 import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
 import { profileRoutes } from './profiles';
 import { programRoutes } from './program';
 
-export function createApi(db: Database, options: { production: boolean; origin: string }) {
+export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore }) {
   const api = express.Router();
   const cookieOptions = { httpOnly: true, secure: options.production, sameSite: 'strict' as const, path: '/', maxAge: 8 * 60 * 60 * 1000 };
   const setCookie = (res: Response, token: string) => res.cookie(cookieName(options.production), token, cookieOptions);
@@ -55,8 +56,8 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   // The directory is the heaviest endpoint in the system and was the only major one
   // with no limiter. The ceiling is generous enough for normal browsing and paging.
   api.use('/profiles', rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: 'draft-8', legacyHeaders: false,
-    message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production));
-  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production));
+    message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production, options.storage));
+  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
   api.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid request.', fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) });

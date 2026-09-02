@@ -1,6 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import type { Database } from './database';
+import type { BlobStore } from './blobStore';
 import { parseJson, inList } from './database';
 import type { LeaderProfile } from '../src/types';
 import type { AuthSession } from '../src/types/auth';
@@ -54,7 +55,7 @@ function validateJson(value: unknown, depth = 0): void {
   }
 }
 
-export function profileRoutes(db: Database, production: boolean) {
+export function profileRoutes(db: Database, production: boolean, storage: BlobStore) {
   const router = express.Router();
   const run = (fn: (req: express.Request, res: express.Response, actor: AuthSession) => Promise<unknown>) =>
     (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -80,6 +81,7 @@ export function profileRoutes(db: Database, production: boolean) {
   router.patch('/:id', run(async (req, res, actor) => {
     const input = z.object({ revision: z.number().int().positive(), changes: z.record(z.string(), z.unknown()) }).strict().parse(req.body);
     validateJson(input.changes);
+    const detachedPaths: string[] = [];
     const updated = await db.transaction(async tx => {
       // The PostgreSQL per-table lock clause is not valid on MariaDB 10.4; a plain
       // FOR UPDATE locks both joined tables, which is the same set of rows.
@@ -119,13 +121,20 @@ export function profileRoutes(db: Database, production: boolean) {
       const removedAttachmentIds=previousAttachmentIds.filter(id=>!attachmentIds.includes(id));
       if(removedAttachmentIds.length){
         const removed=inList(removedAttachmentIds);
+        // Collect the paths before the rows go, then delete the files after the
+        // transaction commits — a file removed inside a transaction that later rolls
+        // back would leave a row pointing at nothing.
+        const detached=await tx.query<{storage_path:string|null}>(
+          `SELECT storage_path FROM attachments WHERE owner_id=? AND id IN ${removed.clause}`,[data.id,...removed.values]);
         await tx.query(`DELETE FROM attachments WHERE owner_id=? AND id IN ${removed.clause}`,[data.id,...removed.values]);
+        detachedPaths.push(...detached.rows.map(entry=>entry.storage_path).filter((value): value is string=>!!value));
       }
       await tx.query('UPDATE profiles SET data=?, revision=revision+1, updated_at=UTC_TIMESTAMP(3) WHERE id=?', [JSON.stringify(data), data.id]);
       await tx.query('UPDATE accounts SET name=?,surname=?,city=? WHERE id=?', [data.name, data.surname, data.city, data.id]);
       await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES (?,'profile.update',?)", [actor.profileId, data.id]);
       return present({ ...row, data, city: data.city, revision: row.revision + 1 }, actor);
     });
+    for (const storagePath of detachedPaths) await storage.remove(storagePath).catch(() => {});
     res.json({ profile: updated });
   }));
   router.patch('/:id/approval', run(async (req, res, actor) => {

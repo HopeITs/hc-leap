@@ -17,6 +17,7 @@
     "admin:create": "node --import tsx scripts/create-admin.ts",
     "db:migrate": "node --import tsx scripts/migrate-database.ts",
     "db:migrate:status": "node --import tsx scripts/migrate-status.ts",
+    "db:migrate:attachments": "node --import tsx scripts/migrate-attachment-bytes.ts",
     "db:backup": "node scripts/backup-production.cjs",
     "db:restore": "node scripts/restore-production.cjs",
     "preview": "vite preview",

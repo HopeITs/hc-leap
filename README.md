@@ -17,6 +17,13 @@ Open `http://localhost:3000`. If PowerShell blocks or misresolves `npm.ps1`, use
 
 `DATABASE_URL` is required in every environment. There is no embedded database fallback: the server refuses to start without a MySQL or MariaDB connection string. See [docs/local-mysql-setup.md](docs/local-mysql-setup.md) for provisioning the local `leap_profile` and `leap_profile_test` databases and the least-privilege `leap_app` account. Development binds to loopback by default.
 
+Uploaded PDFs are stored on disk, not in the database. `LEAP_STORAGE_DIR` must be an
+absolute path **outside** the web document root; the server refuses to start otherwise,
+because anything under `htdocs`/`www`/`public_html` is served to the network. After
+applying migration 0002 on an existing database, run `npm run db:migrate:attachments`
+to walk any bytes still held in `attachments.content` out to disk. That walk is
+idempotent and resumable, and it never clears a row before its file is written.
+
 Schema changes are versioned migrations under `server/migrations/`, applied by `npm run db:migrate` and listed by `npm run db:migrate:status`. Applied migrations are checksummed, so editing a released migration is refused; express the change as a new one. Development applies migrations on start; production does so only when `MIGRATE_ON_START=true`.
 
 A process lock prevents two development writers from opening the same database. If a process is forcibly terminated, its `.leap-process.lock` may remain. Verify that no LEAP process is using that directory before removing that specific lock file; do not remove database files to fix a startup error.

@@ -5,6 +5,7 @@ import { securityHeaders, productionWeb, parseTrustProxy } from './server/web';
 import { openDatabase } from './server/database';
 import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
+import { resolveStorageDir, createBlobStore } from './server/blobStore';
 
 async function startServer() {
   const app = express();
@@ -19,6 +20,9 @@ async function startServer() {
     throw new Error('Production APP_ORIGIN must be an explicit HTTPS origin.');
   }
   if (new URL(origin).origin !== origin) throw new Error('APP_ORIGIN must contain only scheme, host and port.');
+  // Fails closed at startup rather than at the first upload, and refuses any directory
+  // inside a web document root — see finding C-06.
+  const storage = createBlobStore(resolveStorageDir(process.env.LEAP_STORAGE_DIR));
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
   if (!production || process.env.MIGRATE_ON_START === 'true') await runMigrations(databaseUrl);
@@ -26,7 +30,7 @@ async function startServer() {
   try {
   app.disable('x-powered-by');
   app.use(securityHeaders(production));
-  app.use('/api', createApi(db, { production, origin }));
+  app.use('/api', createApi(db, { production, origin, storage }));
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== 'production') {
