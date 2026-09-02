@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>LEAP — Leadership Profiles</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Material Symbols -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <!-- Fonts are self-hosted (see scripts/build-fonts.py). Loading them from
+         fonts.googleapis.com put two extra origins on the critical path and told a
+         third party about every page view. The icon font is preloaded because it is
+         discovered late otherwise: nothing references it until the CSS is parsed. -->
+    <link rel="preload" href="/fonts/material-symbols.woff2" as="font" type="font/woff2" crossorigin>
   </head>
   <body class="bg-[#e9fdff] text-[#0a1f20] h-full selection:bg-[#006971]/20 font-['Be_Vietnam_Pro'] ar:font-['Cairo']">
     <div id="root"></div>

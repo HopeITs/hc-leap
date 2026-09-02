@@ -1,6 +1,8 @@
 {
-  "name": "react-example",
+  "name": "leap-profiles",
   "private": true,
+  "license": "UNLICENSED",
+  "description": "LEAP leadership programme profiles, approvals, calendar and community platform.",
   "version": "0.0.0",
   "type": "module",
   "packageManager": "npm@11.9.0",

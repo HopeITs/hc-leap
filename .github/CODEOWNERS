@@ -1,0 +1,12 @@
+# Every change needs a review from the repository owner by default.
+*                       @youss
+
+# The security-critical surface: authentication, authorization, the data layer
+# and anything that decides what a request is allowed to see.
+/server/security.ts     @youss
+/server/accounts.ts     @youss
+/server/profiles.ts     @youss
+/server/blobStore.ts    @youss
+/server/migrations/     @youss
+/.htaccess              @youss
+/.github/               @youss
