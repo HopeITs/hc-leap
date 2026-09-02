@@ -170,7 +170,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 )}
                 {featuredEvent.location && (
                   <div className="flex items-center gap-1.5 sm:col-span-2 text-slate-300">
-                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">place</span>
                     <span className="truncate">{featuredEvent.location}</span>
                   </div>
                 )}
@@ -314,7 +314,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
               </div>
               {selectedEventModal.location && (
                 <div className="flex items-center gap-2">
-                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">place</span>
                   <span><strong>{isAr ? 'الموقع:' : 'Location:'}</strong> {selectedEventModal.location}</span>
                 </div>
               )}

@@ -57,7 +57,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <div className="max-w-xl w-full bg-white rounded-2xl border border-rose-200 shadow-xl p-8 text-center animate-fade-in font-['Be_Vietnam_Pro']">
             {/* Warning Icon Badge */}
             <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shadow-inner">
-              <span aria-hidden="true" className="material-symbols-outlined text-3xl">error_outline</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-3xl">error</span>
             </div>
 
             <h2 className="text-2xl font-bold text-[#073D55] font-['Cinzel'] tracking-tight mb-2">

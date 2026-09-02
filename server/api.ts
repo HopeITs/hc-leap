@@ -1,5 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
-import { rateLimit } from 'express-rate-limit';
+// ipKeyGenerator is the library's own IPv6 normaliser: a custom keyGenerator that falls
+// back to a raw address would otherwise let one /64 present as unlimited distinct keys.
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { z } from 'zod';
 import type { Database } from './database';
 import type { BlobStore } from './blobStore';
@@ -27,8 +29,30 @@ export function createApi(db: Database, options: { production: boolean; origin: 
     next();
   });
   api.use(express.json({ limit: '1mb', strict: true }));
-  const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false,
-    message: { error: 'Too many authentication attempts. Please retry later.' } });
+  // Two limiters, because they defend against different things and keying both on the
+  // IP alone broke one of them. A church, school or office puts a whole cohort behind
+  // one address: twenty typos between them and the building was locked out for fifteen
+  // minutes. The per-account limiter is the tight one — it is what actually stops
+  // credential stuffing, and it cannot be exhausted by anyone but the account's own
+  // traffic. The per-IP limiter stays as a much looser ceiling on one host's total
+  // volume. A request must pass both.
+  const authIdentifier = (req: Request): string | undefined => {
+    const value = (req.body as { identifier?: unknown; email?: unknown } | undefined);
+    const raw = typeof value?.identifier === 'string' ? value.identifier : typeof value?.email === 'string' ? value.email : undefined;
+    return raw?.trim().toLowerCase().slice(0, 254) || undefined;
+  };
+  const perAccountLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false,
+    // Falling back to the IP keeps a body-less or malformed request from skipping the
+    // limiter entirely, which would otherwise be a free bypass.
+    keyGenerator: (req: Request) => { const id = authIdentifier(req); return id ? `id:${id}` : `ip:${ipKeyGenerator(req.ip ?? '')}`; },
+    message: { error: 'Too many attempts for this account. Please retry in a few minutes.' },
+  });
+  const perHostLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many authentication attempts from this network. Please retry later.' },
+  });
+  const authLimit = [perAccountLimit, perHostLimit];
   api.get('/live', (_req,res)=>res.json({status:'alive'}));
   api.get('/health', run(async (_req, res) => { await db.query('SELECT 1 FROM accounts LIMIT 1'); res.json({ status: 'ready' }); }));
   api.get('/ready', run(async (_req, res) => { await db.query('SELECT 1 FROM accounts LIMIT 1'); res.json({ status: 'ready' }); }));

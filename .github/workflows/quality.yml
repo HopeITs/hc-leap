@@ -12,6 +12,35 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    # `npm test` opens a real database: tests/helpers/database.ts asserts on
+    # TEST_DATABASE_URL and every server test runs migrations against it. Without this
+    # service the whole suite aborted on its first assertion, so the gate that the
+    # remediation programme depends on was never actually green. Health-gated so the
+    # first migration cannot race the server's startup.
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: leap_profile_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      # Loopback, ephemeral, and destroyed with the runner. The application's own
+      # least-privilege `leap_app` account is a deployment concern, not a CI one.
+      TEST_DATABASE_URL: mysql://root:ci-root-password@127.0.0.1:3306/leap_profile_test
+      DATABASE_URL: mysql://root:ci-root-password@127.0.0.1:3306/leap_profile_test
+      APP_ORIGIN: http://localhost:3000
+      APP_TRUST_PROXY: '0'
+      LEAP_STORAGE_DIR: /tmp/leap-ci-storage
+
     steps:
       - uses: actions/checkout@v7
         with:

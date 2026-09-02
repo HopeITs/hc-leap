@@ -165,7 +165,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             {/* Location / Address */}
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-[#073D55] mb-1.5">
-                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">location_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">place</span>
                 <span>{isAr ? 'المقر والعنوان' : 'Office Location'}</span>
               </div>
               <p className="text-xs text-[#073D55] font-medium leading-snug">

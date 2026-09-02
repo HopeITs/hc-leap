@@ -403,7 +403,7 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
         {/* Spiritual Gifts */}
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-            <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">card_giftcard</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">redeem</span>
             <span>Spiritual Gifts</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
@@ -965,7 +965,7 @@ export const AttendancePerformanceDisplaySection: React.FC<SectionProps> = ({ pr
 
         <div className="p-4 bg-white/90 border border-teal-200/80 rounded-xl space-y-1.5 shadow-2xs">
           <div className="flex items-center gap-2 text-teal-950 font-bold">
-            <span aria-hidden="true" className="material-symbols-outlined text-base text-teal-700">grade</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base text-teal-700">star</span>
             <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">Task Grades</span>
           </div>
           <div className="text-sm font-bold text-[#073D55] leading-snug">

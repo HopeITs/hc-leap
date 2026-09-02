@@ -5,14 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>LEAP — Leadership Profiles</title>
+    <meta name="description" content="LEAP leadership programme: participant profiles, approvals, the programme calendar, initiatives and community across Aleppo, Damascus, Homs, Lattakia, Tartus, Hama and Al-Hasakah." />
+    <meta name="theme-color" content="#006971" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LEAP Profiles" />
+    <meta property="og:title" content="LEAP — Leadership Profiles" />
+    <meta property="og:description" content="Participant profiles, approvals, calendar and community for the LEAP leadership programme." />
+    <meta property="og:image" content="/logo.svg" />
+    <meta name="twitter:card" content="summary" />
     <!-- Fonts are self-hosted (see scripts/build-fonts.py). Loading them from
          fonts.googleapis.com put two extra origins on the critical path and told a
          third party about every page view. The icon font is preloaded because it is
-         discovered late otherwise: nothing references it until the CSS is parsed. -->
+         discovered late otherwise: nothing references it until the CSS is parsed. It is
+         subset to the icons this app renders — 54 kB, not the 1.13 MB full family — so
+         preloading it now costs about a third of a JPEG rather than blocking the page. -->
     <link rel="preload" href="/fonts/material-symbols.woff2" as="font" type="font/woff2" crossorigin>
   </head>
   <body class="bg-[#e9fdff] text-[#0a1f20] h-full selection:bg-[#006971]/20 font-['Be_Vietnam_Pro'] ar:font-['Cairo']">
     <div id="root"></div>
+    <noscript>
+      <div style="max-width:34rem;margin:4rem auto;padding:0 1.5rem;font-family:system-ui,sans-serif;line-height:1.6;color:#0a1f20">
+        <h1 style="font-size:1.35rem;margin:0 0 .5rem">JavaScript is required</h1>
+        <p style="margin:0">LEAP Profiles needs JavaScript to sign you in and load your profile. Enable it for this site, then reload the page.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

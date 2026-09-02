@@ -2839,7 +2839,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
-                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">place</span>
                       <span>{isAr ? 'المقر والموقع' : 'Office Location / Address'}</span>
                     </label>
                     <input

@@ -418,7 +418,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           {/* City Filter */}
           <div className="flex items-center gap-2">
             <span className="text-[#073D55] font-bold text-[11px] uppercase tracking-wider shrink-0 flex items-center gap-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">place</span>
               City:
             </span>
             <select
@@ -666,7 +666,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       {/* Top City & Category Badges */}
                       <div className="flex items-center justify-between gap-2">
                         <span className="px-2.5 py-1 bg-[#F4FAFC] text-[#073D55] border border-[#073D55]/20 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                          <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">place</span>
                           {init.city}
                         </span>
 
@@ -914,7 +914,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2 font-semibold">
-                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">place</span>
                 <span>Location: {selectedEvent.location} ({selectedEvent.city})</span>
               </div>
 

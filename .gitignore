@@ -9,6 +9,10 @@ coverage/
 .data/
 .leap_app_password.txt
 
-# Generated font assets are committed; the raw download is not.
-public/fonts/_*.woff2
-.icon-names.json
+# Generated font assets are committed, including the subset icon font. The raw 1.13 MB
+# download is a build input and lives outside public/ so it is never served or shipped.
+.font-cache/
+
+# .icon-names.json is committed: scripts/build-fonts.py subsets the icon font to exactly
+# this list and fails the build on a name the font does not contain, so it is a source
+# input, not a generated artefact.

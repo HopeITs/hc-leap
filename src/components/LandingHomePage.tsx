@@ -456,7 +456,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {/* Top Bar: Governorate Name & Current Month Badge */}
                       <div className="flex items-center justify-between gap-2 border-b border-[#073D55]/8 pb-2.5">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#E6F4F6] text-[#073D55] text-xs font-bold rounded-lg border border-[#3AA5AF]/30">
-                          <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">place</span>
                           <span>{getGovernorateLabel(item.city)}</span>
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-md text-[10px] font-bold font-mono">

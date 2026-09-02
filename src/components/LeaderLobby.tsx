@@ -383,7 +383,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
 
                           {/* City */}
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#F4FAFC] text-[#073D55] text-[10px] sm:text-[11px] font-bold rounded-md border border-[#073D55]/15 shadow-2xs">
-                            <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">place</span>
                             <span>{isAr ? govMapAr[leaderGov] || leaderGov : leaderGov}</span>
                           </span>
 

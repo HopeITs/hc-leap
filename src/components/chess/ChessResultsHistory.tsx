@@ -109,7 +109,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
         <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-black">
-            <span aria-hidden="true" className="material-symbols-outlined text-xl">emoji_events</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">trophy</span>
           </div>
           <div>
             <div className="text-xl font-black text-amber-700">

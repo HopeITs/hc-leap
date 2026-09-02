@@ -164,9 +164,20 @@ export async function openDatabase(options: { url?: string } = {}): Promise<Data
   // setup before ever sending a caller's real command on it. That is what guarantees a
   // caller never runs against a connection whose STRICT_ALL_TABLES/time_zone/isolation
   // setup failed or hasn't finished yet.
+  //
+  // The promise pool forwards the *core* connection object to the 'connection' event and
+  // wraps that same object as `.connection` on what getConnection() returns, so the core
+  // object is the WeakMap key on both sides. A connection with no entry was created
+  // before this handler was attached or has already been through setup on an earlier
+  // checkout; awaiting a settled promise costs one microtask.
   const withSessionReadyConnection = async <T>(operation: (connection: PoolConnection) => Promise<T>): Promise<T> => {
     const connection = await pool.getConnection();
     try {
+      const core = (connection as unknown as { connection?: object }).connection;
+      // A rejection here means applySessionSetup destroyed this connection: surfacing it
+      // is the entire point, because the alternative is a query running under XAMPP's
+      // default non-strict sql_mode, which truncates oversized values without an error.
+      if (core) await sessionReady.get(core);
       return await operation(connection);
     } finally { connection.release(); }
   };

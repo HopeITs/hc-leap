@@ -3,13 +3,19 @@
 Why: index.html blocked first paint on two stylesheets from fonts.googleapis.com, which
 then pulled font files from fonts.gstatic.com — two extra origins on the critical path,
 a privacy leak to a third party on every page load, and a 1.13 MB icon font that carries
-every Material Symbol in existence when this app uses 198 of them.
+every Material Symbol in existence when this app uses a couple of hundred of them.
+
+The icon font is subset here; see the long comment above that step for why the obvious
+ways of doing it do not work.
 
 The text families keep Google's unicode-range declarations, so a browser still downloads
 only the subsets it needs (Latin for English, Arabic for the Arabic UI) rather than every
 weight and script.
 """
 import io, json, os, re, urllib.request
+
+from fontTools.subset import Options, Subsetter
+from fontTools.ttLib import TTFont
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
@@ -50,43 +56,79 @@ for slug, family in TEXT_FAMILIES:
     css_parts.append('\n/* %s */\n%s' % (family.split(':')[0].replace('+', ' '), css.strip()))
 
 # --- icon font: subset to the ligatures actually rendered --------------------
-names = json.loads(io.open('.icon-names.json', encoding='utf-8').read())
-icon_css = get('https://fonts.googleapis.com/css2'
-               '?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block')
-source_url = re.search(r"url\((https://fonts\.gstatic\.com[^)]+\.woff2)\)", icon_css).group(1)
-raw_path = os.path.join(OUT_DIR, '_material-symbols-full.woff2')
-if not os.path.exists(raw_path):
-    io.open(raw_path, 'wb').write(get(source_url, binary=True))
-full_size = os.path.getsize(raw_path)
-
-# The icon font is shipped whole, deliberately.
 #
 # Material Symbols resolves an icon from its NAME, as a ligature: "calendar_month" is a
-# GSUB substitution over the glyphs c,a,l,e,n,d,a,r,_,m,o,n,t,h. Every icon name is
-# spelled from the same 26 letters, so keeping the ligature inputs keeps essentially the
-# whole font. Measured on this font: subsetting by text saved 11.6%, subsetting by glyph
-# name "saved" 95.2% but produced a font with zero ligature substitutions and no letter
-# glyphs, i.e. icons would render as the literal text "calendar_month". Google's
-# icon_names= server-side subsetting is not offered for this family.
+# GSUB substitution over the glyphs c,a,l,e,n,d,a,r,_,m,o,n,t,h. That is why the naive
+# approaches both fail -- subsetting by text keeps the letters and, through GSUB closure,
+# drags every icon back in (11.6% saved); subsetting by glyph name drops the letters and
+# leaves a font with no ligatures at all, so every icon renders as its own name.
 #
-# Shrinking this properly means changing how icons are referenced -- codepoints instead of
-# ligature names, or inline SVG -- across 563 call sites. That is a separate change.
-# Self-hosting still removes two third-party origins from the critical path and the
-# per-pageview privacy leak, and lets the file be cached immutably by our own headers.
+# The answer is to subset by glyph name AND keep the Latin letters AND disable layout
+# closure. Without closure the subsetter keeps exactly the glyphs asked for and prunes
+# every GSUB rule whose output glyph is gone -- so the ligatures for our icons survive,
+# the other 4,000+ do not, and the call sites never change. Measured on this font:
+# 1,127,988 -> ~50,000 bytes, a 95.6% saving, with ligature lookup intact.
+#
+# The raw download is a build input, not a web asset: it lives in .font-cache/ rather
+# than public/, because everything under public/ is copied verbatim into dist/ and the
+# 1.13 MB original was being shipped alongside the subset it was supposed to replace.
+CACHE_DIR = '.font-cache'
+os.makedirs(CACHE_DIR, exist_ok=True)
+
+names = json.loads(io.open('.icon-names.json', encoding='utf-8').read())
+raw_path = os.path.join(CACHE_DIR, 'material-symbols-full.woff2')
+legacy_raw = os.path.join(OUT_DIR, '_material-symbols-full.woff2')
+if not os.path.exists(raw_path) and os.path.exists(legacy_raw):
+    os.replace(legacy_raw, raw_path)
+if not os.path.exists(raw_path):
+    # Only reached on a cold cache, so a rebuild does not need the network.
+    icon_css = get('https://fonts.googleapis.com/css2'
+                   '?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block')
+    source_url = re.search(r"url\((https://fonts\.gstatic\.com[^)]+\.woff2)\)", icon_css).group(1)
+    io.open(raw_path, 'wb').write(get(source_url, binary=True))
+if os.path.exists(legacy_raw):
+    os.remove(legacy_raw)
+full_size = os.path.getsize(raw_path)
+
+font = TTFont(raw_path)
+glyph_order = set(font.getGlyphOrder())
+
+# An icon glyph is named after its own ligature, so a name that is not a glyph name is
+# not in this font at all -- it is a Material Icons name, or a typo. Those render as the
+# literal word, so the build refuses them rather than shipping a broken icon.
+wanted = sorted(n for n in names if n in glyph_order)
+unknown = sorted(n for n in names if n not in glyph_order)
+if unknown:
+    raise SystemExit(
+        'These icon names do not exist in Material Symbols Outlined and would render as\n'
+        'literal text. Fix the call sites or correct .icon-names.json:\n  ' +
+        '\n  '.join(unknown))
+
+options = Options()
+options.layout_features = ['liga', 'calt', 'rlig', 'dlig', 'ccmp']
+options.layout_closure = False       # the whole trick; see the comment above
+options.notdef_outline = True
+options.drop_tables = ['DSIG']
+options.name_IDs = ['*']
+options.name_legacy = True
+subsetter = Subsetter(options=options)
+subsetter.populate(glyphs=wanted, unicodes=range(0x20, 0x7F))
+subsetter.subset(font)
+font.flavor = 'woff2'
 icon_path = os.path.join(OUT_DIR, 'material-symbols.woff2')
-if not os.path.exists(icon_path):
-    io.open(icon_path, 'wb').write(get(source_url, binary=True))
+font.save(icon_path)
 icon_size = os.path.getsize(icon_path)
 
 css_parts.append("""
-/* Material Symbols Outlined, self-hosted. Shipped whole: see scripts/build-fonts.py for
-   why a ligature-named icon font cannot be meaningfully subset. font-display: block is
-   correct here -- a brief invisible period beats flashing icon names as raw text. */
+/* Material Symbols Outlined, self-hosted and subset to the icons this app renders.
+   font-display: swap, not block: block hides every icon in the interface until the file
+   lands, which on a slow connection is the whole first screen. The file is now small
+   enough that the swap window is short, and a brief unstyled moment beats a blank UI. */
 @font-face {
   font-family: 'Material Symbols Outlined';
   font-style: normal;
   font-weight: 100 700;
-  font-display: block;
+  font-display: swap;
   src: url('/fonts/material-symbols.woff2') format('woff2');
 }""")
 
@@ -95,5 +137,6 @@ io.open(os.path.join('src', 'fonts.css'), 'w', encoding='utf-8', newline='\n').w
 text_files = [n for n in os.listdir(OUT_DIR) if n.endswith('.woff2') and 'material' not in n]
 print('text font files : {} ({:,} bytes, unicode-range split so a browser fetches only what it needs)'.format(
     len(text_files), sum(os.path.getsize(os.path.join(OUT_DIR, n)) for n in text_files)))
-print('icon font       : {:,} bytes (shipped whole, see comment in this script)'.format(icon_size))
+print('icon font       : {:,} bytes from {:,} ({:.1f}% saved, {} icons, ligatures intact)'.format(
+    icon_size, full_size, 100 * (1 - icon_size / full_size), len(wanted)))
 print('wrote src/fonts.css')

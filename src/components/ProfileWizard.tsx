@@ -2466,7 +2466,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
               <div className="space-y-1.5 md:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-teal-700">grade</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-teal-700">star</span>
                   <span>Task Grades & Milestone Evaluations</span>
                 </label>
                 <textarea
@@ -2658,7 +2658,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 className="px-4 py-2.5 border border-[#3AA5AF] text-[#073D55] hover:bg-[#E6F4F6] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5"
                 title="Save changes without leaving wizard"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-sm">draft</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">description</span>
                 <span>Save Draft</span>
               </button>
 
