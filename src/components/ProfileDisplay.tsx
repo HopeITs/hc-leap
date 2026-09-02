@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { LeaderProfile, UserRole, SiteSettings, LeaderOfTheMonthBadge } from '../types';
 import { getProfileUrl } from '../utils/slug';
 import { calculateProfileCompleteness } from '../utils/completeness';
@@ -840,15 +840,20 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
 
             {/* Resume Details Sections Card */}
             <div className="bg-white rounded-2xl border border-[#073D55]/10 shadow-lg p-6 md:p-8 space-y-8">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
-                  className="space-y-8"
-                >
+              {/*
+                * Plainly keyed, with no AnimatePresence — the same defect the profile
+                * wizard had. `mode="wait"` holds the incoming child until the outgoing
+                * one finishes exiting, that exit never completed, and the section tabs
+                * therefore did nothing: clicking "3. Education" left the previous view
+                * on screen. Content must not depend on an animation finishing.
+                */}
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="space-y-8"
+              >
                   {/* 1. Personal Credentials (1%) */}
                   {(activeTab === 'all' || activeTab === 'credentials') && (
                     <CredentialsDisplaySection profile={profile} />
@@ -932,8 +937,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                       canSeeTrainerNotes={canSeeTrainerNotes}
                     />
                   )}
-                </motion.div>
-              </AnimatePresence>
+              </motion.div>
             </div>
 
           </div>
