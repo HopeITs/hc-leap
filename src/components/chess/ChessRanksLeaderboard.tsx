@@ -283,7 +283,15 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredPlayers.map((player) => {
-                const profile = profiles.find((p) => p.id === player.profileId);
+                // The standings cover the whole programme; the directory in memory is one
+                // page of it. Every row carries the name, city, role and photo it needs
+                // already, so a row is rendered — and challengeable — whether or not that
+                // participant happens to be loaded.
+                const loaded = profiles.find((p) => p.id === player.profileId);
+                const profile = loaded ?? ({
+                  id: player.profileId, fullName: player.name, city: player.city,
+                  role: player.role, photo: player.photo, gender: player.gender,
+                } as LeaderProfile);
                 const isTop1 = player.rank === 1;
                 const isTop2 = player.rank === 2;
                 const isTop3 = player.rank === 3;
@@ -388,7 +396,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
                     {/* Action Challenge button */}
                     <td className="py-3.5 px-4 text-center">
-                      {profile && profile.id !== currentUserId ? (
+                      {profile.id !== currentUserId ? (
                         <button
                           onClick={() => onChallengePlayer && onChallengePlayer(profile)}
                           className="py-1.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs transition-colors"

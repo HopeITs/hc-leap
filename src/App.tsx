@@ -19,7 +19,8 @@ import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { readNavigation, navigationUrl } from './utils/navigation';
 import { isAnyAdmin } from './utils/roles';
-import { fetchProfiles, fetchProfile, saveProfile } from './utils/profileApi';
+import { fetchProfile, fetchProfilePage, saveProfile } from './utils/profileApi';
+import { useProfileDirectory } from './utils/useProfileDirectory';
 import { normalizeGroupName } from './utils/groupUtils';
 import {
   refreshCurrentSession,
@@ -45,7 +46,8 @@ function MainApp() {
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [profiles, setProfiles] = useState<LeaderProfile[]>([]);
+  const directory = useProfileDirectory();
+  const profiles = directory.profiles;
   const userRole = authSession?.role ?? 'guest';
   const isAdmin = authSession?.status === 'Approved' && authSession.isAdmin === true;
   const loggedInLeaderId = authSession?.profileId ?? '';
@@ -94,25 +96,38 @@ function MainApp() {
     routeRef.current.profile=next; updateActiveProfileId(next);
   };
 
-  const reloadProfiles = async () => { const next = await fetchProfiles(); setProfiles(next); return next; };
+  const reloadProfiles = async () => (await directory.loadPage()).profiles;
   // Refreshes one record in place. Re-fetching the entire directory after every
   // approval re-downloaded every profile in the programme to observe one row change.
   const refreshProfile = async (id: string) => {
     const updated = await fetchProfile(id);
-    setProfiles(current => current.map(profile => (profile.id === id ? updated : profile)));
+    directory.replaceProfile(updated);
     return updated;
   };
   const reloadProgramState = async () => {
     const [settings,visits]=await Promise.all([fetchSiteSettings(),fetchVisitPasses()]);
     settingsRevision.current=settings.revision;
-    setSiteSettings(settings.settings??DEFAULT_SITE_SETTINGS);
+    const nextSettings = settings.settings??DEFAULT_SITE_SETTINGS;
+    setSiteSettings(nextSettings);
     setVisitPasses(visits.passes);
+    const referencedProfiles = new Set<string>();
+    for (const id of Object.values(nextSettings.currentLeadersOfTheMonth ?? {})) if (id) referencedProfiles.add(id);
+    for (const entry of nextSettings.leaderOfTheMonthHistory ?? []) if (entry.isCurrent) referencedProfiles.add(entry.profileId);
+    for (const pass of visits.passes) {
+      referencedProfiles.add(pass.requesterId);
+      referencedProfiles.add(pass.targetProfileId);
+    }
+    await Promise.all([...referencedProfiles].slice(0, 32).map(id => directory.ensureProfile(id).catch(() => undefined)));
   };
   const showOperationError = (error: unknown) => setNavNotice(error instanceof Error ? error.message : 'The operation failed. Please try again.');
 
   const handleAuthSuccess = async (session: AuthSession, _newProfile?: LeaderProfile) => {
     setAuthSession(session); setShowAuthModal(false); setActiveProfileId(session.profileId); setActiveTab('profile-view');
-    try { await reloadProfiles(); if(session.status==='Approved')await reloadProgramState(); } catch (error) { showOperationError(error); }
+    try {
+      await reloadProfiles();
+      await directory.ensureProfile(session.profileId);
+      if(session.status==='Approved')await reloadProgramState();
+    } catch (error) { showOperationError(error); }
   };
   useEffect(() => {
     let cancelled = false;
@@ -122,8 +137,9 @@ function MainApp() {
         if (cancelled) return;
         setAuthSession(session); setShowAuthModal(!session);
         if (session) {
-          const next = await fetchProfiles();
-          if (!cancelled) { setProfiles(next); setActiveProfileId(id => id || session.profileId); }
+          await directory.loadPage();
+          await directory.ensureProfile(session.profileId);
+          if (!cancelled) setActiveProfileId(id => id || session.profileId);
           if(session.status==='Approved') await reloadProgramState();
         }
       } catch (error) { if (!cancelled) { showOperationError(error); setShowAuthModal(true); } }
@@ -135,7 +151,7 @@ function MainApp() {
     if(!navigationGuard.canLeave(() => { void handleLogout(); })) return;
     try {
       await clearCurrentSession();
-      setAuthSession(null); setProfiles([]); setVisitPasses([]); setActiveProfileId('');
+      setAuthSession(null); directory.clear(); setVisitPasses([]); setActiveProfileId('');
       setShowAuthModal(true); setActiveTab('home');
     } catch (error) { showOperationError(error); }
   };
@@ -160,18 +176,35 @@ function MainApp() {
     if (window.location.pathname + window.location.search !== target) window.history.pushState({}, '', target);
   }, [activeTab, activeProfileId, sessionLoading]);
   useEffect(() => {
-    if (sessionLoading || !authSession || !activeProfileId || !profiles.length) return;
+    if (sessionLoading || !authSession || !activeProfileId) return;
     if (profiles.some(profile => profile.id === activeProfileId)) return;
-    // Legacy name URLs resolve only when unambiguous. New links always use immutable IDs.
-    const matches = profiles.filter(profile => getProfileSlug(profile) === activeProfileId);
-    if (matches.length === 1) {
-      setActiveProfileId(matches[0].id);
-      window.history.replaceState({}, '', navigationUrl(activeTab, matches[0].id));
-    } else {
-      setNavNotice(isAr ? 'الملف غير متاح أو الرابط غير صالح.' : 'This profile is unavailable or the link is ambiguous.');
-      setActiveProfileId(''); setActiveTab('leaders');
-    }
-  }, [profiles, sessionLoading, activeProfileId, authSession, activeTab, isAr]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(activeProfileId)) {
+          await directory.ensureProfile(activeProfileId);
+          return;
+        }
+        // Old name-based links are resolved through a narrow server search rather than
+        // requiring the whole directory in memory solely to compare slugs.
+        const result = await fetchProfilePage({ q: activeProfileId.replace(/-/g, ' '), limit: 20 });
+        const matches = result.profiles.filter(profile => getProfileSlug(profile) === activeProfileId);
+        if (cancelled) return;
+        if (matches.length === 1) {
+          directory.replaceProfile(matches[0]);
+          setActiveProfileId(matches[0].id);
+          window.history.replaceState({}, '', navigationUrl(activeTab, matches[0].id));
+          return;
+        }
+        throw new Error('Profile unavailable');
+      } catch {
+        if (cancelled) return;
+        setNavNotice(isAr ? 'الملف غير متاح أو الرابط غير صالح.' : 'This profile is unavailable or the link is ambiguous.');
+        setActiveProfileId(''); setActiveTab('leaders');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [profiles, sessionLoading, activeProfileId, authSession, activeTab, isAr, directory.ensureProfile, directory.replaceProfile]);
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) || null;
 
@@ -182,17 +215,17 @@ function MainApp() {
       (activeProfile && activeProfile.id === loggedInLeaderId && activeProfile.status === 'Pending Approval'));
 
   const handleApproveProfile = async (id: string) => {
-    try { await updateAccountStatus(id, 'Approved'); await refreshProfile(id); }
+    try { await updateAccountStatus(id, 'Approved'); await refreshProfile(id); await directory.refreshPage(); }
     catch (error) { showOperationError(error); }
   };
   const handleRejectProfile = async (id: string) => {
-    try { await updateAccountStatus(id, 'Rejected'); await refreshProfile(id); }
+    try { await updateAccountStatus(id, 'Rejected'); await refreshProfile(id); await directory.refreshPage(); }
     catch (error) { showOperationError(error); }
   };
   const handleUpdateProfileGroup = async (id: string, group: string) => {
     const previous = profiles.find(p => p.id === id);
     if (!previous) return;
-    try { const saved = await saveProfile(previous, { ...previous, group: normalizeGroupName(group) }); setProfiles(list => list.map(p => p.id === id ? saved : p)); }
+    try { const saved = await saveProfile(previous, { ...previous, group: normalizeGroupName(group) }); directory.replaceProfile(saved); await directory.refreshPage(); }
     catch (error) { showOperationError(error); }
   };
 
@@ -209,7 +242,7 @@ function MainApp() {
     const previous = profiles.find(p => p.id === updatedProfile.id);
     if (!previous) throw new Error('Profile is unavailable. Please reload.');
     const saved = await saveProfile(previous, updatedProfile);
-    setProfiles(list => list.map(p => p.id === saved.id ? saved : p));
+    directory.replaceProfile(saved);
     if (completeAndNavigate) setActiveTab('profile-view');
   };
 
@@ -251,6 +284,7 @@ function MainApp() {
   const handleUpdateUserRole = async (profileId: string, role: UserRole) => {
     await promoteUserRole(profileId, role);
     await refreshProfile(profileId);
+    await directory.refreshPage();
   };
 
   const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || null;
@@ -270,6 +304,7 @@ function MainApp() {
         setActiveTab={setActiveTab}
         activeProfile={loggedInProfile}
         profiles={profiles}
+        pendingProfilesCount={directory.page.summary.statusCounts.pending}
         isAdmin={isAdmin}
         onSelectProfile={handleSelectProfile}
         userRole={userRole}
@@ -337,6 +372,7 @@ function MainApp() {
           {activeTab === 'home' && (
             <LandingHomePage
               profiles={profiles}
+              approvedProfilesTotal={directory.page.summary.statusCounts.approved}
               siteSettings={siteSettings}
               onSelectProfile={handleSelectProfile}
               onNavigateLobby={() => setActiveTab('leaders')}
@@ -348,7 +384,11 @@ function MainApp() {
 
           {(activeTab === 'leaders' || activeTab === 'lobby') && (
             <LeaderLobby
-              profiles={profiles}
+              profiles={directory.page.profiles}
+              directoryPage={directory.page}
+              directoryLoading={directory.loading}
+              directoryError={directory.error}
+              onDirectoryQuery={directory.loadPage}
               activeProfile={activeProfile}
               siteSettings={siteSettings}
               isAdmin={isAdmin}
@@ -461,7 +501,11 @@ function MainApp() {
             isAdmin ? (
               <AdminApprovalView
                 currentUserId={loggedInLeaderId}
-                profiles={profiles}
+                profiles={directory.page.profiles}
+                directoryPage={directory.page}
+                directoryLoading={directory.loading}
+                directoryError={directory.error}
+                onDirectoryQuery={directory.loadPage}
                 siteSettings={siteSettings}
                 onApproveProfile={handleApproveProfile}
                 onRejectProfile={handleRejectProfile}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CityOption, LeaderProfile, ProfileVisitPass, SiteSettings, UserRole } from '../types';
 import { calculateProfileCompleteness } from '../utils/completeness';
 import { LeaderBadgeIcon } from './LeaderBadgeIcon';
@@ -9,9 +9,14 @@ import { isAnyAdmin } from '../utils/roles';
 import { canUserVisitProfile, getVisitPassForUser } from '../utils/visitPermissions';
 import { getExecutiveBiography } from '../utils/executiveBiography';
 import { normalizeGroupName, sortGroupNames } from '../utils/groupUtils';
+import type { DirectoryPage, DirectoryQuery } from '../utils/profileApi';
 
 interface LeaderLobbyProps {
   profiles: LeaderProfile[];
+  directoryPage: DirectoryPage;
+  directoryLoading: boolean;
+  directoryError: string | null;
+  onDirectoryQuery: (query?: DirectoryQuery) => Promise<DirectoryPage>;
   activeProfile: LeaderProfile | null;
   siteSettings?: SiteSettings;
   onSelectProfile: (id: string) => void;
@@ -27,6 +32,10 @@ interface LeaderLobbyProps {
 
 export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
   profiles,
+  directoryPage,
+  directoryLoading,
+  directoryError,
+  onDirectoryQuery,
   activeProfile,
   siteSettings,
   onSelectProfile,
@@ -47,7 +56,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
   const [selectedGroup, setSelectedGroup] = useState<string>('all');
 
   const hasAdminAccess = isAnyAdmin(userRole) || isAdmin;
-  const pendingProfiles = profiles.filter((p) => p.status === 'Pending Approval');
+  const pendingCount = directoryPage.summary.statusCounts.pending;
 
   // Pending incoming requests to the current logged-in leader
   const incomingVisitRequests = visitPasses.filter(
@@ -55,12 +64,8 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
   );
 
   // Collect available governorates & groups from profiles
-  const availableGovernorates: string[] = Array.from(
-    new Set(profiles.map((p) => (p.city && p.city !== 'Syria' ? p.city : 'Aleppo')).filter(Boolean) as string[])
-  );
-  const availableGroups = sortGroupNames(
-    Array.from(new Set(profiles.map((p) => normalizeGroupName(p.group)).filter(Boolean) as string[]))
-  );
+  const availableGovernorates = directoryPage.summary.cities.filter(city => city !== 'Syria');
+  const availableGroups = sortGroupNames(directoryPage.summary.groups);
 
   const govMapAr: Record<string, string> = {
     Aleppo: 'حلب',
@@ -79,22 +84,27 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
     Raqqa: 'الرقة',
   };
 
-  const filteredProfiles = profiles.filter((p) => {
-    const nameStr = p.fullName || `${p.name} ${p.surname}`;
-    const normalizedProfileGroup = normalizeGroupName(p.group);
-    const matchesSearch =
-      !searchQuery.trim() ||
-      nameStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (normalizedProfileGroup && normalizedProfileGroup.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.city && p.city.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.churchOrMinistry && p.churchOrMinistry.toLowerCase().includes(searchQuery.toLowerCase()));
+  const filteredProfiles = profiles;
+  const currentPage = Math.floor(directoryPage.offset / directoryPage.limit) + 1;
+  const pageCount = Math.max(1, Math.ceil(directoryPage.total / directoryPage.limit));
 
-    const leaderGov = p.city && p.city !== 'Syria' ? p.city : 'Aleppo';
-    const matchesGov = selectedGovernorate === 'all' || leaderGov === selectedGovernorate;
-    const matchesGroup = selectedGroup === 'all' || normalizedProfileGroup === selectedGroup;
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      void onDirectoryQuery({
+        offset: 0,
+        q: searchQuery.trim() || undefined,
+        city: selectedGovernorate === 'all' ? undefined : selectedGovernorate,
+        group: selectedGroup === 'all' ? undefined : selectedGroup,
+      }).catch(() => {});
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery, selectedGovernorate, selectedGroup, onDirectoryQuery]);
 
-    return matchesSearch && matchesGov && matchesGroup;
+  const loadOffset = (offset: number) => onDirectoryQuery({
+    offset,
+    q: searchQuery.trim() || undefined,
+    city: selectedGovernorate === 'all' ? undefined : selectedGovernorate,
+    group: selectedGroup === 'all' ? undefined : selectedGroup,
   });
 
   return (
@@ -123,7 +133,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
         </section>
 
         {/* Pending Admin Approvals Alert Bar (Visible only for Administrator roles) */}
-        {hasAdminAccess && pendingProfiles.length > 0 && (
+        {hasAdminAccess && pendingCount > 0 && (
           <div className="bg-amber-50 border-2 border-amber-400 p-4 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm text-amber-950">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-amber-400 text-[#073D55] flex items-center justify-center shrink-0">
@@ -131,7 +141,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               </div>
               <div>
                 <h4 className="font-bold text-sm font-['Cinzel']">
-                  {pendingProfiles.length} {language === 'ar' ? 'تسجيل بانتظار موافقة المسؤول' : 'Registration(s) Pending Admin Approval'}
+                  {pendingCount} {language === 'ar' ? 'تسجيل بانتظار موافقة المسؤول' : 'Registration(s) Pending Admin Approval'}
                 </h4>
                 <p className="text-xs text-amber-800">
                   {language === 'ar' ? 'تتطلب التسجيلات الجديدة مراجعة المسؤول قبل النشر.' : 'First-time sign-up registrations require administrator review before publication.'}
@@ -194,8 +204,8 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
                   {isAr
-                    ? `عرض ${filteredProfiles.length} من إجمالي ${profiles.length} قائد معتمد`
-                    : `Showing ${filteredProfiles.length} of ${profiles.length} registered leaders`}
+                    ? `عرض ${filteredProfiles.length} من إجمالي ${directoryPage.total} قائد مطابق`
+                    : `Showing ${filteredProfiles.length} of ${directoryPage.total} matching leaders`}
                 </p>
               </div>
 
@@ -215,7 +225,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                   </button>
                 )}
                 <span className="px-3 py-1 bg-[#E6F4F6] text-[#073D55] font-bold text-xs rounded-lg border border-[#3AA5AF]/30">
-                  {filteredProfiles.length} {isAr ? 'قائد' : 'Leaders'}
+                  {directoryPage.total} {isAr ? 'قائد' : 'Leaders'}
                 </span>
               </div>
             </div>
@@ -269,6 +279,18 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               </div>
             </div>
           </div>
+
+          {directoryError && (
+            <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800">
+              {directoryError}
+            </p>
+          )}
+
+          {directoryLoading && (
+            <p role="status" className="rounded-xl border border-[#3AA5AF]/30 bg-white px-4 py-3 text-center text-xs font-bold text-[#073D55]">
+              {isAr ? 'جارٍ تحميل صفحة الدليل…' : 'Loading directory page…'}
+            </p>
+          )}
 
           {/* Leader Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -450,6 +472,30 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               </div>
             )}
           </div>
+
+          {directoryPage.total > directoryPage.limit && (
+            <nav aria-label={isAr ? 'صفحات دليل القادة' : 'Leader directory pages'} className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#073D55]/15 bg-white p-3">
+              <button
+                type="button"
+                disabled={directoryPage.offset === 0 || directoryLoading}
+                onClick={() => void loadOffset(Math.max(0, directoryPage.offset - directoryPage.limit))}
+                className="min-h-11 rounded-xl border border-[#073D55]/20 px-4 text-xs font-bold text-[#073D55] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isAr ? 'السابق' : 'Previous'}
+              </button>
+              <span className="text-xs font-bold text-[#778C8E]">
+                {isAr ? `الصفحة ${currentPage} من ${pageCount}` : `Page ${currentPage} of ${pageCount}`}
+              </span>
+              <button
+                type="button"
+                disabled={directoryPage.nextOffset === null || directoryLoading}
+                onClick={() => void loadOffset(directoryPage.nextOffset ?? directoryPage.offset)}
+                className="min-h-11 rounded-xl bg-[#073D55] px-4 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isAr ? 'التالي' : 'Next'}
+              </button>
+            </nav>
+          )}
 
         </div>
 

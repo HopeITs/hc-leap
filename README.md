@@ -83,11 +83,13 @@ Required environment:
 DATABASE_URL=<MySQL connection configured with validated TLS>
 APP_ORIGIN=https://<your actual hostname>
 PORT=3000
+# Required when more than one application instance serves traffic.
+REDIS_URL=rediss://<your managed Redis endpoint>
 ```
 
 Use managed secrets, a least-privilege database account, encrypted storage/backups, a correctly configured HTTPS reverse proxy and external monitoring. The application never disables MySQL certificate verification itself. Non-loopback connections require TLS 1.2 or better with certificate verification enabled. Configure the connection securely; do not use `rejectUnauthorized=false` or insecure SSL modes.
 
-The current login limiter is per process. A shared limiter/edge policy and real MySQL concurrency tests are still needed for a multiple-instance deployment. `APP_TRUST_PROXY` must be set to the exact number of reverse-proxy hops or per-client rate limiting does not work.
+With `REDIS_URL`, rate-limit counters and chess room events are shared across application instances and isolated by `APP_ORIGIN` when environments share a Redis service. Startup fails instead of silently falling back if Redis or its pub/sub connection is unavailable. Without `REDIS_URL`, the startup log explicitly reports single-instance mode; do not place multiple such processes behind a load balancer. Use `rediss://` with certificate validation for a non-loopback Redis service. An edge abuse policy and real MySQL concurrency tests are still required before approving a multiple-instance deployment. `APP_TRUST_PROXY` must be set to the exact number of reverse-proxy hops or per-client rate limiting does not work.
 
 Backups use `mysqldump` (`npm run db:backup`, writing a `.sql` and a `.sha256` beside it) and restores verify that checksum before touching the database (`npm run db:restore`, gated on `LEAP_RESTORE_CONFIRM=RESTORE`). The `leap_app` account needs `LOCK TABLES` for a restore to complete. When the MySQL client tools are not on `PATH` — XAMPP does not add them — set `LEAP_MYSQLDUMP` and `LEAP_MYSQL_CLIENT` to the binaries. A backup you have never restored from is not a backup: run the round-trip as a drill before relying on it.
 

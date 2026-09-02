@@ -3,7 +3,6 @@ import { LeaderProfile, SiteSettings, CityOption, UserRole, ContactUsDetails, Av
 import { formatYouTubeEmbedUrl, DEFAULT_SITE_SETTINGS } from '../data/defaultSettings';
 import { LeaderBadgeIcon } from './LeaderBadgeIcon';
 import { LeaderAvatar, GhostAvatar, AVATAR_STYLE_OPTIONS, getActiveAvatarStyle, setActiveAvatarStyle } from './GhostAvatar';
-import { QuoteItem, LEADERSHIP_QUOTES } from './QuotesSlider';
 import { useLanguage } from '../context/LanguageContext';
 import {
   ALL_USER_ROLES,
@@ -15,6 +14,9 @@ import {
 import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccount';
 import { normalizeGroupName, migrateGroupList, sortGroupNames } from '../utils/groupUtils';
 import { compressImage } from '../utils/imageCompressor';
+import type { DirectoryPage, DirectoryQuery } from '../utils/profileApi';
+import { DirectoryPagination } from './DirectoryPagination';
+import { useAdminQuotes } from './useAdminQuotes';
 
 const AdminDashboard = React.lazy(() => import('./AdminDashboard').then(module => ({ default: module.AdminDashboard })));
 const ChessGameLounge = React.lazy(() => import('./chess/ChessGameLounge').then(module => ({ default: module.ChessGameLounge })));
@@ -22,6 +24,10 @@ const ChessGameLounge = React.lazy(() => import('./chess/ChessGameLounge').then(
 interface AdminApprovalViewProps {
   currentUserId: string;
   profiles: LeaderProfile[];
+  directoryPage: DirectoryPage;
+  directoryLoading: boolean;
+  directoryError: string | null;
+  onDirectoryQuery: (query?: DirectoryQuery) => Promise<DirectoryPage>;
   siteSettings: SiteSettings;
   onApproveProfile: (id: string) => void;
   onRejectProfile: (id: string) => void;
@@ -41,6 +47,10 @@ type ContentSubTab = 'home-content' | 'quotes' | 'video' | 'about-us' | 'contact
 export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   currentUserId,
   profiles,
+  directoryPage,
+  directoryLoading,
+  directoryError,
+  onDirectoryQuery,
   siteSettings,
   onApproveProfile,
   onRejectProfile,
@@ -61,23 +71,48 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [leadersSubTab, setLeadersSubTab] = useState<LeadersSubTab>('approvals');
   const [contentSubTab, setContentSubTab] = useState<ContentSubTab>('home-content');
 
-  // Leadership Quotes Management State
-  const [quotesList, setQuotesList] = useState<QuoteItem[]>(() => siteSettings.quotes ?? LEADERSHIP_QUOTES);
-  const [newQuoteText, setNewQuoteText] = useState('');
-  const [newQuoteAuthor, setNewQuoteAuthor] = useState('');
-  const [newQuoteCategory, setNewQuoteCategory] = useState('Servant Leadership');
-  const [newQuoteIsBiblical, setNewQuoteIsBiblical] = useState(false);
-  const [editingQuote, setEditingQuote] = useState<QuoteItem | null>(null);
-  const [quoteToDelete, setQuoteToDelete] = useState<QuoteItem | null>(null);
-  const [showResetQuotesConfirm, setShowResetQuotesConfirm] = useState(false);
-  const [quotesSavedNotice, setQuotesSavedNotice] = useState(false);
-  const [quoteSearch, setQuoteSearch] = useState('');
+  const {
+    quotesList,
+    newQuoteText, setNewQuoteText,
+    newQuoteAuthor, setNewQuoteAuthor,
+    newQuoteCategory, setNewQuoteCategory,
+    newQuoteIsBiblical, setNewQuoteIsBiblical,
+    editingQuote, setEditingQuote,
+    quoteToDelete, setQuoteToDelete,
+    showResetQuotesConfirm, setShowResetQuotesConfirm,
+    quotesSavedNotice,
+    quoteSearch, setQuoteSearch,
+    handleAddQuote,
+    handleUpdateQuote,
+    confirmDeleteQuote,
+    confirmResetQuotesToDefault,
+  } = useAdminQuotes({ siteSettings, onUpdateSiteSettings });
 
   // Super Admin Role Management & Promotion State
   const isSuperAdmin = isMasterAdmin(userRole) || userRole === 'master_admin' || userRole === 'admin';
   const [roleSearchTerm, setRoleSearchTerm] = useState('');
   const [roleFilterTab, setRoleFilterTab] = useState<'all' | 'admins' | 'leaders' | 'trainers' | 'volunteers'>('all');
   const [roleUpdateNotice, setRoleUpdateNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mainTab !== 'leaders-mgmt') return;
+    const timeout = window.setTimeout(() => {
+      const role = leadersSubTab === 'roles'
+        ? roleFilterTab === 'leaders' ? 'leader'
+        : roleFilterTab === 'trainers' ? 'trainer'
+        : undefined
+        : undefined;
+      void onDirectoryQuery({
+        offset: 0,
+        status: leadersSubTab === 'approvals' ? 'Pending Approval' : undefined,
+        role,
+        roleGroup: leadersSubTab === 'roles' && roleFilterTab === 'admins' ? 'admins'
+          : leadersSubTab === 'roles' && roleFilterTab === 'volunteers' ? 'volunteers' : undefined,
+        q: leadersSubTab === 'roles' ? roleSearchTerm.trim() || undefined : undefined,
+      }).catch(() => {});
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [mainTab, leadersSubTab, roleFilterTab, roleSearchTerm, onDirectoryQuery]);
 
   const handlePromoteUser = async (profileId: string, newRole: UserRole) => {
     if (!onUpdateUserRole) return;
@@ -97,68 +132,22 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     setTimeout(() => setRoleUpdateNotice(null), 4500);
   };
 
-  const handleAddQuote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuoteText.trim() || !newQuoteAuthor.trim()) return;
-
-    const newQuote: QuoteItem = {
-      id: `custom-${Date.now()}`,
-      quote: newQuoteText.trim(),
-      author: newQuoteAuthor.trim(),
-      category: newQuoteCategory.trim() || 'General Leadership',
-      isBiblical: newQuoteIsBiblical,
-    };
-
-    const updated = [newQuote, ...quotesList];
-    setQuotesList(updated);
-    onUpdateSiteSettings({...siteSettings,quotes:updated});
-
-    setNewQuoteText('');
-    setNewQuoteAuthor('');
-    setNewQuoteCategory('Servant Leadership');
-    setNewQuoteIsBiblical(false);
-
-    setQuotesSavedNotice(true);
-    setTimeout(() => setQuotesSavedNotice(false), 3000);
-  };
-
-  const handleUpdateQuote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingQuote || !editingQuote.quote.trim() || !editingQuote.author.trim()) return;
-
-    const updated = quotesList.map((q) => (q.id === editingQuote.id ? editingQuote : q));
-    setQuotesList(updated);
-    onUpdateSiteSettings({...siteSettings,quotes:updated});
-    setEditingQuote(null);
-
-    setQuotesSavedNotice(true);
-    setTimeout(() => setQuotesSavedNotice(false), 3000);
-  };
-
-  const confirmDeleteQuote = () => {
-    if (!quoteToDelete) return;
-    const updated = quotesList.filter((q) => q.id !== quoteToDelete.id);
-    setQuotesList(updated);
-    onUpdateSiteSettings({...siteSettings,quotes:updated});
-    if (editingQuote && editingQuote.id === quoteToDelete.id) {
-      setEditingQuote(null);
-    }
-    setQuoteToDelete(null);
-    setQuotesSavedNotice(true);
-    setTimeout(() => setQuotesSavedNotice(false), 3000);
-  };
-
-  const confirmResetQuotesToDefault = () => {
-    setQuotesList(LEADERSHIP_QUOTES);
-    onUpdateSiteSettings({...siteSettings,quotes:LEADERSHIP_QUOTES});
-    setShowResetQuotesConfirm(false);
-    setQuotesSavedNotice(true);
-    setTimeout(() => setQuotesSavedNotice(false), 3000);
-  };
-
   const pendingProfiles = profiles.filter((p) => p.status === 'Pending Approval');
-  const approvedProfiles = profiles.filter((p) => p.status === 'Approved');
-  const rejectedProfiles = profiles.filter((p) => p.status === 'Rejected');
+  const loadDirectoryOffset = (offset: number) => {
+    const role = leadersSubTab === 'roles'
+      ? roleFilterTab === 'leaders' ? 'leader'
+      : roleFilterTab === 'trainers' ? 'trainer'
+      : undefined
+      : undefined;
+    return onDirectoryQuery({
+      offset,
+      status: leadersSubTab === 'approvals' ? 'Pending Approval' : undefined,
+      role,
+      roleGroup: leadersSubTab === 'roles' && roleFilterTab === 'admins' ? 'admins'
+        : leadersSubTab === 'roles' && roleFilterTab === 'volunteers' ? 'volunteers' : undefined,
+      q: leadersSubTab === 'roles' ? roleSearchTerm.trim() || undefined : undefined,
+    });
+  };
 
   // Home Page Welcome Settings State
   const [welcomeTitle, setWelcomeTitle] = useState(siteSettings.homeWelcomeTitle || '');
@@ -190,7 +179,6 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     setWelcomeSubtitleAr(siteSettings.homeWelcomeSubtitleAr || '');
     setWelcomeMessageAr(siteSettings.homeWelcomeMessageAr || '');
     setPhotosList(siteSettings.homePhotos || []);
-    if(siteSettings.quotes!==undefined)setQuotesList(siteSettings.quotes);
     if(siteSettings.leadershipGroups!==undefined)setGroups(siteSettings.leadershipGroups);
   }, [siteSettings]);
 
@@ -607,9 +595,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="text-left rtl:text-right flex-1">
             <div className="font-black text-[13px] flex items-center gap-1.5">
               <span>{isAr ? 'الاعتمادات والأدوار' : 'Approvals & Roles'}</span>
-              {pendingProfiles.length > 0 && (
+              {directoryPage.summary.statusCounts.pending > 0 && (
                 <span className="bg-amber-400 text-[#073D55] text-[10px] px-2 py-0.2 rounded-full font-black animate-pulse">
-                  {pendingProfiles.length}
+                  {directoryPage.summary.statusCounts.pending}
                 </span>
               )}
             </div>
@@ -665,7 +653,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
       {/* SECONDARY SUB-NAVIGATION FOR LEADERS & ROLES GROUP */}
       {mainTab === 'leaders-mgmt' && (
-        <div className="flex flex-wrap items-center gap-2 mb-6 bg-white p-2 rounded-xl border border-[#073D55]/15 shadow-2xs animate-fade-in">
+        <div className="flex flex-wrap items-center gap-2 mb-3 bg-white p-2 rounded-xl border border-[#073D55]/15 shadow-2xs animate-fade-in">
           <span className="text-[11px] font-black text-[#073D55]/70 px-3 uppercase tracking-wider">
             {isAr ? 'القسم الإداري:' : 'Section:'}
           </span>
@@ -680,9 +668,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">how_to_reg</span>
             <span>{isAr ? 'اعتمادات القادة' : 'Leader Approvals'}</span>
-            {pendingProfiles.length > 0 && (
+            {directoryPage.summary.statusCounts.pending > 0 && (
               <span className="bg-amber-400 text-[#073D55] text-[10px] px-2 py-0.2 rounded-full font-black">
-                {pendingProfiles.length}
+                {directoryPage.summary.statusCounts.pending}
               </span>
             )}
           </button>
@@ -712,6 +700,20 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
             <span>{isAr ? `المجموعات (${groups.length})` : `Groups (${groups.length})`}</span>
           </button>
+        </div>
+      )}
+
+      {mainTab === 'leaders-mgmt' && (
+        <div className="mb-6">
+          <DirectoryPagination
+            page={directoryPage}
+            visibleCount={profiles.length}
+            loading={directoryLoading}
+            error={directoryError}
+            isArabic={isAr}
+            ariaLabel={isAr ? 'صفحات إدارة القادة' : 'Leader management pages'}
+            onChange={(offset) => void loadDirectoryOffset(offset)}
+          />
         </div>
       )}
 
@@ -996,11 +998,15 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             {/* Summary Statistics */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
               {(() => {
-                const superAdminsCount = profiles.filter((p) => p.role === 'master_admin').length;
-                const centerAdminsCount = profiles.filter((p) => p.role === 'system_admin').length;
-                const trainersCount = profiles.filter((p) => p.role === 'trainer').length;
-                const leadersCount = profiles.filter((p) => !p.role || p.role === 'leader').length;
-                const othersCount = profiles.filter((p) => p.role === 'volunteer' || p.role === 'guest').length;
+                // Counted by the server across the whole visible roster. Tallying the
+                // loaded page instead made these tiles shrink as an administrator paged
+                // or searched, which read as people disappearing from the programme.
+                const roleCounts = directoryPage.summary.roleCounts;
+                const superAdminsCount = roleCounts.master_admin;
+                const centerAdminsCount = roleCounts.system_admin;
+                const trainersCount = roleCounts.trainer;
+                const leadersCount = roleCounts.leader;
+                const othersCount = roleCounts.volunteer + roleCounts.guest;
 
                 return (
                   <>
@@ -1617,7 +1623,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       {/* GROUP 1 - MAIN TAB: VISUAL DASHBOARD & STATISTICS */}
       {mainTab === 'statistics' && (
         <React.Suspense fallback={<p role="status">{isAr ? 'جارٍ تحميل الإحصائيات…' : 'Loading statistics…'}</p>}>
-          <AdminDashboard profiles={profiles} groups={groups} />
+          <AdminDashboard profiles={profiles} groups={groups} summary={directoryPage.summary} />
         </React.Suspense>
       )}
 
@@ -1629,7 +1635,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="bg-white p-4 rounded-xl border border-amber-300 bg-amber-50/30 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-extrabold text-amber-700 tracking-wider">Awaiting Approval</span>
-                <p className="text-2xl font-black text-amber-900">{pendingProfiles.length}</p>
+                <p className="text-2xl font-black text-amber-900">{directoryPage.summary.statusCounts.pending}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-3xl">pending_actions</span>
             </div>
@@ -1637,7 +1643,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="bg-white p-4 rounded-xl border border-emerald-300 bg-emerald-50/30 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-extrabold text-emerald-700 tracking-wider">Approved Leaders</span>
-                <p className="text-2xl font-black text-emerald-900">{approvedProfiles.length}</p>
+                <p className="text-2xl font-black text-emerald-900">{directoryPage.summary.statusCounts.approved}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-3xl">verified</span>
             </div>
@@ -1645,7 +1651,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/30 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-extrabold text-rose-700 tracking-wider">Rejected Submissions</span>
-                <p className="text-2xl font-black text-rose-900">{rejectedProfiles.length}</p>
+                <p className="text-2xl font-black text-rose-900">{directoryPage.summary.statusCounts.rejected}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-rose-400 text-3xl">cancel</span>
             </div>
@@ -1655,7 +1661,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="space-y-6">
             <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-amber-500">rate_review</span>
-              <span>Pending Registrations ({pendingProfiles.length})</span>
+              <span>Pending Registrations ({directoryPage.summary.statusCounts.pending})</span>
             </h2>
 
             {pendingProfiles.length > 0 ? (

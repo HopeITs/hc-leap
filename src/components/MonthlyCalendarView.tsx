@@ -83,11 +83,15 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   // Success Notification
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string>('');
   const [actionError, setActionError] = useState<string>('');
+  // Attendee names keyed by profile id, sent by the server with the entries that use
+  // them. The client holds one page of the directory, so it cannot resolve an
+  // arbitrary participant itself; without this the interface printed raw UUIDs.
+  const [rsvpNames, setRsvpNames] = useState<Record<string, string>>({});
 
   // Shared records are loaded from the server. Browser storage is never authoritative.
   useEffect(() => {
     let cancelled=false;
-    void fetchProgramEntries().then(result=>{if(!cancelled){setEvents(result.events);setInitiatives(result.initiatives);}})
+    void fetchProgramEntries().then(result=>{if(!cancelled){setEvents(result.events);setInitiatives(result.initiatives);setRsvpNames(result.rsvpNames??{});}})
       .catch(error=>{if(!cancelled)setActionError(error instanceof Error?error.message:'Could not load the shared calendar.');});
     return()=>{cancelled=true;};
   }, []);
@@ -119,7 +123,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   // RSVP toggle handler
   const handleToggleRsvp = async (eventId: string) => {
     if(activeProfile?.status !== 'Approved') {setActionError('Account approval is required.');return;}
-    try{const result=await toggleProgramRsvp(eventId);setEvents(prev=>prev.map(evt=>evt.id===eventId?{...evt,rsvps:result.rsvps}:evt));setSelectedEvent(current=>current?.id===eventId?{...current,rsvps:result.rsvps}:current);setActionSuccessMsg('Your RSVP status has been saved.');setTimeout(()=>setActionSuccessMsg(''),3500);}
+    try{const result=await toggleProgramRsvp(eventId);setRsvpNames(current=>({...current,...(result.rsvpNames??{})}));setEvents(prev=>prev.map(evt=>evt.id===eventId?{...evt,rsvps:result.rsvps}:evt));setSelectedEvent(current=>current?.id===eventId?{...current,rsvps:result.rsvps}:current);setActionSuccessMsg('Your RSVP status has been saved.');setTimeout(()=>setActionSuccessMsg(''),3500);}
     catch(error){setActionError(error instanceof Error?error.message:'Could not update RSVP.');}
   };
 
@@ -959,7 +963,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       key={i}
                       className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold"
                     >
-                      {profiles.find(profile=>profile.id===name)?.fullName || name}
+                      {rsvpNames[name] || profiles.find(profile=>profile.id===name)?.fullName || (isAr ? 'مشارك' : 'Participant')}
                     </span>
                   ))}
                 </div>

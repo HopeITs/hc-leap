@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import type { Cluster } from './cluster';
 
 /**
  * Server-Sent Events hub for chess rooms.
@@ -12,16 +13,57 @@ import type { Response } from 'express';
  * session story, survives proxies that mangle upgrades, and reconnects on its own.
  */
 export interface ChessStream {
+  /** Resolves once the cross-instance relay is listening, or rejects startup. */
+  ready(): Promise<void>;
   subscribe(roomId: string, res: Response): () => void;
   publish(roomId: string, event: string, payload: unknown): void;
+  /**
+   * How many browsers this process is streaming this room to.
+   *
+   * Callers use it to skip building a payload nobody is waiting for. When the server is
+   * clustered that shortcut is wrong — another instance may hold the only subscriber —
+   * so a clustered stream reports the room as watched whenever it might be.
+   */
   subscriberCount(roomId: string): number;
   close(): void;
 }
 
+/** A room event as it travels between instances. */
+interface RelayFrame { roomId: string; event: string; payload: unknown; from: string }
+
 const HEARTBEAT_MS = 25_000;
 
-export function createChessStream(): ChessStream {
+const RELAY_CHANNEL = 'leap:chess:rooms';
+
+export function createChessStream(cluster?: Cluster): ChessStream {
   const rooms = new Map<string, Set<Response>>();
+  const shared = cluster?.shared === true;
+  // Identifies this process so a relayed frame is not written back to the subscribers
+  // that already received it directly.
+  const instanceId = Math.random().toString(36).slice(2);
+  let unrelay: (() => void) | undefined;
+  let closed = false;
+
+  const writeLocal = (roomId: string, event: string, payload: unknown) => {
+    const subscribers = rooms.get(roomId);
+    if (!subscribers?.size) return;
+    const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
+    for (const res of subscribers) {
+      try { res.write(frame); } catch { subscribers.delete(res); }
+    }
+  };
+
+  const relayReady = shared ? cluster.subscribe(RELAY_CHANNEL, message => {
+      try {
+        const frame = JSON.parse(message) as RelayFrame;
+        if (frame.from === instanceId) return;
+        writeLocal(frame.roomId, frame.event, frame.payload);
+      } catch { /* a malformed frame is dropped rather than crashing the relay */ }
+    }).then(stop => {
+      // Startup awaits ready(), but retaining this guard keeps close() correct for unit
+      // tests and callers that deliberately construct and immediately dispose a stream.
+      if (closed) stop(); else unrelay = stop;
+    }) : Promise.resolve();
 
   // Proxies and load balancers drop idle connections. A comment frame is not delivered
   // to onmessage handlers, so it keeps the pipe warm without the client seeing anything.
@@ -36,6 +78,8 @@ export function createChessStream(): ChessStream {
   heartbeat.unref?.();
 
   return {
+    ready: () => relayReady,
+
     subscribe(roomId, res) {
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-store');
@@ -65,20 +109,33 @@ export function createChessStream(): ChessStream {
     },
 
     publish(roomId, event, payload) {
-      const subscribers = rooms.get(roomId);
-      if (!subscribers?.size) return;
-      const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
-      for (const res of subscribers) {
-        try { res.write(frame); } catch { subscribers.delete(res); }
+      writeLocal(roomId, event, payload);
+      // Relayed even when this instance has no local subscriber: the other player may be
+      // watching from a different one, and their move is exactly the event they need.
+      if (shared) {
+        void cluster.publish(RELAY_CHANNEL, JSON.stringify({ roomId, event, payload, from: instanceId } satisfies RelayFrame))
+          .catch(error => console.error(JSON.stringify({
+            event: 'chess.relay.publish_failed',
+            message: error instanceof Error ? error.message : 'unknown',
+          })));
       }
     },
 
     subscriberCount(roomId) {
-      return rooms.get(roomId)?.size ?? 0;
+      const local = rooms.get(roomId)?.size ?? 0;
+      // Redis pub/sub does not expose remote subscription counts. In shared mode a zero
+      // here only means "nobody on this process", so always keep the publish path alive.
+      // This deliberately spends one small database read rather than dropping the first
+      // move after a player connects to another instance.
+      if (local === 0 && shared) return 1;
+      return local;
     },
 
     close() {
+      if (closed) return;
+      closed = true;
       clearInterval(heartbeat);
+      unrelay?.();
       for (const subscribers of rooms.values()) {
         for (const res of subscribers) { try { res.end(); } catch { /* already gone */ } }
       }

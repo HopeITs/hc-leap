@@ -153,3 +153,52 @@ test('the record pages instead of returning everything', async () => {
   assert.equal(last.results.length, 1);
   assert.equal(last.nextOffset, null);
 });
+
+test('standings do not depend on which directory page the viewer has loaded', async () => {
+  // The client holds one page of the directory. Seeding the table from that page ranked
+  // only whoever happened to be on it, so the standings changed as an administrator
+  // paged and a player on page three was simply missing.
+  const ana = await player('Ana');
+  const bilal = await player('Bilal');
+  await finishedGame(ana, bilal, 'w');
+  await finishedGame(ana, bilal, 'w');
+  await finishedGame(bilal, ana, 'w');
+
+  const body = await (await fetch(`${base}/program/chess/results`, { headers: { cookie: await cookieFor(ana) } })).json();
+
+  // Viewer A has both players loaded; viewer B has neither.
+  const loadedBoth = [
+    { id: ana, fullName: 'Ana Player', city: 'Aleppo', role: 'leader' },
+    { id: bilal, fullName: 'Bilal Player', city: 'Aleppo', role: 'leader' },
+  ] as unknown as LeaderProfile[];
+
+  const withProfiles = computePlayerRanks(loadedBoth, body.results);
+  const withNothingLoaded = computePlayerRanks([], body.results);
+
+  assert.equal(withNothingLoaded.length, 2, 'both competitors are ranked with no profiles loaded at all');
+  assert.deepEqual(
+    withNothingLoaded.map(entry => [entry.profileId, entry.rating, entry.wins, entry.rank]),
+    withProfiles.map(entry => [entry.profileId, entry.rating, entry.wins, entry.rank]),
+    'rank, rating and record are identical regardless of what the viewer has loaded');
+
+  // Names come from the match record when the profile is not loaded.
+  assert.equal(withNothingLoaded.find(entry => entry.profileId === ana)?.name, 'Ana Player');
+});
+
+test('someone who has never played is not invented into the standings', async () => {
+  const ana = await player('Ana');
+  const bilal = await player('Bilal');
+  const bystander = await player('Sara');
+  await finishedGame(ana, bilal, 'w');
+
+  const body = await (await fetch(`${base}/program/chess/results`, { headers: { cookie: await cookieFor(ana) } })).json();
+  const profiles = [
+    { id: ana, fullName: 'Ana Player' }, { id: bilal, fullName: 'Bilal Player' },
+    { id: bystander, fullName: 'Sara Player' },
+  ] as unknown as LeaderProfile[];
+
+  const ranks = computePlayerRanks(profiles, body.results);
+  assert.equal(ranks.length, 2);
+  assert.equal(ranks.find(entry => entry.profileId === bystander), undefined,
+    'a leaderboard lists competitors, not everyone who could have competed');
+});

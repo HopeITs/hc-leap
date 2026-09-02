@@ -16,55 +16,53 @@ import { LeaderProfile } from '../types';
 import { calculateProfileCompleteness } from '../utils/completeness';
 import { LeaderAvatar } from './GhostAvatar';
 import { normalizeGroupName, sortGroupNames } from '../utils/groupUtils';
+import type { DirectorySummary } from '../utils/profileApi';
 
 interface AdminDashboardProps {
   profiles: LeaderProfile[];
   groups: string[];
+  summary: DirectorySummary;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups, summary }) => {
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>('All');
 
   const normalizedGroups = sortGroupNames(Array.from(new Set(groups.map(normalizeGroupName).filter(Boolean))));
 
-  // Compute stats per group for Stacked / Grouped Bar Chart
-  const groupChartData = normalizedGroups.map((g) => {
-    const groupProfiles = profiles.filter((p) => (normalizeGroupName(p.group) || 'Unassigned') === g);
-    const approved = groupProfiles.filter(
-      (p) => p.status === 'Approved'
-    ).length;
-    const pending = groupProfiles.filter((p) => p.status === 'Pending Approval').length;
-    const rejected = groupProfiles.filter((p) => p.status === 'Rejected').length;
+  // Per-group figures come from the server, not from the profiles on screen.
+  // This chart describes the whole programme, and the tiles beside it always did; when
+  // it was computed from the visible page the two disagreed on the same screen.
+  const countsFor = (name: string) =>
+    summary.groupCounts[name] ?? { pending: 0, approved: 0, rejected: 0, total: 0 };
 
+  const groupChartData = normalizedGroups.map((g) => {
+    const counts = countsFor(g);
     return {
       groupName: g,
-      Approved: approved,
-      Pending: pending,
-      Rejected: rejected,
-      Total: groupProfiles.length,
+      Approved: counts.approved,
+      Pending: counts.pending,
+      Rejected: counts.rejected,
+      Total: counts.total,
     };
   });
 
-  // Include an "Unassigned" row if there are profiles with no group
-  const unassignedProfiles = profiles.filter((p) => !normalizeGroupName(p.group));
-  if (unassignedProfiles.length > 0 && !normalizedGroups.includes('Unassigned')) {
+  // Include an "Unassigned" row if anyone in the programme has no group
+  const unassigned = countsFor('Unassigned');
+  if (unassigned.total > 0 && !normalizedGroups.includes('Unassigned')) {
     groupChartData.push({
       groupName: 'Unassigned',
-      Approved: unassignedProfiles.filter(
-        (p) => p.status === 'Approved'
-      ).length,
-      Pending: unassignedProfiles.filter((p) => p.status === 'Pending Approval').length,
-      Rejected: unassignedProfiles.filter((p) => p.status === 'Rejected').length,
-      Total: unassignedProfiles.length,
+      Approved: unassigned.approved,
+      Pending: unassigned.pending,
+      Rejected: unassigned.rejected,
+      Total: unassigned.total,
     });
   }
 
   // Compute status pie data
-  const approvedCount = profiles.filter(
-    (p) => p.status === 'Approved'
-  ).length;
-  const pendingCount = profiles.filter((p) => p.status === 'Pending Approval').length;
-  const rejectedCount = profiles.filter((p) => p.status === 'Rejected').length;
+  const approvedCount = summary.statusCounts.approved;
+  const pendingCount = summary.statusCounts.pending;
+  const rejectedCount = summary.statusCounts.rejected;
+  const totalProfiles = approvedCount + pendingCount + rejectedCount;
 
   const statusPieData = [
     { name: 'Approved', value: approvedCount, color: '#10B981' },
@@ -110,7 +108,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <span className="text-[10px] uppercase font-bold text-[#778C8E] tracking-wider block">
               Total Roster Leaders
             </span>
-            <p className="text-3xl font-black text-[#073D55] mt-1 font-mono">{profiles.length}</p>
+            <p className="text-3xl font-black text-[#073D55] mt-1 font-mono">{totalProfiles}</p>
             <span className="text-[11px] font-semibold text-[#3AA5AF]">Across all cohorts</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-[#F4FAFC] border border-[#3AA5AF]/30 flex items-center justify-center text-[#073D55]">
@@ -125,7 +123,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             </span>
             <p className="text-3xl font-black text-emerald-900 mt-1 font-mono">{approvedCount}</p>
             <span className="text-[11px] font-semibold text-emerald-700">
-              {profiles.length > 0 ? Math.round((approvedCount / profiles.length) * 100) : 0}% of total roster
+              {totalProfiles > 0 ? Math.round((approvedCount / totalProfiles) * 100) : 0}% of total roster
             </span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
@@ -168,10 +166,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">bar_chart</span>
-                <span>Leaders Count by Group & Status</span>
+                <span>Participants by Group &amp; Status</span>
               </h3>
               <p className="text-xs text-[#778C8E]">
-                Distribution of Approved, Pending, and Rejected leaders per assigned group cohort.
+                Every participant in the programme, counted on the server — the same population as the totals above.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -187,7 +185,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                     {g}
                   </option>
                 ))}
-                {unassignedProfiles.length > 0 && <option value="Unassigned">Unassigned</option>}
+                {unassigned.total > 0 && <option value="Unassigned">Unassigned</option>}
               </select>
             </div>
           </div>
@@ -292,7 +290,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">location_city</span>
-                <span>Leaders per City Roster</span>
+                <span>Current Page by City</span>
               </h3>
               <p className="text-xs text-[#778C8E]">Geographic representation of registered leaders.</p>
             </div>
@@ -336,7 +334,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">school</span>
-                <span>Cohort Distribution</span>
+                <span>Current Page by Cohort</span>
               </h3>
               <p className="text-xs text-[#778C8E]">Leaders grouped by training program cohorts.</p>
             </div>
@@ -376,11 +374,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
               <span>
-                Roster Roster Detail ({selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
+                Current Page Detail ({selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
               </span>
             </h3>
             <p className="text-xs text-[#778C8E]">
-              Displaying {filteredProfiles.length} leader profile{filteredProfiles.length !== 1 ? 's' : ''}.
+              {/* This table lists the profiles currently loaded, which is one page of the
+                  directory rather than the whole programme. Saying "displaying 24" beside
+                  a chart reading 900 invited the reader to believe the roster was 24. */}
+              Showing {filteredProfiles.length} of {selectedGroupFilter === 'All'
+                ? summary.statusCounts.pending + summary.statusCounts.approved + summary.statusCounts.rejected
+                : countsFor(selectedGroupFilter).total} leader profile{filteredProfiles.length !== 1 ? 's' : ''}
+              {selectedGroupFilter === 'All' ? '' : ` in ${selectedGroupFilter}`}. Use the Leaders tab to search the full roster.
             </p>
           </div>
 

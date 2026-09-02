@@ -164,6 +164,24 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     console.error('attachment sweep failed',{name:error instanceof Error?error.name:'UnknownError'}));},60*60*1000);
   attachmentSweep.unref?.();
 
+  /**
+   * Resolves attendee ids to display names.
+   *
+   * An RSVP is stored as a profile id. The client used to translate those against the
+   * whole roster it held in memory; now that it holds one page, a lookup for anyone off
+   * that page failed and the interface printed the raw UUID at the reader. Names belong
+   * with the data that references them, so they are resolved here in one query.
+   */
+  const resolveRsvpNames=async(events:CalendarEvent[])=>{
+    const ids=new Set<string>();
+    for(const event of events)for(const id of event.rsvps??[])if(typeof id==='string')ids.add(id);
+    if(!ids.size)return {} as Record<string,string>;
+    const wanted=inList([...ids]);
+    const {rows}=await db.query<{id:string;name:string;surname:string}>(
+      `SELECT id,name,surname FROM accounts WHERE id IN ${wanted.clause}`,wanted.values);
+    return Object.fromEntries(rows.map(row=>[row.id,`${row.name} ${row.surname}`.trim()]));
+  };
+
   const run=(fn:(req:express.Request,res:express.Response,actor:AuthSession)=>Promise<unknown>)=>(req:express.Request,res:express.Response,next:express.NextFunction)=>{
     void approvedActor(db,req,production).then(actor=>fn(req,res,actor)).catch(next);
   };
@@ -189,7 +207,7 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     const events:CalendarEvent[]=[],initiatives:InitiativeItem[]=[];
     for(const row of page){const value={...parseJson<Record<string,unknown>>(row.data),id:row.id,publicationStatus:row.publication_status,revision:row.revision};if(row.kind==='event')events.push(value as unknown as CalendarEvent);else initiatives.push(value as unknown as InitiativeItem);}
     const total=await db.query<{n:number}>(`SELECT COUNT(*) AS n FROM program_entries WHERE ${scope}`,scopeValues);
-    res.json({events,initiatives,nextOffset:rows.length>query.limit?query.offset+query.limit:null,total:Number(total.rows[0]?.n??page.length)});
+    res.json({events,initiatives,rsvpNames:await resolveRsvpNames(events),nextOffset:rows.length>query.limit?query.offset+query.limit:null,total:Number(total.rows[0]?.n??page.length)});
   }));
   router.post('/entries',run(async(req,res,actor)=>{
     const input=z.discriminatedUnion('kind',[z.object({kind:z.literal('event'),entry:eventSchema}).strict(),z.object({kind:z.literal('initiative'),entry:initiativeSchema}).strict()]).parse(req.body);
@@ -211,7 +229,7 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     res.json({success:true});
   }));
   router.post('/events/:id/rsvp',run(async(req,res,actor)=>{
-    const updated=await db.transaction(async tx=>{const result=await tx.query<EntryRow>(`SELECT * FROM program_entries WHERE id=? AND kind='event' AND publication_status='published' FOR UPDATE`,[req.params.id]);const raw=result.rows[0];if(!raw)throw new HttpError(404,'Published event not found.');const row={...raw,data:parseJson<Record<string,unknown>>(raw.data)};const current=Array.isArray(row.data.rsvps)?(row.data.rsvps as unknown[]).filter(id=>typeof id==='string') as string[]:[];const next=current.includes(actor.profileId)?current.filter(id=>id!==actor.profileId):[...new Set([...current,actor.profileId])];await tx.query(`UPDATE program_entries SET data=JSON_SET(data,'$.rsvps',JSON_EXTRACT(?,'$')),revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[JSON.stringify(next),row.id]);await audit(tx,actor.profileId,'program.event.rsvp',row.id);return next;});res.json({rsvps:updated});
+    const updated=await db.transaction(async tx=>{const result=await tx.query<EntryRow>(`SELECT * FROM program_entries WHERE id=? AND kind='event' AND publication_status='published' FOR UPDATE`,[req.params.id]);const raw=result.rows[0];if(!raw)throw new HttpError(404,'Published event not found.');const row={...raw,data:parseJson<Record<string,unknown>>(raw.data)};const current=Array.isArray(row.data.rsvps)?(row.data.rsvps as unknown[]).filter(id=>typeof id==='string') as string[]:[];const next=current.includes(actor.profileId)?current.filter(id=>id!==actor.profileId):[...new Set([...current,actor.profileId])];await tx.query(`UPDATE program_entries SET data=JSON_SET(data,'$.rsvps',JSON_EXTRACT(?,'$')),revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[JSON.stringify(next),row.id]);await audit(tx,actor.profileId,'program.event.rsvp',row.id);return next;});res.json({rsvps:updated,rsvpNames:await resolveRsvpNames([{rsvps:updated} as CalendarEvent])});
   }));
   router.get('/settings',run(async(_req,res)=>{const {rows}=await db.query<{data:unknown;revision:number}>('SELECT data,revision FROM site_settings WHERE singleton_id=1');res.json({settings:rows[0]?parseJson<SiteSettings>(rows[0].data):null,revision:rows[0]?.revision??0});}));
   router.put('/settings',run(async(req,res,actor)=>{if(actor.role!=='master_admin')throw new HttpError(403,'Only the program administrator can change global settings.');const input=z.object({settings:settingsSchema,revision:z.number().int().min(0)}).strict().parse(req.body);const result=await db.transaction(async tx=>{const existing=await tx.query<{revision:number}>('SELECT revision FROM site_settings WHERE singleton_id=1 FOR UPDATE');const revision=existing.rows[0]?.revision??0;if(revision!==input.revision)throw new HttpError(409,'Settings changed elsewhere. Reload before saving.');if(revision===0)await tx.query('INSERT INTO site_settings(singleton_id,data) VALUES(1,?)',[JSON.stringify(input.settings)]);else await tx.query('UPDATE site_settings SET data=?,revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE singleton_id=1',[JSON.stringify(input.settings)]);await audit(tx,actor.profileId,'settings.update','1');return revision+1;});res.json({settings:input.settings,revision:result});}));

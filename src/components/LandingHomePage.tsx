@@ -11,6 +11,7 @@ import { ResilientImage } from './ResilientImage';
 
 interface LandingHomePageProps {
   profiles: LeaderProfile[];
+  approvedProfilesTotal?: number;
   siteSettings?: SiteSettings;
   onSelectProfile: (id: string) => void;
   onNavigateLobby: () => void;
@@ -28,6 +29,7 @@ interface CityLeaderItem {
 
 export const LandingHomePage: React.FC<LandingHomePageProps> = ({
   profiles,
+  approvedProfilesTotal,
   siteSettings,
   onSelectProfile,
   onNavigateLobby,
@@ -527,7 +529,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">
-                      {profiles.filter((p) => p.status === 'Approved').length}
+                      {approvedProfilesTotal ?? profiles.filter((p) => p.status === 'Approved').length}
                     </span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
                       {isAr ? 'قادة معتمدون' : 'Published Leaders'}

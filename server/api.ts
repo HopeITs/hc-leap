@@ -10,9 +10,15 @@ import { createSession, findSession, registerAccount, sessionFor, type AccountRo
 import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
 import { profileRoutes } from './profiles';
 import { programRoutes } from './program';
+import { localCluster, type Cluster } from './cluster';
+import { createChessStream, type ChessStream } from './chessStream';
 
-export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore; logger?: Logger }) {
+export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore; logger?: Logger; cluster?: Cluster; chessStream?: ChessStream }) {
   const api = express.Router();
+  // Rate limits are shared state. With the in-process default every ceiling is silently
+  // multiplied by the number of instances behind the balancer, and a restart forgets
+  // what anyone had spent. A single-instance deployment keeps exactly that default.
+  const cluster = options.cluster ?? localCluster();
   const cookieOptions = { httpOnly: true, secure: options.production, sameSite: 'strict' as const, path: '/', maxAge: 8 * 60 * 60 * 1000 };
   const setCookie = (res: Response, token: string) => res.cookie(cookieName(options.production), token, cookieOptions);
   const run = (operation: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => { void operation(req, res).catch(next); };
@@ -43,6 +49,7 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   };
   const perAccountLimit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false,
+    store: cluster.rateLimitStore('auth-account'),
     // Falling back to the IP keeps a body-less or malformed request from skipping the
     // limiter entirely, which would otherwise be a free bypass.
     keyGenerator: (req: Request) => { const id = authIdentifier(req); return id ? `id:${id}` : `ip:${ipKeyGenerator(req.ip ?? '')}`; },
@@ -50,6 +57,7 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   });
   const perHostLimit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false,
+    store: cluster.rateLimitStore('auth-host'),
     message: { error: 'Too many authentication attempts from this network. Please retry later.' },
   });
   const authLimit = [perAccountLimit, perHostLimit];
@@ -82,8 +90,9 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   // The directory is the heaviest endpoint in the system and was the only major one
   // with no limiter. The ceiling is generous enough for normal browsing and paging.
   api.use('/profiles', rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: 'draft-8', legacyHeaders: false,
+    store: cluster.rateLimitStore('profiles'),
     message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production, options.storage));
-  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage));
+  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,store:cluster.rateLimitStore('program'),message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage, options.chessStream ?? createChessStream(cluster.shared ? cluster : undefined)));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
   api.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
     const requestId = req.requestId;

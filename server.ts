@@ -7,6 +7,8 @@ import { openDatabase } from './server/database';
 import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
 import { resolveStorageDir, createBlobStore } from './server/blobStore';
+import { openCluster } from './server/cluster';
+import { createChessStream, type ChessStream } from './server/chessStream';
 
 async function startServer() {
   const app = express();
@@ -37,10 +39,23 @@ async function startServer() {
   if (!databaseUrl) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
   if (!production || process.env.MIGRATE_ON_START === 'true') await runMigrations(databaseUrl);
   const db = await openDatabase({ url: databaseUrl });
+  let cluster: Awaited<ReturnType<typeof openCluster>> | undefined;
+  let chessStream: ChessStream | undefined;
   try {
-  app.disable('x-powered-by');
-  app.use(securityHeaders(production));
-  app.use('/api', createApi(db, { production, origin, storage }));
+    // Rate limits and the chess event stream are shared state. Without REDIS_URL they are
+    // process-local, which is correct for one instance and silently wrong for two, so the
+    // mode is logged rather than assumed. Connecting fails loudly instead of falling back:
+    // a deployment that thinks it is clustered and is not has limits multiplied by the
+    // instance count and boards that freeze for whichever player landed elsewhere.
+    cluster = await openCluster(process.env.REDIS_URL, origin);
+    chessStream = createChessStream(cluster.shared ? cluster : undefined);
+    // Do not accept traffic until Redis pub/sub is actually listening. Otherwise a move
+    // during the startup window can commit successfully without reaching the other player.
+    await chessStream.ready();
+    console.log(JSON.stringify({ event: 'server.cluster', mode: cluster.describe() }));
+    app.disable('x-powered-by');
+    app.use(securityHeaders(production));
+    app.use('/api', createApi(db, { production, origin, storage, cluster, chessStream }));
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== 'production') {
@@ -57,6 +72,12 @@ async function startServer() {
   const server = app.listen(PORT, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
     console.log(`Server running on port ${PORT}`);
   });
+  let resourceClose: Promise<void> | undefined;
+  const closeResources = () => resourceClose ??= (async () => {
+    chessStream?.close();
+    await cluster?.close();
+    await db.close();
+  })();
   // A port collision must fail loudly: a stale process left bound to this port would
   // otherwise keep answering, and anyone testing the site would be testing the ghost.
   server.on('error', (error: NodeJS.ErrnoException) => {
@@ -65,7 +86,7 @@ async function startServer() {
     } else {
       console.error('Server failed to start:', error.message);
     }
-    void db.close().finally(() => process.exit(1));
+    void closeResources().finally(() => process.exit(1));
   });
   server.requestTimeout=30_000;
   server.headersTimeout=35_000;
@@ -73,12 +94,17 @@ async function startServer() {
   let shuttingDown=false;
   const shutdown = () => {
     if(shuttingDown)return;shuttingDown=true;
-    server.close(() => { void db.close().finally(() => process.exit(0)); });
-    setTimeout(()=>{server.closeAllConnections();void db.close().finally(()=>process.exit(1));},15_000).unref();
+    // End SSE responses before draining HTTP; otherwise those intentionally long-lived
+    // connections force every graceful shutdown into the 15-second timeout.
+    chessStream?.close();
+    server.close(() => { void closeResources().finally(() => process.exit(0)); });
+    setTimeout(()=>{server.closeAllConnections();void closeResources().finally(()=>process.exit(1));},15_000).unref();
   };
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);
   } catch (error) {
+    chessStream?.close();
+    await cluster?.close();
     await db.close();
     throw error;
   }
@@ -88,4 +114,3 @@ startServer().catch((err) => {
   console.error('Failed to start server:', err);
   process.exit(1);
 });
-

@@ -77,7 +77,17 @@ export function clearPracticeMatches() {
 }
 
 /**
- * Compute ranks and leaderboard for all profiles
+ * Builds the standings from a set of finished games.
+ *
+ * Seeded from the *matches*, not from the profile list. The client holds one page of the
+ * directory now, so seeding from profiles ranked only whoever happened to be on that
+ * page: the table changed as an administrator paged through the roster, and a player on
+ * page three was simply absent from the standings. Every competitor named in a match is
+ * ranked; `profiles` only enriches a row with a photo, city and role when that person
+ * happens to be loaded.
+ *
+ * Someone who has never played is therefore not listed. That is what a leaderboard is,
+ * and it is the only definition that stays the same for every viewer.
  */
 export function computePlayerRanks(
   profiles: LeaderProfile[],
@@ -85,11 +95,11 @@ export function computePlayerRanks(
 ): ChessPlayerRank[] {
   const matches = matchResults || getStoredMatchResults(profiles);
 
-  // Base map of stats per profile
+  // Base map of stats per competitor
   const statsMap: Record<
     string,
     {
-      profile: LeaderProfile;
+      profile: Partial<LeaderProfile> & { id: string };
       rating: number;
       wins: number;
       losses: number;
@@ -101,9 +111,21 @@ export function computePlayerRanks(
   > = {};
 
   // A provisional baseline is not an achievement; all results start at zero.
-  profiles.forEach(p => {
-    statsMap[p.id] = { profile:p, rating:1200, wins:0, losses:0, draws:0, totalGames:0, streak:0, lastPlayedDate:'' };
-  });
+  const byId = new Map(profiles.map(profile => [profile.id, profile]));
+  const ensure = (id: string, fallbackName?: string) => {
+    const existing = statsMap[id];
+    if (existing) {
+      // A profile that loaded after the entry was created still gets to enrich it.
+      const loaded = byId.get(id);
+      if (loaded) existing.profile = loaded;
+      return existing;
+    }
+    const loaded = byId.get(id);
+    return statsMap[id] = {
+      profile: loaded ?? { id, fullName: fallbackName || 'Participant' },
+      rating: 1200, wins: 0, losses: 0, draws: 0, totalGames: 0, streak: 0, lastPlayedDate: '',
+    };
+  };
 
   // Apply actual recorded matches
   const unique = new Map(matches.filter(isRecordedMatch).map(match => [match.id,match]));
@@ -111,7 +133,8 @@ export function computePlayerRanks(
     const wId = m.whitePlayer?.id;
     const bId = m.blackPlayer?.id;
 
-    if (wId && statsMap[wId]) {
+    if (wId) {
+      ensure(wId, m.whitePlayer?.name);
       statsMap[wId].totalGames += 1;
       statsMap[wId].lastPlayedDate = m.date;
       if (m.winner === 'w') {
@@ -129,7 +152,8 @@ export function computePlayerRanks(
       }
     }
 
-    if (bId && statsMap[bId]) {
+    if (bId) {
+      ensure(bId, m.blackPlayer?.name);
       statsMap[bId].totalGames += 1;
       statsMap[bId].lastPlayedDate = m.date;
       if (m.winner === 'b') {
@@ -154,9 +178,9 @@ export function computePlayerRanks(
     return {
       rank: 0,
       profileId: entry.profile.id,
-      name: entry.profile.fullName || 'Leader',
+      name: entry.profile.fullName || 'Participant',
       role: entry.profile.role,
-      city: entry.profile.city || 'Aleppo',
+      city: entry.profile.city || '',
       photo: entry.profile.photo,
       gender: entry.profile.gender,
       rating: Math.round(entry.rating),

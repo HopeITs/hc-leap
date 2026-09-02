@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { LeaderProfile } from '../../types';
 import {
   ChessGameInvitation,
@@ -8,6 +8,7 @@ import {
   ChessGameMode,
 } from '../../types/chess';
 import { CHESS_PUZZLES_DATA, getSolvedPuzzleIds } from '../../utils/chessPuzzles';
+import { fetchProfile, fetchProfilePage } from '../../utils/profileApi';
 import { ChessPuzzleSolver } from './ChessPuzzleSolver';
 import { LeaderAvatar } from '../GhostAvatar';
 import { useLanguage } from '../../context/LanguageContext';
@@ -52,13 +53,69 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
   const [puzzleFilter, setPuzzleFilter] = useState<string>('all');
 
   // Direct challenge creator state
-  const [targetLeaderId, setTargetLeaderId] = useState<string>(profiles[1]?.id || profiles[0]?.id || '');
+  // Starts on the open lobby table rather than on whoever happened to be second in the
+  // loaded page, which was an arbitrary person to have pre-selected as an opponent.
+  const [targetLeaderId, setTargetLeaderId] = useState<string>('public');
   const [challengeTimeControl, setChallengeTimeControl] = useState<ChessTimeControl>('5m');
   const [challengeColor, setChallengeColor] = useState<'white' | 'black' | 'random'>('random');
   const [challengeSuccessMsg, setChallengeSuccessMsg] = useState<string | null>(null);
 
   const currentUserProfile = profiles.find((p) => p.id === currentUserId);
+
+  // The opponent list is searched on the server. Built from `profiles` it offered only
+  // the directory page the app happened to be holding, so most of the programme could
+  // not be challenged at all — and which people those were depended on where an
+  // administrator had last paged to.
+  const [opponentQuery, setOpponentQuery] = useState('');
+  const [opponents, setOpponents] = useState<LeaderProfile[]>([]);
+  const [opponentsTotal, setOpponentsTotal] = useState(0);
+  const [opponentsError, setOpponentsError] = useState<string | null>(null);
+  const [pinnedOpponent, setPinnedOpponent] = useState<LeaderProfile | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timeout = window.setTimeout(() => {
+      void fetchProfilePage({ status: 'Approved', q: opponentQuery.trim() || undefined, limit: 50 })
+        .then(page => {
+          if (cancelled) return;
+          setOpponents(page.profiles.filter(profile => profile.id !== currentUserId));
+          setOpponentsTotal(Math.max(0, page.total - 1));
+          setOpponentsError(null);
+        })
+        .catch(error => { if (!cancelled) setOpponentsError(error instanceof Error ? error.message : 'Participants could not be loaded.'); });
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timeout); };
+  }, [opponentQuery, currentUserId]);
   useEffect(()=>{if(preferredTargetId)setTargetLeaderId(preferredTargetId);},[preferredTargetId]);
+
+  /**
+   * The participant chosen from the standings, kept in the list regardless of the search.
+   *
+   * "Challenge" on the leaderboard names someone who is very unlikely to be in the
+   * current search results — the standings cover the programme, the search covers a
+   * page. Pinning them keeps the control showing the person the user actually picked.
+   */
+  useEffect(() => {
+    if (!preferredTargetId || preferredTargetId === 'public') { setPinnedOpponent(null); return; }
+    let cancelled = false;
+    void fetchProfile(preferredTargetId)
+      .then(profile => { if (!cancelled) setPinnedOpponent(profile); })
+      .catch(() => { if (!cancelled) setPinnedOpponent(null); });
+    return () => { cancelled = true; };
+  }, [preferredTargetId]);
+
+  // Options are the search results plus any pinned participant, never duplicated.
+  const opponentOptions = useMemo(() => {
+    if (!pinnedOpponent || pinnedOpponent.id === currentUserId) return opponents;
+    return [pinnedOpponent, ...opponents.filter(profile => profile.id !== pinnedOpponent.id)];
+  }, [opponents, pinnedOpponent, currentUserId]);
+
+  // A search that no longer contains the selected participant would otherwise leave the
+  // control showing one name while holding another id.
+  useEffect(() => {
+    if (targetLeaderId === 'public' || targetLeaderId === '') return;
+    if (!opponentOptions.some(profile => profile.id === targetLeaderId)) setTargetLeaderId('public');
+  }, [opponentOptions, targetLeaderId]);
 
   useEffect(() => {
     const handleSync = () => {
@@ -76,7 +133,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
       return;
     }
 
-    const targetLeader = profiles.find((p) => p.id === targetLeaderId);
+    const targetLeader = opponentOptions.find((p) => p.id === targetLeaderId) ?? profiles.find((p) => p.id === targetLeaderId);
     if(!targetLeader||!onSendChallenge){setChallengeSuccessMsg(isAr?'اختر قائداً صالحاً.':'Choose a valid participant.');return;}
     try{await onSendChallenge(targetLeader.id,challengeTimeControl,challengeColor);setChallengeSuccessMsg(isAr?`تم إرسال التحدي بنجاح إلى ${targetLeader.fullName}!`:`Challenge sent successfully to ${targetLeader.fullName}!`);}catch(error){setChallengeSuccessMsg(error instanceof Error?error.message:'Challenge was not sent.');}
 
@@ -319,20 +376,35 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 <label className="block font-bold text-slate-700 mb-1.5">
                   {isAr ? 'اختر القائد المنافس:' : 'Select Opponent:'}
                 </label>
+                <input
+                  type="search"
+                  value={opponentQuery}
+                  onChange={(e) => setOpponentQuery(e.target.value)}
+                  placeholder={isAr ? 'ابحث بالاسم أو اسم المستخدم…' : 'Search by name or username…'}
+                  aria-label={isAr ? 'ابحث عن منافس' : 'Search for an opponent'}
+                  className="w-full mb-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3AA5AF]"
+                />
                 <select
                   value={targetLeaderId}
                   onChange={(e) => setTargetLeaderId(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#073D55]"
                 >
                   <option value="public">{isAr ? '🌐 طاولة مفتوحة للجميع في البهو' : '🌐 Open Lobby Table (Public)'}</option>
-                  {profiles
-                    .filter((p) => p.id !== currentUserId)
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.fullName} - {p.role} ({p.city})
-                      </option>
-                    ))}
+                  {opponentOptions.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.fullName} - {p.role} ({p.city})
+                    </option>
+                  ))}
                 </select>
+                <p className="mt-1 text-[11px] text-slate-500" role="status">
+                  {opponentsError
+                    ? opponentsError
+                    : opponentsTotal > opponents.length
+                      ? (isAr
+                        ? `عرض ${opponentOptions.length} من ${opponentsTotal} مشاركاً. اكتب للبحث عن شخص محدد.`
+                        : `Showing ${opponents.length} of ${opponentsTotal} participants. Type to find someone specific.`)
+                      : (isAr ? `${opponentOptions.length} مشارك متاح` : `${opponentOptions.length} participants available`)}
+                </p>
               </div>
 
               {/* Time Control */}

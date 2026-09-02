@@ -44,7 +44,7 @@ after(async () => {
 beforeEach(async () => { await truncateAll(db); });
 
 async function account(options: {
-  name: string; surname: string; city?: string; role?: string; status?: string; photo?: string;
+  name: string; surname: string; city?: string; role?: string; status?: string; photo?: string; group?: string;
 }) {
   const id = randomUUID();
   const city = options.city ?? 'Aleppo';
@@ -55,7 +55,7 @@ async function account(options: {
     [id, `${id}@example.invalid`, id.slice(0, 20), 'h', options.name, options.surname, role, city, status, false]);
   await db.query('INSERT INTO profiles(id,data) VALUES (?,?)',
     [id, JSON.stringify({ id, name: options.name, surname: options.surname,
-      fullName: `${options.name} ${options.surname}`, city, role, status, photo: options.photo ?? '', group: '' })]);
+      fullName: `${options.name} ${options.surname}`, city, role, status, photo: options.photo ?? '', group: options.group ?? '' })]);
   return id;
 }
 
@@ -76,11 +76,40 @@ test('the directory reports a total, so a caller can page deliberately', async (
   assert.equal(first.total, 8, 'total counts every visible profile, not just this page');
   assert.equal(first.limit, 3);
   assert.equal(first.nextOffset, 3);
+  assert.equal(first.offset, 0);
+  assert.equal(first.summary.statusCounts.approved, 8,
+    'summary counts are truthful without downloading the other pages');
+  assert.deepEqual(first.summary.cities, ['Aleppo']);
 
   const last = await (await get('/profiles?limit=3&offset=6', cookie)).json();
   assert.equal(last.profiles.length, 2);
   assert.equal(last.nextOffset, null, 'the final page reports no continuation');
+  assert.equal(last.offset, 6);
   assert.equal(last.total, 8, 'the total is stable across pages');
+});
+
+test('group and compound role filters are applied before paging', async () => {
+  const admin = await account({ name: 'Master', surname: 'Admin', role: 'master_admin' });
+  await account({ name: 'Group', surname: 'One', group: 'G01' });
+  await account({ name: 'Group', surname: 'Two', group: 'G02' });
+  await account({ name: 'System', surname: 'Admin', role: 'system_admin', group: 'G01' });
+  await account({ name: 'Visitor', surname: 'One', role: 'guest', group: 'G01' });
+  await account({ name: 'Volunteer', surname: 'One', role: 'volunteer', group: 'G02' });
+  const cookie = await cookieFor(admin);
+
+  const group = await (await get('/profiles?group=G01', cookie)).json();
+  assert.equal(group.total, 3);
+  assert.ok(group.profiles.every((profile: { group: string }) => profile.group === 'G01'));
+  assert.deepEqual(group.summary.groups, ['G01', 'G02'],
+    'filter options describe the visible roster, not only the current filtered page');
+
+  const admins = await (await get('/profiles?roleGroup=admins', cookie)).json();
+  assert.equal(admins.total, 2);
+  assert.ok(admins.profiles.every((profile: { role: string }) => ['master_admin', 'system_admin'].includes(profile.role)));
+
+  const volunteers = await (await get('/profiles?roleGroup=volunteers', cookie)).json();
+  assert.equal(volunteers.total, 2);
+  assert.ok(volunteers.profiles.every((profile: { role: string }) => ['volunteer', 'guest'].includes(profile.role)));
 });
 
 test('search and filters run on the server and never widen visibility', async () => {

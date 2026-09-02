@@ -113,6 +113,8 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     city: citySchema.optional(),
     status: z.enum(['Pending Approval', 'Approved', 'Rejected']).optional(),
     role: z.enum(['master_admin', 'system_admin', 'leader', 'trainer', 'volunteer', 'guest']).optional(),
+    roleGroup: z.enum(['admins', 'volunteers']).optional(),
+    group: z.string().trim().min(1).max(40).optional(),
   }).strict();
 
   router.get('/', run(async (req, res, actor) => {
@@ -129,6 +131,12 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     if (query.city) { filters.push('a.city = ?'); filterValues.push(query.city); }
     if (query.status) { filters.push('a.status = ?'); filterValues.push(query.status); }
     if (query.role) { filters.push('a.role = ?'); filterValues.push(query.role); }
+    if (query.roleGroup === 'admins') filters.push("a.role IN ('master_admin','system_admin')");
+    if (query.roleGroup === 'volunteers') filters.push("a.role IN ('volunteer','guest')");
+    if (query.group) {
+      filters.push("JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.group')) = ?");
+      filterValues.push(query.group);
+    }
     if (query.q) {
       // Matched against the account columns, which are kept in step with the document on
       // every save, so the search never has to open a JSON blob. LIKE parameters are
@@ -148,14 +156,71 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
        ORDER BY p.id LIMIT ? OFFSET ?`,
       [...whereValues, query.limit + 1, query.offset]);
     const page = rows.slice(0, query.limit);
-    const total = await db.query<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id = p.id WHERE ${where}`, whereValues);
+    // Summary data is scoped by authorization but deliberately not by the current page's
+    // filters. The client can render truthful totals and complete filter options without
+    // downloading every profile document just to count it.
+    const [total, statuses, roles, cities, groups, groupStatuses] = await Promise.all([
+      db.query<{ n: number }>(
+        `SELECT COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id = p.id WHERE ${where}`, whereValues),
+      db.query<{ status: string; n: number }>(
+        `SELECT a.status,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.status`, scopeValues),
+      db.query<{ role: string; n: number }>(
+        `SELECT a.role,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.role`, scopeValues),
+      db.query<{ city: string }>(
+        `SELECT DISTINCT a.city FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} ORDER BY a.city`, scopeValues),
+      db.query<{ group_name: string | null }>(
+        `SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.group')) AS group_name
+         FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope}
+         HAVING group_name IS NOT NULL AND group_name <> '' ORDER BY group_name`, scopeValues),
+      // The administration dashboard charts participants per group by status. Counted
+      // here for the same reason as the totals above: computed from a page it described
+      // 24 people while the tiles beside it described the whole programme, so the chart
+      // and the numbers next to it disagreed.
+      db.query<{ group_name: string | null; status: string; n: number }>(
+        `SELECT JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.group')) AS group_name,a.status,COUNT(*) AS n
+         FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope}
+         GROUP BY group_name,a.status`, scopeValues),
+    ]);
+
+    const statusCounts = Object.fromEntries(statuses.rows.map(entry => [entry.status, Number(entry.n)]));
+    const roleCounts = Object.fromEntries(roles.rows.map(entry => [entry.role, Number(entry.n)]));
+    // An absent or empty group is reported under a single 'Unassigned' key rather than
+    // being dropped, so the chart's rows add up to the programme total.
+    const groupCounts: Record<string, { pending: number; approved: number; rejected: number; total: number }> = {};
+    for (const entry of groupStatuses.rows) {
+      const key = (entry.group_name ?? '').trim() || 'Unassigned';
+      const bucket = groupCounts[key] ??= { pending: 0, approved: 0, rejected: 0, total: 0 };
+      const count = Number(entry.n);
+      if (entry.status === 'Pending Approval') bucket.pending += count;
+      else if (entry.status === 'Approved') bucket.approved += count;
+      else if (entry.status === 'Rejected') bucket.rejected += count;
+      bucket.total += count;
+    }
 
     res.json({
       profiles: page.map(row => present({ ...row, data: parseJson(row.data) }, actor)),
       nextOffset: rows.length > query.limit ? query.offset + query.limit : null,
+      offset: query.offset,
       total: Number(total.rows[0]?.n ?? page.length),
       limit: query.limit,
+      summary: {
+        statusCounts: {
+          pending: statusCounts['Pending Approval'] ?? 0,
+          approved: statusCounts.Approved ?? 0,
+          rejected: statusCounts.Rejected ?? 0,
+        },
+        roleCounts: {
+          master_admin: roleCounts.master_admin ?? 0,
+          system_admin: roleCounts.system_admin ?? 0,
+          leader: roleCounts.leader ?? 0,
+          trainer: roleCounts.trainer ?? 0,
+          volunteer: roleCounts.volunteer ?? 0,
+          guest: roleCounts.guest ?? 0,
+        },
+        cities: cities.rows.map(entry => entry.city),
+        groups: groups.rows.map(entry => entry.group_name).filter((value): value is string => Boolean(value)),
+        groupCounts,
+      },
     });
   }));
   router.get('/:id/photo', run(async (req, res, actor) => {

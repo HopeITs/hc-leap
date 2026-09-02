@@ -18,6 +18,7 @@ interface NavbarProps {
   setActiveTab: (tab: ViewTab) => void;
   activeProfile: LeaderProfile | null;
   profiles: LeaderProfile[];
+  pendingProfilesCount?: number;
   isAdmin: boolean;
   onSelectProfile: (id: string) => void;
   userRole?: UserRole;
@@ -38,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   activeProfile,
   profiles,
+  pendingProfilesCount,
   isAdmin,
   onSelectProfile,
   userRole = 'guest',
@@ -75,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const profileRoleDef = activeProfile ? getRoleDefinition(activeProfile.role || 'leader') : null;
   const showCompletion = activeProfile ? doesRoleHaveCompletionPercentage(activeProfile.role || 'leader') : false;
   const completionPct = activeProfile ? (activeProfile.completionPercentage || 0) : 0;
-  const pendingCount = profiles.filter((p) => p.status === 'Pending Approval').length;
+  const pendingCount = pendingProfilesCount ?? profiles.filter((p) => p.status === 'Pending Approval').length;
   const hasAdminAccess = approvedActor && (isAnyAdmin(userRole) || isAdmin);
 
   // Visit pass notifications
