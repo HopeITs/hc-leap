@@ -57,35 +57,34 @@ These were judgement calls, not spec requirements. Each is reversible; each is r
 XAMPP Apache instance sitting in front of it. Found while choosing a storage directory for
 Phase 3.
 
-The project lives inside , Apache 2.4 is bound to  and
- — every interface, not loopback — with  and
-. Every file in the repository was readable over the network:
+The project lives inside `C:/xampp/htdocs`. Apache 2.4 is bound to `0.0.0.0:80` and
+`0.0.0.0:443` — every interface, not loopback — with `DocumentRoot "C:/xampp/htdocs"` and
+`AllowOverride All`. Every file in the repository was readable over the network:
 
 | Path | Before | After |
 |---|---|---|
-|  | 200, full body including  with the plaintext password | 403 |
-|  | 200, browsable directory listing | 403 |
-|  | 200, server source | 403 |
-|  | 200 | 403 |
+| `/Leap%20Profile/.env` | 200, full body including `DATABASE_URL` with the plaintext password | 403 |
+| `/Leap%20Profile/.data/` | 200, browsable directory listing | 403 |
+| `/Leap%20Profile/server/security.ts` | 200, server source | 403 |
+| `/Leap%20Profile/` | 200 | 403 |
 
 Anyone on the same LAN or wifi could read the database credentials from a URL.
 
-**Mitigated** by a repository  denying everything, verified by re-probing each path.
-Apache honours it because  is set for the document root.
+**Mitigated** by a repository `.htaccess` denying everything, verified by re-probing each
+path. Apache honours it because `AllowOverride All` is set for the document root.
 
 **This is defence in depth, not the fix.** Three things remain, and they are the owner's to do:
 
-1. **Rotate the  password.** It was network-readable for an unknown period. Run
-    with a new  and update .
-2. **Stop Apache serving this directory**, or move the project out of  entirely. The
-   application is served by Node, never by Apache; Apache has no reason to see these files.
-   A  protects only as long as  stays permissive.
-3. **Bind Apache to loopback** if it is only used for local development, rather than
-   .
+1. **Rotate the `leap_app` password.** It was network-readable for an unknown period. Re-run
+   `scripts/setup-local-database.cjs` with a new `LEAP_APP_PASSWORD`, then update `.env`.
+2. **Stop Apache serving this directory**, or move the project out of `htdocs` entirely. The
+   application is served by Node, never by Apache, so Apache has no reason to see these files.
+   A `.htaccess` protects only as long as `AllowOverride` stays permissive.
+3. **Bind Apache to loopback** if it is only used for local development, rather than `0.0.0.0`.
 
 **Consequence for Phase 3:** no attachment or photo storage directory may live inside the
-repository or anywhere under .  must point outside the document
-root, and the blob store must refuse to start if it does not.
+repository or anywhere under `htdocs`. `LEAP_STORAGE_DIR` must point outside the document
+root, and the blob store must refuse to start when it does not.
 
 ---
 
