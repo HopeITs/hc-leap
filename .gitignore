@@ -7,3 +7,4 @@ coverage/
 .env*
 !.env.example
 .data/
+.leap_app_password.txt
