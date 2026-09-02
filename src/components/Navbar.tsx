@@ -119,9 +119,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <LeapLogoSvg className="w-6 h-6 sm:w-7 sm:h-7 text-[#073D55]" fill="#073D55" />
           </div>
           <div className="flex flex-col min-w-0">
-            <h1 className="text-sm sm:text-base md:text-xl font-bold tracking-wider text-white leading-tight font-['Cinzel'] uppercase truncate">
+            {/* The wordmark, not the page heading: it repeats on every page, so making it
+                an <h1> gave each page two and left no single answer to "what is this
+                page". The document heading belongs to the view being shown. */}
+            <span className="text-sm sm:text-base md:text-xl font-bold tracking-normal sm:tracking-wider text-white leading-tight font-['Cinzel'] uppercase truncate">
               {language === 'ar' ? 'برنامج LEAP' : 'LEADERSHIP PROFILES'}
-            </h1>
+            </span>
             <span className="text-[9px] sm:text-[10px] uppercase font-semibold tracking-widest text-[#C0C0C0] mt-0.5 truncate">
               {language === 'ar' ? 'مركز رجاء المسيحي' : 'Christian Hope Center'}
             </span>
@@ -722,7 +725,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
       {/* Mobile Bar Links */}
-      <div className="lg:hidden flex justify-around border-t border-[#3AA5AF]/30 pt-2.5 mt-2 text-[11px] font-bold uppercase tracking-wider text-[#C0C0C0]">
+      <div className="lg:hidden flex flex-wrap justify-center gap-x-4 gap-y-1.5 border-t border-[#3AA5AF]/30 pt-2.5 mt-2 text-[11px] font-bold uppercase tracking-wider text-[#C0C0C0]">
         <button
           onClick={() => setActiveTab('home')}
           className={activeTab === 'home' ? 'text-[#3AA5AF] underline font-extrabold' : ''}

@@ -176,6 +176,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({ onNavi
                 <input
                   type="email"
                   required
+                  aria-label={isAr ? 'البريد الإلكتروني للاشتراك' : 'Email address for updates'}
                   placeholder={isAr ? 'أدخل بريدك الإلكتروني...' : 'Enter your email address...'}
                   value={notifyEmail}
                   onChange={(e) => setNotifyEmail(e.target.value)}

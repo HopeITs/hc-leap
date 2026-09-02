@@ -140,9 +140,11 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-xl font-bold">admin_panel_settings</span>
               </div>
               <div>
-                <h4 className="font-bold text-sm font-['Cinzel']">
+                {/* A banner under the page title, so h2: an h4 here jumped the heading
+                    level from 1 to 4 and broke heading navigation. */}
+                <h2 className="font-bold text-sm font-['Cinzel']">
                   {pendingCount} {language === 'ar' ? 'تسجيل بانتظار موافقة المسؤول' : 'Registration(s) Pending Admin Approval'}
-                </h4>
+                </h2>
                 <p className="text-xs text-amber-800">
                   {language === 'ar' ? 'تتطلب التسجيلات الجديدة مراجعة المسؤول قبل النشر.' : 'First-time sign-up registrations require administrator review before publication.'}
                 </p>
@@ -241,6 +243,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label={isAr ? 'ابحث في سجل القادة' : 'Search the leaders roster'}
                   placeholder={isAr ? 'ابحث بالاسم، البريد، أو التخصص...' : 'Search by name, email, or skill...'}
                   className="w-full pl-9 pr-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-medium"
                 />
@@ -249,6 +252,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               {/* Filter by Governorate */}
               <div className="relative">
                 <select
+                  aria-label={isAr ? 'تصفية حسب المحافظة' : 'Filter by governorate'}
                   value={selectedGovernorate}
                   onChange={(e) => setSelectedGovernorate(e.target.value)}
                   className="w-full px-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-semibold cursor-pointer"
@@ -265,6 +269,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               {/* Filter by Group */}
               <div className="relative">
                 <select
+                  aria-label={isAr ? 'تصفية حسب المجموعة القيادية' : 'Filter by leadership group'}
                   value={selectedGroup}
                   onChange={(e) => setSelectedGroup(e.target.value)}
                   className="w-full px-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-semibold cursor-pointer"

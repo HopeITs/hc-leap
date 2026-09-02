@@ -401,6 +401,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             </span>
             <input
               type="text"
+              aria-label={isAr ? 'ابحث في الفعاليات والمبادرات' : 'Search events and initiatives'}
               placeholder={isAr ? 'البحث عن الفعاليات، المبادرات، القادة، أو المدن...' : 'Search events, initiatives, leaders, or locations...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -426,6 +427,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               City:
             </span>
             <select
+              aria-label={isAr ? 'تصفية حسب المدينة' : 'Filter by city'}
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"
@@ -447,6 +449,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               Category:
             </span>
             <select
+              aria-label={isAr ? 'تصفية حسب الفئة' : 'Filter by category'}
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"
@@ -469,6 +472,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               Status:
             </span>
             <select
+              aria-label={isAr ? 'تصفية حسب الحالة' : 'Filter by status'}
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"

@@ -164,10 +164,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="lg:col-span-2 bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#073D55]/10">
             <div>
-              <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
+              <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">bar_chart</span>
                 <span>Participants by Group &amp; Status</span>
-              </h3>
+              </h2>
               <p className="text-xs text-[#778C8E]">
                 Every participant in the programme, counted on the server — the same population as the totals above.
               </p>
@@ -175,6 +175,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold text-[#778C8E] uppercase">Filter Group:</span>
               <select
+                aria-label="Filter the chart and roster by group"
                 value={selectedGroupFilter}
                 onChange={(e) => setSelectedGroupFilter(e.target.value)}
                 className="text-xs font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#3AA5AF]"
@@ -190,9 +191,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             </div>
           </div>
 
-          <div className="h-72 w-full pt-2">
+          {/* Recharts renders a focusable SVG with no accessible name, so a keyboard user
+              lands on an unlabelled graphic. Naming the wrapper and describing the figures
+              in words gives a screen reader the same information the chart shows. */}
+          <div className="h-72 w-full pt-2" role="img" aria-label={`Participants by group and status. ${groupChartData.map(row => `${row.groupName}: ${row.Total} total, ${row.Approved} approved, ${row.Pending} pending, ${row.Rejected} rejected`).join('. ')}.`}>
             <ResponsiveContainer width="100%" height="100%">
+              {/* See the note on tabIndex below: the wrapper is the accessible route. */}
               <BarChart
+                tabIndex={-1}
                 data={groupChartData}
                 margin={{ top: 10, right: 30, left: 0, bottom: 10 }}
               >
@@ -233,19 +239,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         {/* Chart 2: Leader Status Overall Breakdown (Pie Chart) */}
         <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
           <div className="pb-3 border-b border-[#073D55]/10">
-            <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
+            <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">pie_chart</span>
               <span>Overall Status Roster</span>
-            </h3>
+            </h2>
             <p className="text-xs text-[#778C8E]">
               Total ratio of verified vs pending Applications.
             </p>
           </div>
 
-          <div className="h-64 w-full flex items-center justify-center">
+          <div className="h-64 w-full flex items-center justify-center" role="img" aria-label={`Roster by status. ${statusPieData.map(slice => `${slice.name}: ${slice.value}`).join('. ')}.`}>
             {statusPieData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
+                <PieChart tabIndex={-1}>
                   <Pie
                     data={statusPieData}
                     cx="50%"
@@ -288,10 +294,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
           <div className="pb-3 border-b border-[#073D55]/10 flex items-center justify-between">
             <div>
-              <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
+              <h2 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">location_city</span>
                 <span>Current Page by City</span>
-              </h3>
+              </h2>
               <p className="text-xs text-[#778C8E]">Geographic representation of registered leaders.</p>
             </div>
             <span className="text-xs font-mono font-bold text-[#3AA5AF] bg-[#F4FAFC] px-2.5 py-1 rounded-lg border border-[#073D55]/10">
@@ -299,9 +305,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             </span>
           </div>
 
-          <div className="h-64 w-full pt-2">
+          <div className="h-64 w-full pt-2" role="img" aria-label={`Loaded profiles by city. ${cityChartData.map(row => `${row.city}: ${row.count}`).join('. ')}.`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
+                tabIndex={-1}
                 layout="vertical"
                 data={cityChartData}
                 margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
@@ -332,10 +339,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
           <div className="pb-3 border-b border-[#073D55]/10 flex items-center justify-between">
             <div>
-              <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
+              <h2 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">school</span>
                 <span>Current Page by Cohort</span>
-              </h3>
+              </h2>
               <p className="text-xs text-[#778C8E]">Leaders grouped by training program cohorts.</p>
             </div>
             <span className="text-xs font-mono font-bold text-[#073D55] bg-[#F4FAFC] px-2.5 py-1 rounded-lg border border-[#073D55]/10">
@@ -343,9 +350,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             </span>
           </div>
 
-          <div className="h-64 w-full pt-2">
+          <div className="h-64 w-full pt-2" role="img" aria-label={`Loaded profiles by cohort. ${cohortChartData.map(row => `${row.cohort}: ${row.count}`).join('. ')}.`}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cohortChartData} margin={{ top: 10, right: 30, left: 0, bottom: 10 }}>
+              <BarChart tabIndex={-1} data={cohortChartData} margin={{ top: 10, right: 30, left: 0, bottom: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis
                   dataKey="cohort"
@@ -371,12 +378,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
       <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#073D55]/10">
           <div>
-            <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
+            <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
               <span>
                 Current Page Detail ({selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
               </span>
-            </h3>
+            </h2>
             <p className="text-xs text-[#778C8E]">
               {/* This table lists the profiles currently loaded, which is one page of the
                   directory rather than the whole programme. Saying "displaying 24" beside
