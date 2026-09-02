@@ -88,6 +88,34 @@ const CHESS_TIMEOUT_PREDICATE=`status='active' AND last_move_at IS NOT NULL AND 
 const chessRoomQuery=`SELECT r.*,w.name white_name,w.surname white_surname,b.name black_name,b.surname black_surname FROM chess_rooms r JOIN accounts w ON w.id=r.white_id JOIN accounts b ON b.id=r.black_id`;
 function presentInvitation(row:ChessInvitationRow){return{id:row.id,senderId:row.sender_id,senderName:`${row.sender_name} ${row.sender_surname}`.trim(),targetId:row.target_id,targetName:`${row.target_name} ${row.target_surname}`.trim(),timeControl:row.time_control,preferredColor:row.preferred_color,status:row.status,createdAt:new Date(row.created_at).toISOString(),roomId:row.room_id??''};}
 function presentRoom(row:ChessRoomRow,messages:ChessMessageRow[]=[]){const game=new Chess();if(row.pgn)game.loadPgn(row.pgn);let whiteMs=Number(row.white_remaining_ms??0),blackMs=Number(row.black_remaining_ms??0);if(row.status==='active'&&row.last_move_at&&row.time_control!=='none'){const elapsed=Math.max(0,Date.now()-new Date(row.last_move_at).getTime());if(row.turn==='w')whiteMs=Math.max(0,whiteMs-elapsed);else blackMs=Math.max(0,blackMs-elapsed);}return{roomId:row.id,mode:'invite-online',pgn:row.pgn,fen:row.fen,turn:row.turn,isGameOver:row.status==='completed',gameResult:row.end_reason,winner:row.winner,whitePlayer:{id:row.white_id,name:`${row.white_name} ${row.white_surname}`.trim()},blackPlayer:{id:row.black_id,name:`${row.black_name} ${row.black_surname}`.trim()},timeControl:row.time_control,whiteTimeRemaining:Math.ceil(whiteMs/1000),blackTimeRemaining:Math.ceil(blackMs/1000),history:game.history(),chatMessages:messages.map(item=>({id:item.id,senderId:item.sender_id,senderName:`${item.sender_name} ${item.sender_surname}`.trim(),text:item.message,timestamp:new Date(item.created_at).toISOString(),isReaction:item.is_reaction})),drawOfferedBy:row.draw_offered_by,createdAt:new Date(row.created_at).toISOString(),revision:row.revision};}
+
+/**
+ * A finished game, in the shape the results and ranks views already render.
+ *
+ * Ratings are derived from these records, so this is the authoritative history of
+ * competitive play: it is the same `chess_rooms` rows the game engine writes, never a
+ * separate scoreboard that could disagree with them.
+ */
+function presentResult(row:ChessRoomRow){
+  const game=new Chess();
+  if(row.pgn)try{game.loadPgn(row.pgn);}catch{/* a truncated PGN still yields a valid result */}
+  const history=game.history();
+  const winner=row.winner==='draw'?'draw':row.winner==='w'?'w':'b';
+  return{
+    id:row.id,
+    whitePlayer:{id:row.white_id,name:`${row.white_name} ${row.white_surname}`.trim()},
+    blackPlayer:{id:row.black_id,name:`${row.black_name} ${row.black_surname}`.trim()},
+    winner,
+    resultScore:winner==='draw'?'1/2-1/2':winner==='w'?'1-0':'0-1',
+    endReason:row.end_reason??'checkmate',
+    reasonText:row.end_reason??'',
+    timeControl:row.time_control,
+    movesCount:history.length,
+    history,
+    date:new Date(row.updated_at).toISOString(),
+    mode:'invite-online' as const,
+  };
+}
 function chessTimeMs(value:'none'|'1m'|'3m'|'5m'|'10m'){return value==='none'?null:{'1m':60_000,'3m':180_000,'5m':300_000,'10m':600_000}[value];}
 function chessOutcome(game:Chess):{winner:'w'|'b'|'draw';reason:string}|null{if(!game.isGameOver())return null;if(game.isCheckmate())return{winner:game.turn()==='w'?'b':'w',reason:'checkmate'};if(game.isStalemate())return{winner:'draw',reason:'stalemate'};if(game.isThreefoldRepetition())return{winner:'draw',reason:'threefold_repetition'};if(game.isInsufficientMaterial())return{winner:'draw',reason:'insufficient_material'};return{winner:'draw',reason:'fifty_move_rule'};}
 
@@ -189,6 +217,26 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Content-Disposition',`attachment; filename="document.pdf"; filename*=UTF-8''${encodeURIComponent(file.original_name)}`);
     res.send(bytes);}));
+  /**
+   * Every finished game in the programme, newest first.
+   *
+   * Deliberately not scoped to the caller: a leaderboard that showed each participant a
+   * different set of games would not be a leaderboard. Only the two names, the result and
+   * the moves are exposed — the same things any spectator of a tournament sees — and only
+   * to approved accounts, which `run` already enforces.
+   */
+  router.get('/chess/results',run(async(req,res)=>{
+    const query=z.object({
+      limit:z.coerce.number().int().min(1).max(500).default(200),
+      offset:z.coerce.number().int().min(0).max(100_000).default(0),
+    }).strict().parse(req.query);
+    const {rows}=await db.query<ChessRoomRow>(
+      `${chessRoomQuery} WHERE r.status='completed' AND r.winner IS NOT NULL ORDER BY r.completed_at DESC, r.id DESC LIMIT ? OFFSET ?`,
+      [query.limit+1,query.offset]);
+    const page=rows.slice(0,query.limit);
+    const total=await db.query<{n:number}>("SELECT COUNT(*) AS n FROM chess_rooms WHERE status='completed' AND winner IS NOT NULL");
+    res.json({results:page.map(presentResult),nextOffset:rows.length>query.limit?query.offset+query.limit:null,total:Number(total.rows[0]?.n??page.length)});
+  }));
   router.get('/chess',run(async(_req,res,actor)=>{const invites=await db.query<ChessInvitationRow>(`${chessInvitationQuery} WHERE i.sender_id=? OR i.target_id=? ORDER BY i.created_at DESC LIMIT 100`,[actor.profileId,actor.profileId]);const rooms=await db.query<ChessRoomRow>(`${chessRoomQuery} WHERE r.white_id=? OR r.black_id=? ORDER BY r.updated_at DESC LIMIT 50`,[actor.profileId,actor.profileId]);res.json({invitations:invites.rows.map(presentInvitation),rooms:rooms.rows.map(row=>presentRoom(row))});}));
   router.post('/chess/invitations',run(async(req,res,actor)=>{const input=z.object({targetId:z.string().uuid(),timeControl:timeControlSchema,preferredColor:colorPreferenceSchema}).strict().parse(req.body);if(input.targetId===actor.profileId)throw new HttpError(400,'Choose another participant.');const target=await db.query<{id:string}>('SELECT id FROM accounts WHERE id=? AND status=?',[input.targetId,'Approved']);if(!target.rows[0])throw new HttpError(404,'Approved participant not found.');const duplicate=await db.query<{id:string}>("SELECT id FROM chess_invitations WHERE status='pending' AND ((sender_id=? AND target_id=?) OR (sender_id=? AND target_id=?))",[actor.profileId,input.targetId,input.targetId,actor.profileId]);if(duplicate.rows[0])throw new HttpError(409,'A pending invitation already exists.');const id=randomUUID();await db.transaction(async tx=>{await tx.query('INSERT INTO chess_invitations(id,sender_id,target_id,time_control,preferred_color) VALUES(?,?,?,?,?)',[id,actor.profileId,input.targetId,input.timeControl,input.preferredColor]);await audit(tx,actor.profileId,'chess.invitation.create',id);});const created=await db.query<ChessInvitationRow>(`${chessInvitationQuery} WHERE i.id=?`,[id]);res.status(201).json({invitation:presentInvitation(created.rows[0])});}));
   router.patch('/chess/invitations/:id',run(async(req,res,actor)=>{const input=z.object({status:z.enum(['accepted','declined'])}).strict().parse(req.body);const result=await db.transaction(async tx=>{const invitation=(await tx.query<ChessInvitationRow>('SELECT * FROM chess_invitations WHERE id=? FOR UPDATE',[req.params.id])).rows[0];if(!invitation)throw new HttpError(404,'Invitation not found.');if(invitation.target_id!==actor.profileId)throw new HttpError(403,'Only the invited participant can respond.');if(invitation.status!=='pending')throw new HttpError(409,'Invitation has already been answered.');let roomId:string|undefined;if(input.status==='accepted'){roomId=randomUUID();const senderWhite=invitation.preferred_color==='white'||(invitation.preferred_color==='random'&&randomInt(2)===0);const whiteId=senderWhite?invitation.sender_id:invitation.target_id;const blackId=senderWhite?invitation.target_id:invitation.sender_id;const chess=new Chess(),initialTime=chessTimeMs(invitation.time_control);await tx.query('INSERT INTO chess_rooms(id,white_id,black_id,invitation_id,time_control,pgn,fen,turn,white_remaining_ms,black_remaining_ms) VALUES(?,?,?,?,?,?,?,?,?,?)',[roomId,whiteId,blackId,invitation.id,invitation.time_control,'',chess.fen(),chess.turn(),initialTime,initialTime]);}await tx.query('UPDATE chess_invitations SET status=?,room_id=?,responded_at=UTC_TIMESTAMP(3) WHERE id=?',[input.status,roomId??null,invitation.id]);await audit(tx,actor.profileId,`chess.invitation.${input.status}`,invitation.id);return roomId;});if(!result)return res.json({success:true});const room=(await db.query<ChessRoomRow>(`${chessRoomQuery} WHERE r.id=?`,[result])).rows[0];res.json({room:presentRoom(room)});}));

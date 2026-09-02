@@ -32,12 +32,25 @@ export function getStoredMatchResults(_profiles: LeaderProfile[] = []): ChessMat
 }
 
 /**
- * Adds a new match result and updates stored data
+ * How many practice games this browser keeps.
+ *
+ * The list only ever grew, so a heavy user eventually filled the storage quota and every
+ * subsequent write threw — silently, because the catch below swallows it. Practice games
+ * are a personal recent-history panel, not a record, so the oldest ones age out.
+ */
+export const MAX_PRACTICE_MATCHES = 200;
+
+/**
+ * Records a practice game — against the engine, or two people on one device.
+ *
+ * Online games are not stored here. They are written by the server as part of the game
+ * itself and read back from `/program/chess/results`, which is what makes the standings
+ * the same for everyone. See ChessGameLounge, which routes only non-online modes here.
  */
 export function addMatchResult(result: ChessMatchResult) {
   try {
     const existing = getStoredMatchResults();
-    const updated = [result, ...existing];
+    const updated = [result, ...existing].slice(0, MAX_PRACTICE_MATCHES);
     localStorage.setItem(CHESS_RESULTS_STORAGE_KEY, JSON.stringify(updated));
     notifyChessUpdate('room');
     return updated;
@@ -47,9 +60,12 @@ export function addMatchResult(result: ChessMatchResult) {
 }
 
 /**
- * Clears local match results without inventing replacement games
+ * Clears this browser's practice games without inventing replacements.
+ *
+ * Scoped to practice deliberately: the programme's online record lives on the server and
+ * is not one participant's to erase from a results screen.
  */
-export function resetMatchResults(_profiles: LeaderProfile[] = []) {
+export function clearPracticeMatches() {
   try {
     const initial: ChessMatchResult[] = [];
     localStorage.setItem(CHESS_RESULTS_STORAGE_KEY, JSON.stringify(initial));

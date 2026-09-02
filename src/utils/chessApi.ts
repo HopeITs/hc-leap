@@ -1,4 +1,4 @@
-import type { ChessChatMessage, ChessGameInvitation, ChessRoomState, ChessTimeControl } from '../types/chess';
+import type { ChessChatMessage, ChessGameInvitation, ChessMatchResult, ChessRoomState, ChessTimeControl } from '../types/chess';
 import { apiRequest } from './apiClient';
 
 export interface ServerChessRoom extends ChessRoomState { revision: number; pgn: string }
@@ -23,4 +23,16 @@ export async function chessAction(id:string,action:'resign'|'offer_draw'|'accept
 }
 export async function sendChessMessage(id:string,message:string,isReaction:boolean){
   return (await apiRequest<{message:ChessChatMessage}>(`/program/chess/rooms/${id}/messages`,{method:'POST',body:{message,isReaction}})).message;
+}
+
+/**
+ * Every finished online game in the programme.
+ *
+ * The competitive record lives on the server because the games do. Practice games
+ * against the engine or on one device are a separate, per-browser thing and stay in
+ * `chessLeaderboard`; only these count towards a rank.
+ */
+export async function fetchChessResults(limit = 200): Promise<ChessMatchResult[]> {
+  const page = await apiRequest<{ results: ChessMatchResult[] }>(`/program/chess/results?limit=${limit}`);
+  return page.results;
 }

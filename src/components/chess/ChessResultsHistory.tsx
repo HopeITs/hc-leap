@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { LeaderProfile } from '../../types';
 import { ChessMatchResult } from '../../types/chess';
-import {
-  getStoredMatchResults,
-  resetMatchResults,
-} from '../../utils/chessLeaderboard';
+import { clearPracticeMatches, getStoredMatchResults } from '../../utils/chessLeaderboard';
+import { fetchChessResults } from '../../utils/chessApi';
 import { LeaderAvatar } from '../GhostAvatar';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -21,20 +19,34 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
   const { language } = useLanguage();
   const isAr = language === 'ar';
 
-  const [matches, setMatches] = useState<ChessMatchResult[]>(() =>
+  // Two sources, deliberately: finished online games come from the server and are the
+  // same for everyone, while practice against the engine or on one device stays in this
+  // browser. Merging them here keeps one list on screen without pretending the practice
+  // games are part of the shared record.
+  const [onlineMatches, setOnlineMatches] = useState<ChessMatchResult[]>([]);
+  const [practiceMatches, setPracticeMatches] = useState<ChessMatchResult[]>(() =>
     getStoredMatchResults(profiles)
   );
+  const matches = useMemo(
+    () => [...onlineMatches, ...practiceMatches].sort((a, b) => b.date.localeCompare(a.date)),
+    [onlineMatches, practiceMatches]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filterOutcome, setFilterOutcome] = useState<'all' | '1-0' | '0-1' | '1/2-1/2'>('all');
   const [filterMode, setFilterMode] = useState<string>('all');
   const [selectedMatch, setSelectedMatch] = useState<ChessMatchResult | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const handleUpdate = () => {
-      setMatches(getStoredMatchResults(profiles));
+      setPracticeMatches(getStoredMatchResults(profiles));
+      void fetchChessResults()
+        .then(next => { if (!cancelled) setOnlineMatches(next); })
+        // The practice list still renders if the programme record is unreachable.
+        .catch(() => {});
     };
+    handleUpdate();
     window.addEventListener('leap-chess-event', handleUpdate);
-    return () => window.removeEventListener('leap-chess-event', handleUpdate);
+    return () => { cancelled = true; window.removeEventListener('leap-chess-event', handleUpdate); };
   }, [profiles]);
 
   // Statistics calculation
@@ -84,10 +96,14 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
     });
   }, [matches, filterOutcome, filterMode, searchQuery]);
 
-  const handleResetHistory = () => {
-    if (window.confirm(isAr ? 'هل تريد إعادة ضبط سجل المباريات إلى الوضع الافتراضي؟' : 'Reset match history to defaults?')) {
-      const reset = resetMatchResults(profiles);
-      setMatches(reset);
+  // Only the practice log is this browser's to clear. Online games are the programme's
+  // shared record and are not erasable from a results screen.
+  const handleClearPractice = () => {
+    const message = isAr
+      ? 'سيتم مسح مباريات التدريب المحفوظة على هذا المتصفح فقط. تبقى المباريات المباشرة في سجل البرنامج.'
+      : 'This clears only the practice games saved in this browser. Online games stay in the programme record.';
+    if (window.confirm(message)) {
+      setPracticeMatches(clearPracticeMatches());
     }
   };
 
@@ -165,12 +181,12 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
           <div className="flex items-center gap-2">
             <button
-              onClick={handleResetHistory}
-              title={isAr ? 'إعادة تعيين السجل' : 'Reset History'}
+              onClick={handleClearPractice}
+              title={isAr ? 'مسح مباريات التدريب على هذا المتصفح' : 'Clear practice games on this browser'}
               className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-colors text-xs flex items-center gap-1"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
-              <span className="hidden sm:inline">{isAr ? 'إعادة ضبط' : 'Reset'}</span>
+              <span className="hidden sm:inline">{isAr ? 'مسح التدريب' : 'Clear practice'}</span>
             </button>
           </div>
         </div>

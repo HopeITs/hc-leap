@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { LeaderProfile } from '../../types';
-import { ChessPlayerRank, ChessRankTier } from '../../types/chess';
+import { ChessMatchResult, ChessPlayerRank, ChessRankTier } from '../../types/chess';
 import { computePlayerRanks } from '../../utils/chessLeaderboard';
+import { fetchChessResults } from '../../utils/chessApi';
 import { LeaderAvatar } from '../GhostAvatar';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -22,9 +23,29 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTier, setSelectedTier] = useState<string>('all');
 
+  // Ranks are computed from the server's record of finished games, not from this
+  // browser's. A leaderboard built from localStorage showed every participant a
+  // different table and lost a rank when site data was cleared; it was private to a
+  // device, which is the one thing a leaderboard must never be.
+  const [results, setResults] = useState<ChessMatchResult[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void fetchChessResults()
+        .then(next => { if (!cancelled) { setResults(next); setLoadError(null); } })
+        .catch(error => { if (!cancelled) setLoadError(error instanceof Error ? error.message : 'Standings could not be loaded.'); });
+    };
+    load();
+    // A finished game anywhere in the app should move the table.
+    window.addEventListener('leap-chess-event', load);
+    return () => { cancelled = true; window.removeEventListener('leap-chess-event', load); };
+  }, []);
+
   const rankedPlayers = useMemo(() => {
-    return computePlayerRanks(profiles);
-  }, [profiles]);
+    return computePlayerRanks(profiles, results ?? []);
+  }, [profiles, results]);
 
   // Top 3 for Podium
   const top3 = useMemo(() => {
