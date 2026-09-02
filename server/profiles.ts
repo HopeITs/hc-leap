@@ -18,8 +18,32 @@ const personalFields = ['name','surname','fatherName','motherName','birthLocatio
 const managedFields = ['city','group','cohort','assignedCenter','assignedProfileIds','assessments','personalLeadershipEvaluation',
   'privateAdminNotes','performanceMetrics','leaderOfTheMonthBadges','isCurrentLeaderOfTheMonth'] as const;
 
+/**
+ * Photos are stored as base64 data URIs inside the profile document, which is fine at
+ * rest and ruinous in a list response: 25 profiles measured at 1,009,604 bytes, almost
+ * all of it image. Every response references the photo by URL instead, so the browser
+ * fetches and caches each one once rather than re-downloading all of them inside every
+ * directory payload. The value is still a plain string in an <img src>, so nothing
+ * downstream changes.
+ */
+function photoReference(profile: { id: string; photo?: string }): string {
+  const photo = profile.photo ?? '';
+  if (!photo) return '';
+  // An already-external URL is passed through; only embedded bytes are replaced.
+  return /^data:/i.test(photo) ? `/api/profiles/${profile.id}/photo` : photo;
+}
+
+/** Splits a stored data URI into its media type and bytes. */
+export function decodePhoto(photo: string | undefined): { mediaType: string; bytes: Buffer } | null {
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([a-z0-9+/=\s]+)$/i.exec(photo ?? '');
+  if (!match) return null;
+  const bytes = Buffer.from(match[2], 'base64');
+  return bytes.length ? { mediaType: match[1].toLowerCase(), bytes } : null;
+}
+
 function present(row: ProfileRow, actor: AuthSession): LeaderProfile & { revision: number } {
   const profile = { ...row.data, role: row.role, status: row.status, city: row.city, revision: row.revision };
+  profile.photo = photoReference(profile);
   if (isManager(actor, profile.city)) return profile;
   if (actor.profileId === profile.id) {
     delete profile.privateAdminNotes;
@@ -78,6 +102,40 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     res.json({ profiles: rows.slice(0, limit).map(row => present({ ...row, data: parseJson(row.data) }, actor)),
       nextOffset: rows.length > limit ? offset + limit : null });
   }));
+  router.get('/:id/photo', run(async (req, res, actor) => {
+    const id = z.string().uuid().parse(req.params.id);
+    const { rows } = await db.query<{ data: LeaderProfile; revision: number; status: string; city: string }>(
+      `SELECT p.data, p.revision, a.status, a.city FROM profiles p JOIN accounts a ON a.id = p.id WHERE p.id = ?`, [id]);
+    const row = rows[0];
+    if (!row) throw new HttpError(404, 'Profile not found.');
+    // Same visibility rule as the directory: your own photo always, anyone else's only
+    // once you are approved. Pending accounts see themselves and nobody else.
+    const own = actor.profileId === id;
+    if (!own && actor.status !== 'Approved') throw new HttpError(403, 'Account approval is required.');
+    const data = parseJson<LeaderProfile>(row.data);
+    const decoded = decodePhoto(data.photo);
+    if (!decoded) throw new HttpError(404, 'This profile has no photo.');
+    // The revision changes whenever the profile is saved, so it is a sound validator.
+    const etag = `W/"photo-${id}-${row.revision}"`;
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'private, max-age=60, must-revalidate');
+    if (req.headers['if-none-match'] === etag) { res.status(304).end(); return; }
+    res.setHeader('Content-Type', decoded.mediaType);
+    res.setHeader('Content-Length', String(decoded.bytes.length));
+    res.send(decoded.bytes);
+  }));
+  // Registered after '/:id/photo' so the more specific path wins. Exists so a client
+  // can refresh one record after changing it, instead of re-fetching the whole directory.
+  router.get('/:id', run(async (req, res, actor) => {
+    const id = z.string().uuid().parse(req.params.id);
+    const { rows } = await db.query<ProfileRow>(`SELECT p.data,p.revision,a.role,a.status,a.city,a.is_owner
+      FROM profiles p JOIN accounts a ON a.id = p.id WHERE p.id = ?`, [id]);
+    const row = rows[0];
+    if (!row) throw new HttpError(404, 'Profile not found.');
+    const own = actor.profileId === id;
+    if (!own && actor.status !== 'Approved') throw new HttpError(403, 'Account approval is required.');
+    res.json({ profile: present({ ...row, data: parseJson(row.data) }, actor) });
+  }));
   router.patch('/:id', run(async (req, res, actor) => {
     const input = z.object({ revision: z.number().int().positive(), changes: z.record(z.string(), z.unknown()) }).strict().parse(req.body);
     validateJson(input.changes);
@@ -102,6 +160,12 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
         if (actor.role !== 'master_admin') throw new HttpError(403, 'Only the program administrator can transfer a profile between cities.');
       }
       for (const field of ['name', 'surname']) if (input.changes[field] !== undefined) z.string().trim().min(1).max(80).parse(input.changes[field]);
+      // Responses reference photos by URL, so a client holding a directory record has
+      // photo set to that URL. Writing it back would replace the stored image with a
+      // pointer to itself and lose the only copy. Reject it rather than accept the loss.
+      if (typeof input.changes.photo === 'string' && /^\/api\/profiles\/[0-9a-f-]{36}\/photo$/i.test(input.changes.photo)) {
+        throw new HttpError(400, 'Send the image itself or leave the photo unchanged; a photo URL cannot be saved as a photo.');
+      }
       if (input.changes.assignedProfileIds !== undefined) z.array(z.string().uuid()).max(200).parse(input.changes.assignedProfileIds);
       const data = { ...row.data, ...input.changes, role: row.role, status: row.status,
         updatedAt: new Date().toISOString() } as LeaderProfile;

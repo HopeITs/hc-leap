@@ -12,6 +12,12 @@ export async function fetchProfiles(): Promise<LeaderProfile[]> {
   } while (offset !== null);
   return profiles;
 }
+/** Fetches one profile. Used to refresh a single record after changing it. */
+export async function fetchProfile(id: string): Promise<LeaderProfile> {
+  const result = await apiRequest<{ profile: LeaderProfile }>(`/profiles/${encodeURIComponent(id)}`);
+  return result.profile;
+}
+
 export async function saveProfile(previous: LeaderProfile, next: LeaderProfile): Promise<LeaderProfile> {
   const ignored = new Set(['id', 'revision', 'role', 'status', 'email', 'fullName', 'createdAt', 'updatedAt', 'completionPercentage']);
   if (!getCurrentSession()?.isAdmin) for (const field of ['city','group','cohort','assignedCenter','assignedProfileIds','assessments','personalLeadershipEvaluation','privateAdminNotes','performanceMetrics','leaderOfTheMonthBadges','isCurrentLeaderOfTheMonth']) ignored.add(field);

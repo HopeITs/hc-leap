@@ -19,7 +19,7 @@ import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { readNavigation, navigationUrl } from './utils/navigation';
 import { isAnyAdmin } from './utils/roles';
-import { fetchProfiles, saveProfile } from './utils/profileApi';
+import { fetchProfiles, fetchProfile, saveProfile } from './utils/profileApi';
 import { normalizeGroupName } from './utils/groupUtils';
 import {
   refreshCurrentSession,
@@ -95,6 +95,13 @@ function MainApp() {
   };
 
   const reloadProfiles = async () => { const next = await fetchProfiles(); setProfiles(next); return next; };
+  // Refreshes one record in place. Re-fetching the entire directory after every
+  // approval re-downloaded every profile in the programme to observe one row change.
+  const refreshProfile = async (id: string) => {
+    const updated = await fetchProfile(id);
+    setProfiles(current => current.map(profile => (profile.id === id ? updated : profile)));
+    return updated;
+  };
   const reloadProgramState = async () => {
     const [settings,visits]=await Promise.all([fetchSiteSettings(),fetchVisitPasses()]);
     settingsRevision.current=settings.revision;
@@ -175,11 +182,11 @@ function MainApp() {
       (activeProfile && activeProfile.id === loggedInLeaderId && activeProfile.status === 'Pending Approval'));
 
   const handleApproveProfile = async (id: string) => {
-    try { await updateAccountStatus(id, 'Approved'); await reloadProfiles(); }
+    try { await updateAccountStatus(id, 'Approved'); await refreshProfile(id); }
     catch (error) { showOperationError(error); }
   };
   const handleRejectProfile = async (id: string) => {
-    try { await updateAccountStatus(id, 'Rejected'); await reloadProfiles(); }
+    try { await updateAccountStatus(id, 'Rejected'); await refreshProfile(id); }
     catch (error) { showOperationError(error); }
   };
   const handleUpdateProfileGroup = async (id: string, group: string) => {
@@ -243,7 +250,7 @@ function MainApp() {
 
   const handleUpdateUserRole = async (profileId: string, role: UserRole) => {
     await promoteUserRole(profileId, role);
-    await reloadProfiles();
+    await refreshProfile(profileId);
   };
 
   const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || null;

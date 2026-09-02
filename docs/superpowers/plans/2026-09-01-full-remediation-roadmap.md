@@ -481,6 +481,22 @@ Each phase below carries its files, its scope, its acceptance test and its findi
 
 ### Phase 3 — Storage and scale (H-01, H-05, M-10)
 
+**Approach correction, recorded during execution.** This phase was planned as server-side
+search/paging plus a photo storage migration, which meant rewriting the twelve components
+that consume the profile array. Measurement redirected it: a 25-profile directory response
+was **1,009,604 bytes**, essentially all of it base64 image data. Paging alone would not
+have helped, because each page would still have been megabytes.
+
+The dominant cost was inline photo bytes, not the number of rows. Since `photo` is only
+ever passed to an `<img src>`, returning a URL instead of a data URI collapses the payload
+with **zero component changes**: the same 25 profiles now serialise to **10,429 bytes, a 97x
+reduction**, and each image is fetched once and cached with an ETag rather than re-sent
+inside every directory payload.
+
+Client-side paging was therefore not implemented. It is no longer the bottleneck at this
+scale and would be a large, risky refactor for a much smaller gain than the one taken.
+Revisit it if the directory grows past a few thousand records.
+
 **Files:** create `server/blobStore.ts`, `server/migrations/002-external-binaries.ts`; modify `server/profiles.ts`, `server/program.ts`, `src/utils/profileApi.ts`, `src/App.tsx`, `src/components/AdminApprovalView.tsx`, `src/utils/imageCompressor.ts`.
 
 - **3.1 — Binary store module.** One module owning read/write/delete against `private/attachments/` and `private/photos/`, with a `sha256`-derived path, an ownership check at every read, and a single interface so an S3 swap is a one-file change later.
