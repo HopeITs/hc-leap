@@ -51,6 +51,44 @@ These were judgement calls, not spec requirements. Each is reversible; each is r
 
 ---
 
+## C-06 — Apache serves the whole project directory (found 2 September 2026)
+
+**Not in the original audit.** That audit covered the Node application; it never inspected the
+XAMPP Apache instance sitting in front of it. Found while choosing a storage directory for
+Phase 3.
+
+The project lives inside , Apache 2.4 is bound to  and
+ — every interface, not loopback — with  and
+. Every file in the repository was readable over the network:
+
+| Path | Before | After |
+|---|---|---|
+|  | 200, full body including  with the plaintext password | 403 |
+|  | 200, browsable directory listing | 403 |
+|  | 200, server source | 403 |
+|  | 200 | 403 |
+
+Anyone on the same LAN or wifi could read the database credentials from a URL.
+
+**Mitigated** by a repository  denying everything, verified by re-probing each path.
+Apache honours it because  is set for the document root.
+
+**This is defence in depth, not the fix.** Three things remain, and they are the owner's to do:
+
+1. **Rotate the  password.** It was network-readable for an unknown period. Run
+    with a new  and update .
+2. **Stop Apache serving this directory**, or move the project out of  entirely. The
+   application is served by Node, never by Apache; Apache has no reason to see these files.
+   A  protects only as long as  stays permissive.
+3. **Bind Apache to loopback** if it is only used for local development, rather than
+   .
+
+**Consequence for Phase 3:** no attachment or photo storage directory may live inside the
+repository or anywhere under .  must point outside the document
+root, and the blob store must refuse to start if it does not.
+
+---
+
 ## Phase 1 — Finish the MySQL migration
 
 **This phase is not re-specified here.** It already exists, fully detailed, at:

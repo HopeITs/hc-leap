@@ -1,0 +1,33 @@
+# This project lives inside the XAMPP document root, so Apache will happily serve
+# every file in it -- including .env, source code and database contents -- to anyone
+# who can reach port 80. The application itself is served by Node (see server.ts),
+# never by Apache, so Apache has no legitimate reason to serve anything here.
+#
+# Deny everything. This is defence in depth, not the real fix: the real fix is to
+# stop Apache serving this directory at all, or move the project out of htdocs.
+
+# Apache 2.4
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Apache 2.2 and earlier
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# Never produce a browsable listing, even if the rules above are relaxed later.
+Options -Indexes -ExecCGI -FollowSymLinks
+
+# Belt and braces for the highest-value targets, in case this file is ever moved
+# into a context where the blanket deny above does not apply.
+<FilesMatch "(^\.|\.(env|ts|tsx|cjs|mjs|json|log|sql|sha256|md)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
