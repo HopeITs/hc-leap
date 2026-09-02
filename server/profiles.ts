@@ -9,8 +9,21 @@ import { findSession, type AccountRow } from './accounts';
 import { HttpError, isManager, requestToken, citySchema } from './security';
 import { calculateProfileCompleteness } from '../src/utils/completeness';
 import { profileChangesSchema } from './profileSchema';
+import { clearPhoto, isEmbeddedPhoto, photoUrl, readPhoto, storePhoto } from './photoStorage';
+// Re-exported from its new home so existing importers keep working.
+export { decodePhoto } from './photoStorage';
 
-interface ProfileRow { data: LeaderProfile; revision: number; role: LeaderProfile['role']; status: LeaderProfile['status']; city: string; is_owner: boolean }
+interface ProfileRow { data: LeaderProfile; revision: number; role: LeaderProfile['role']; status: LeaderProfile['status']; city: string; is_owner: boolean; photo_sha256?: string | null }
+/**
+ * Rows per directory page.
+ *
+ * The photo bytes no longer travel with a profile, so a page is a few hundred kilobytes
+ * of text rather than the 1,009,604 bytes 25 rows once measured. A caller that genuinely
+ * needs the whole directory now makes a tenth of the requests it used to, which keeps a
+ * full walk well inside the endpoint's rate limit instead of tripping it.
+ */
+const MAX_DIRECTORY_PAGE = 500;
+
 const personalFields = ['name','surname','fatherName','motherName','birthLocation','birthDate','gender','address','mobileWhatsapp','photo',
   'nationalId','executiveBiography','leadershipQuote','leadershipRoleModel','leadershipPhilosophy','education','trainingCourses',
   'workExperiences','leadershipExperiences','personalIdentity','personalReflection','closedPersonalReflection','spiritualGrowth',
@@ -19,31 +32,25 @@ const managedFields = ['city','group','cohort','assignedCenter','assignedProfile
   'privateAdminNotes','performanceMetrics','leaderOfTheMonthBadges','isCurrentLeaderOfTheMonth'] as const;
 
 /**
- * Photos are stored as base64 data URIs inside the profile document, which is fine at
- * rest and ruinous in a list response: 25 profiles measured at 1,009,604 bytes, almost
- * all of it image. Every response references the photo by URL instead, so the browser
- * fetches and caches each one once rather than re-downloading all of them inside every
- * directory payload. The value is still a plain string in an <img src>, so nothing
- * downstream changes.
+ * Resolves the value a client sees for a photo.
+ *
+ * Photos live on the blob store (migration 0004) with their digest in `profile_photos`.
+ * The response carries a URL rather than bytes, and the digest in that URL changes if and
+ * only if the image does — which is what lets the photo route send a long max-age instead
+ * of revalidating on every directory render. Rows a deployment has not yet walked out
+ * still hold a data URI in the document; those get the unversioned URL, which the route
+ * serves from the document and marks as revalidate-always.
  */
-function photoReference(profile: { id: string; photo?: string }): string {
+function photoReference(profile: { id: string; photo?: string }, sha256?: string | null): string {
+  if (sha256) return photoUrl(profile.id, sha256);
   const photo = profile.photo ?? '';
   if (!photo) return '';
-  // An already-external URL is passed through; only embedded bytes are replaced.
-  return /^data:/i.test(photo) ? `/api/profiles/${profile.id}/photo` : photo;
-}
-
-/** Splits a stored data URI into its media type and bytes. */
-export function decodePhoto(photo: string | undefined): { mediaType: string; bytes: Buffer } | null {
-  const match = /^data:(image\/(?:png|jpeg|webp));base64,([a-z0-9+/=\s]+)$/i.exec(photo ?? '');
-  if (!match) return null;
-  const bytes = Buffer.from(match[2], 'base64');
-  return bytes.length ? { mediaType: match[1].toLowerCase(), bytes } : null;
+  return isEmbeddedPhoto(photo) ? `/api/profiles/${profile.id}/photo` : photo;
 }
 
 function present(row: ProfileRow, actor: AuthSession): LeaderProfile & { revision: number } {
   const profile = { ...row.data, role: row.role, status: row.status, city: row.city, revision: row.revision };
-  profile.photo = photoReference(profile);
+  profile.photo = photoReference(profile, row.photo_sha256);
   if (isManager(actor, profile.city)) return profile;
   if (actor.profileId === profile.id) {
     delete profile.privateAdminNotes;
@@ -89,40 +96,93 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
         return fn(req, res, actor);
       })().catch(next);
     };
+  /**
+   * The directory: one page of the profiles this actor is allowed to see.
+   *
+   * Filtering and searching happen here rather than in the browser. A client that pulls
+   * every page to filter locally works only while the programme is small, and the cost
+   * of that mistake lands on the server as much as the browser — so the query supports
+   * the narrowing the interface actually offers (name, city, status, role) and reports
+   * the matching total, which is what lets a caller page deliberately instead of looping
+   * until it runs out.
+   */
+  const directoryQuery = z.object({
+    offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+    limit: z.coerce.number().int().min(1).max(MAX_DIRECTORY_PAGE).default(MAX_DIRECTORY_PAGE),
+    q: z.string().trim().max(120).optional(),
+    city: citySchema.optional(),
+    status: z.enum(['Pending Approval', 'Approved', 'Rejected']).optional(),
+    role: z.enum(['master_admin', 'system_admin', 'leader', 'trainer', 'volunteer', 'guest']).optional(),
+  }).strict();
+
   router.get('/', run(async (req, res, actor) => {
-    const limit = 100;
-    const offset = z.coerce.number().int().min(0).max(1000000).parse(req.query.offset ?? 0);
-    const { rows } = await db.query<ProfileRow>(`SELECT p.data,p.revision,a.role,a.status,a.city,a.is_owner
-      FROM profiles p JOIN accounts a ON a.id = p.id
-      WHERE a.id = ? OR (? = 'Approved' AND (
+    const query = directoryQuery.parse(req.query);
+    // Visibility first, narrowing second: a filter can only ever remove rows from the
+    // set this actor was already entitled to, never widen it.
+    const scope = `(a.id = ? OR (? = 'Approved' AND (
         ? = 'master_admin' OR (? = 'system_admin' AND a.city = ?) OR
-        (? NOT IN ('master_admin','system_admin') AND a.status = 'Approved')))
-      ORDER BY p.id LIMIT ? OFFSET ?`,
-      [actor.profileId, actor.status, actor.role, actor.role, actor.city, actor.role, limit + 1, offset]);
-    res.json({ profiles: rows.slice(0, limit).map(row => present({ ...row, data: parseJson(row.data) }, actor)),
-      nextOffset: rows.length > limit ? offset + limit : null });
+        (? NOT IN ('master_admin','system_admin') AND a.status = 'Approved'))))`;
+    const scopeValues = [actor.profileId, actor.status, actor.role, actor.role, actor.city, actor.role];
+
+    const filters: string[] = [];
+    const filterValues: unknown[] = [];
+    if (query.city) { filters.push('a.city = ?'); filterValues.push(query.city); }
+    if (query.status) { filters.push('a.status = ?'); filterValues.push(query.status); }
+    if (query.role) { filters.push('a.role = ?'); filterValues.push(query.role); }
+    if (query.q) {
+      // Matched against the account columns, which are kept in step with the document on
+      // every save, so the search never has to open a JSON blob. LIKE parameters are
+      // bound, and the wildcards a user types are escaped so they cannot widen the match.
+      const term = `%${query.q.replace(/[\\%_]/g, character => `\\${character}`)}%`;
+      filters.push('(a.name LIKE ? ESCAPE \'\\\\\' OR a.surname LIKE ? ESCAPE \'\\\\\' OR CONCAT(a.name, \' \', a.surname) LIKE ? ESCAPE \'\\\\\' OR a.username LIKE ? ESCAPE \'\\\\\')');
+      filterValues.push(term, term, term, term);
+    }
+    const where = [scope, ...filters].join(' AND ');
+    const whereValues = [...scopeValues, ...filterValues];
+
+    const { rows } = await db.query<ProfileRow>(
+      `SELECT p.data,p.revision,a.role,a.status,a.city,a.is_owner,f.sha256 AS photo_sha256
+       FROM profiles p JOIN accounts a ON a.id = p.id
+       LEFT JOIN profile_photos f ON f.profile_id = p.id
+       WHERE ${where}
+       ORDER BY p.id LIMIT ? OFFSET ?`,
+      [...whereValues, query.limit + 1, query.offset]);
+    const page = rows.slice(0, query.limit);
+    const total = await db.query<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id = p.id WHERE ${where}`, whereValues);
+
+    res.json({
+      profiles: page.map(row => present({ ...row, data: parseJson(row.data) }, actor)),
+      nextOffset: rows.length > query.limit ? query.offset + query.limit : null,
+      total: Number(total.rows[0]?.n ?? page.length),
+      limit: query.limit,
+    });
   }));
   router.get('/:id/photo', run(async (req, res, actor) => {
     const id = z.string().uuid().parse(req.params.id);
-    const { rows } = await db.query<{ data: LeaderProfile; revision: number; status: string; city: string }>(
-      `SELECT p.data, p.revision, a.status, a.city FROM profiles p JOIN accounts a ON a.id = p.id WHERE p.id = ?`, [id]);
-    const row = rows[0];
-    if (!row) throw new HttpError(404, 'Profile not found.');
+    // Only the account row is read for the authorization decision — the profile document
+    // is never opened here, which is the point of moving the bytes out.
+    const { rows } = await db.query<{ status: string; city: string }>(
+      'SELECT status, city FROM accounts WHERE id = ?', [id]);
+    if (!rows[0]) throw new HttpError(404, 'Profile not found.');
     // Same visibility rule as the directory: your own photo always, anyone else's only
     // once you are approved. Pending accounts see themselves and nobody else.
     const own = actor.profileId === id;
     if (!own && actor.status !== 'Approved') throw new HttpError(403, 'Account approval is required.');
-    const data = parseJson<LeaderProfile>(row.data);
-    const decoded = decodePhoto(data.photo);
-    if (!decoded) throw new HttpError(404, 'This profile has no photo.');
-    // The revision changes whenever the profile is saved, so it is a sound validator.
-    const etag = `W/"photo-${id}-${row.revision}"`;
+    const photo = await readPhoto(db, storage, id);
+    if (!photo) throw new HttpError(404, 'This profile has no photo.');
+    const etag = `"photo-${photo.sha256.slice(0, 32)}"`;
     res.setHeader('ETag', etag);
-    res.setHeader('Cache-Control', 'private, max-age=60, must-revalidate');
+    // A request carrying the matching digest is asking for an immutable object: the URL
+    // changes whenever the image does, so it can be held for a day without revalidating.
+    // A request without one may be an old unversioned URL, so that path stays cautious.
+    const versioned = typeof req.query.v === 'string' && photo.sha256.startsWith(req.query.v);
+    res.setHeader('Cache-Control', versioned ? 'private, max-age=86400, immutable' : 'private, max-age=60, must-revalidate');
+    res.setHeader('Vary', 'Cookie');
     if (req.headers['if-none-match'] === etag) { res.status(304).end(); return; }
-    res.setHeader('Content-Type', decoded.mediaType);
-    res.setHeader('Content-Length', String(decoded.bytes.length));
-    res.send(decoded.bytes);
+    res.setHeader('Content-Type', photo.mediaType);
+    res.setHeader('Content-Length', String(photo.bytes.length));
+    res.send(photo.bytes);
   }));
   // Registered after '/:id/photo' so the more specific path wins. Exists so a client
   // can refresh one record after changing it, instead of re-fetching the whole directory.
@@ -170,7 +230,27 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
       const data = { ...row.data, ...input.changes, role: row.role, status: row.status,
         updatedAt: new Date().toISOString() } as LeaderProfile;
       data.fullName = `${data.name} ${data.surname}`.trim();
+      // The photo never enters the document. Embedded bytes go to the blob store and the
+      // document keeps an empty string; the response derives the URL from the digest.
+      // Completeness is computed against the value the client sent, so a saved photo
+      // still counts towards it, and only then is the field emptied.
+      let photoSha: string | undefined;
+      if (input.changes.photo !== undefined) {
+        if (isEmbeddedPhoto(input.changes.photo)) {
+          const stored = await storePhoto(tx, storage, row.data.id, input.changes.photo);
+          photoSha = stored.sha256;
+          if (stored.replaced) detachedPaths.push(stored.replaced);
+        } else if (!input.changes.photo) {
+          const removed = await clearPhoto(tx, row.data.id);
+          if (removed) detachedPaths.push(removed);
+        }
+      } else {
+        const existing = await tx.query<{ sha256: string }>(
+          'SELECT sha256 FROM profile_photos WHERE profile_id=?', [row.data.id]);
+        photoSha = existing.rows[0]?.sha256;
+      }
       data.completionPercentage = calculateProfileCompleteness(data);
+      if (isEmbeddedPhoto(data.photo)) data.photo = '';
       const attachmentIds=[data.strategicAspect?.smartGoalsPdfUrl,data.personalReflection?.crystalTestPdfUrl]
         .map(value=>typeof value==='string'?value.match(/^\/api\/program\/attachments\/([0-9a-f-]{36})$/i)?.[1]:undefined).filter((value):value is string=>!!value);
       if(attachmentIds.length){
@@ -196,7 +276,7 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
       await tx.query('UPDATE profiles SET data=?, revision=revision+1, updated_at=UTC_TIMESTAMP(3) WHERE id=?', [JSON.stringify(data), data.id]);
       await tx.query('UPDATE accounts SET name=?,surname=?,city=? WHERE id=?', [data.name, data.surname, data.city, data.id]);
       await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES (?,'profile.update',?)", [actor.profileId, data.id]);
-      return present({ ...row, data, city: data.city, revision: row.revision + 1 }, actor);
+      return present({ ...row, data, city: data.city, revision: row.revision + 1, photo_sha256: photoSha }, actor);
     });
     for (const storagePath of detachedPaths) await storage.remove(storagePath).catch(() => {});
     res.json({ profile: updated });
