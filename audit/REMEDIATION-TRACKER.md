@@ -30,6 +30,26 @@ that run in CI.
 | S17 No SEO, social or no-JS story | Medium | Closed | No description, Open Graph, theme-color or `<noscript>`. |
 | S18 Oversized components | Medium | **Open** | `AdminApprovalView` (~3,000 lines) and `ProfileWizard` (~2,700). Maintenance debt, not a defect; deserves its own change. |
 | S19 Arabic via inline conditionals | Medium | **Open** | ~950 `isAr ? … : …` call sites bypassing `src/utils/translations.ts`. Every copy change is a code change and the two languages can drift. |
+| S20 Restore never performed | High | Closed | The runbook described backup and restore; neither had been run end to end. Now a drill in CI: seed, dump, drop every table, restore, compare a fingerprint of the actual column values. Both refusal paths (bad checksum, missing confirmation) covered. |
+| S21 Mobile navigation ran together | Medium | Closed | `justify-around` with no gap and no wrap: at 320 px the labels touched and the bar read "HomeLeadersLobby". The wordmark also truncated mid-word, rendering as "برنامج AP…" in Arabic. |
+| S22 Accessibility defects across every view | Medium | Closed | Two `<h1>` per page, heading levels jumping h1→h3 and h1→h4, nine controls with a placeholder and no label, and four chart graphics focusable with no accessible name. |
+
+### M17, M18 and M19 closed by measurement
+
+The first tracker left responsive layout "In progress" and accessibility and Arabic/RTL
+"Open", with nothing measured. All three were measured on 2 September across every view
+at 320 px and 375 px, in English and in Arabic RTL, and at 2560 px:
+
+- No view scrolls sideways at 320 px in either language; wide tables sit in their own
+  scroll containers; page shells reach 1600 px on a 2560 px display.
+- Every view reports exactly one `h1`, no skipped heading levels, no unnamed controls,
+  no unlabelled inputs and no images without alt text — in both languages.
+- Keyboard focus draws a visible 3 px outline. (An earlier reading suggesting otherwise
+  was an artefact of programmatic `.focus()` not matching `:focus-visible`.)
+
+This is automated-audit coverage, not a screen-reader session with an actual user, and
+real hardware on a real Syrian mobile connection is still untested. Both remain open as
+release work.
 
 
 ## Completed checkpoints
