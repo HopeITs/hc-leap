@@ -21,6 +21,29 @@ export function parseTrustProxy(raw: string | undefined): number {
   return value;
 }
 
+/**
+ * Filenames that should never sit in a directory a web server can reach.
+ *
+ * This project lives inside the XAMPP document root, so every file in it is one Apache
+ * misconfiguration away from being served. `.htaccess` denies the directory, but that is
+ * a single line of defence in a file the application does not control and cannot verify
+ * at runtime. Refusing to start is the check that cannot be silently switched off.
+ */
+const CREDENTIAL_FILE = /^\.?(.*_)?(password|passwd|secret|credentials?|token)([._-].*)?(\.txt|\.json|\.env|\.key|\.pem)?$/i;
+const WEB_ROOT_SEGMENTS = new Set(['htdocs', 'www', 'public_html', 'wwwroot', 'httpdocs']);
+
+/**
+ * Refuses to start when a credential file sits in a directory the web server serves.
+ *
+ * Returns the offending names rather than throwing directly so the caller decides how
+ * loud to be: development warns, production stops.
+ */
+export function findExposedSecrets(projectDir: string, entries: string[]): string[] {
+  const segments = path.resolve(projectDir).split(/[\\/]+/).filter(Boolean).map(part => part.toLowerCase());
+  if (!segments.some(segment => WEB_ROOT_SEGMENTS.has(segment))) return [];
+  return entries.filter(name => name !== '.env.example' && CREDENTIAL_FILE.test(name));
+}
+
 export function securityHeaders(production: boolean) {
   return helmet({
     strictTransportSecurity: production ? undefined : false,

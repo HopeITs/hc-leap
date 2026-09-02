@@ -116,9 +116,39 @@ function notifyListeners(logs: ErrorLogEntry[]): void {
 }
 
 /**
+ * Field names whose values are never written to a diagnostic log.
+ *
+ * `context` is a free-form object supplied by whatever reported the error, and these
+ * logs are persisted in localStorage where anything running on the origin can read
+ * them. A national ID or a reflection note landing in a debug entry is a data leak with
+ * a long tail, so the value is replaced with a marker while the key is kept — knowing
+ * *which* field was involved is usually the whole diagnostic value anyway.
+ */
+const SENSITIVE_CONTEXT_KEYS = /^(password|token|secret|authorization|cookie|session|nationalId|national_id|email|mobile|whatsapp|phone|address|photo|privateAdminNotes|personalReflection|closedPersonalReflection|assessments|personalLeadershipEvaluation)$/i;
+const MAX_CONTEXT_STRING = 300;
+
+/** Strips secrets and unbounded values out of a context object before it is persisted. */
+export function redactContext(value: unknown, depth = 0): unknown {
+  if (depth > 4) return '[nested]';
+  if (typeof value === 'string') {
+    return value.length > MAX_CONTEXT_STRING ? `${value.slice(0, MAX_CONTEXT_STRING)}…[truncated]` : value;
+  }
+  if (Array.isArray(value)) return value.slice(0, 20).map(item => redactContext(item, depth + 1));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value).slice(0, 40)) {
+      out[key] = SENSITIVE_CONTEXT_KEYS.test(key) ? '[redacted]' : redactContext(item, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
  * Core log dispatch function
  */
 export function recordLog(entry: Omit<ErrorLogEntry, 'id' | 'timestamp' | 'url' | 'userAgent'>): ErrorLogEntry {
+  entry = { ...entry, context: entry.context ? redactContext(entry.context) as Record<string, unknown> : undefined };
   // If entry message is benign, suppress logging
   if (isBenignError(entry.message)) {
     return {

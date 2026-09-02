@@ -363,7 +363,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
       
       {/* Top Utility Toolbar */}
       <div className="bg-[#073D55] text-white border-b border-[#3AA5AF]/30 py-2.5 px-4 md:px-8 print:hidden">
-        <div className="max-w-[1280px] mx-auto flex justify-between items-center gap-2">
+        <div className="max-w-[1280px] 2xl:max-w-[1600px] mx-auto flex justify-between items-center gap-2">
           <button
             onClick={onBackToLobby}
             className="text-xs font-bold text-[#C0C0C0] hover:text-[#3AA5AF] transition-colors flex items-center gap-1 uppercase tracking-wider"

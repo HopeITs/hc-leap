@@ -2,7 +2,34 @@ import type {CalendarEvent, InitiativeItem, ProfileVisitPass, SiteSettings, Visi
 import {apiRequest} from './apiClient';
 
 export type Published<T> = T & {publicationStatus?:'pending'|'published'|'rejected';revision?:number};
-export const fetchProgramEntries=()=>apiRequest<{events:Published<CalendarEvent>[];initiatives:Published<InitiativeItem>[]}>('/program/entries');
+export interface ProgramEntriesPage {
+  events: Published<CalendarEvent>[];
+  initiatives: Published<InitiativeItem>[];
+  nextOffset: number | null;
+  total: number;
+}
+
+/**
+ * Loads calendar entries, following the server's continuation rather than stopping at
+ * whatever the first page happened to hold. The endpoint used to cap at 500 with no way
+ * to know it had, so entry 501 was simply missing from the calendar.
+ */
+export async function fetchProgramEntries(): Promise<ProgramEntriesPage> {
+  const events: Published<CalendarEvent>[] = [];
+  const initiatives: Published<InitiativeItem>[] = [];
+  let offset: number | null = 0;
+  let total = 0;
+  // Ten pages of 500 is far beyond any real programme; the bound exists so a server
+  // that kept reporting a continuation could never spin this loop forever.
+  for (let page = 0; page < 10 && offset !== null; page++) {
+    const body: ProgramEntriesPage = await apiRequest(`/program/entries?offset=${offset}`);
+    events.push(...body.events);
+    initiatives.push(...body.initiatives);
+    total = body.total;
+    offset = body.nextOffset;
+  }
+  return { events, initiatives, nextOffset: offset, total };
+}
 export const createCalendarEvent=(entry:Omit<CalendarEvent,'id'|'organizerName'|'organizerProfileId'|'rsvps'>)=>
   apiRequest<{entry:Published<CalendarEvent>}>('/program/entries',{method:'POST',body:{kind:'event',entry}});
 export const createInitiative=(entry:Omit<InitiativeItem,'id'|'leadName'|'leadProfileId'>)=>

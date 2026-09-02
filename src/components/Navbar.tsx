@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="bg-[#073D55] text-white px-4 md:px-8 py-3 sticky top-0 z-50 shrink-0 border-b-4 border-[#3AA5AF] shadow-md font-['Be_Vietnam_Pro']">
-      <div className="max-w-[1280px] mx-auto flex justify-between items-center gap-3">
+      <div className="max-w-[1280px] 2xl:max-w-[1600px] mx-auto flex justify-between items-center gap-3">
         {/* Logo & Brand */}
         <button type="button"
           className="cursor-pointer flex items-center gap-2.5 sm:gap-3 group min-w-0" 

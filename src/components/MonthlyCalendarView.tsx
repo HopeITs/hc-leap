@@ -275,7 +275,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
     }
   };
   return (
-    <div className="w-full min-w-0 max-w-[1280px] mx-auto px-3 sm:px-4 md:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8 font-['Be_Vietnam_Pro']">
+    <div className="w-full min-w-0 max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-4 md:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8 font-['Be_Vietnam_Pro']">
       {actionError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-lg flex items-center justify-between gap-3"><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss calendar error">Dismiss</button></div>}
       
       {/* Top Banner Header */}

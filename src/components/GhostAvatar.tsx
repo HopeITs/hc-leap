@@ -163,7 +163,15 @@ interface LeaderAvatarProps {
  * - If photo is provided and valid, renders image
  * - If photo is missing, empty string, deleted, or fails to load, gracefully falls back to Male/Female Ghost Avatar
  */
-export const LeaderAvatar: React.FC<LeaderAvatarProps> = ({
+/**
+ * Memoised because it renders once per row.
+ *
+ * Nearly all application state lives in one component at the top of the tree, so any
+ * change there re-renders everything below it. This is a pure function of its props, and
+ * a directory or leaderboard renders hundreds of them, so skipping the ones whose props
+ * did not change is the difference between a table that scrolls and one that stutters.
+ */
+export const LeaderAvatar: React.FC<LeaderAvatarProps> = React.memo(function LeaderAvatar({
   photo,
   photoUrl,
   gender,
@@ -173,7 +181,7 @@ export const LeaderAvatar: React.FC<LeaderAvatarProps> = ({
   imgClassName = 'w-full h-full object-cover',
   fallbackGender = 'Male',
   styleVariant,
-}) => {
+}) {
   const [imgError, setImgError] = useState(false);
 
   const effectivePhoto = photo || photoUrl;
@@ -199,4 +207,4 @@ export const LeaderAvatar: React.FC<LeaderAvatarProps> = ({
       />
     </div>
   );
-};
+});

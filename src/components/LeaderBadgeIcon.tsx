@@ -5,10 +5,18 @@ interface LeaderBadgeIconProps {
   style?: React.CSSProperties;
 }
 
-export const LeaderBadgeIcon: React.FC<LeaderBadgeIconProps> = ({
+/**
+ * Memoised because it renders once per row.
+ *
+ * Nearly all application state lives in one component at the top of the tree, so any
+ * change there re-renders everything below it. This is a pure function of its props, and
+ * a directory or leaderboard renders hundreds of them, so skipping the ones whose props
+ * did not change is the difference between a table that scrolls and one that stutters.
+ */
+export const LeaderBadgeIcon: React.FC<LeaderBadgeIconProps> = React.memo(function LeaderBadgeIcon({
   className = "w-8 h-16 drop-shadow-md",
   style
-}) => {
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -79,4 +87,4 @@ export const LeaderBadgeIcon: React.FC<LeaderBadgeIconProps> = ({
       </g>
     </svg>
   );
-};
+});

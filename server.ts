@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
-import { securityHeaders, productionWeb, parseTrustProxy } from './server/web';
+import { readdir } from 'node:fs/promises';
+import { securityHeaders, productionWeb, parseTrustProxy, findExposedSecrets } from './server/web';
 import { openDatabase } from './server/database';
 import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
@@ -23,6 +24,15 @@ async function startServer() {
   // Fails closed at startup rather than at the first upload, and refuses any directory
   // inside a web document root — see finding C-06.
   const storage = createBlobStore(resolveStorageDir(process.env.LEAP_STORAGE_DIR));
+  // This checkout sits inside a web document root, where .htaccess is the only thing
+  // between a credential file and the network. Verify that at startup rather than trust
+  // a config file the application never reads.
+  const exposed = findExposedSecrets(process.cwd(), await readdir(process.cwd()));
+  if (exposed.length) {
+    const detail = `Credential files must not sit in a web document root: ${exposed.join(', ')}. Move them outside it.`;
+    if (production) throw new Error(detail);
+    console.warn(`WARNING: ${detail}`);
+  }
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error('DATABASE_URL is required. There is no embedded database fallback.');
   if (!production || process.env.MIGRATE_ON_START === 'true') await runMigrations(databaseUrl);

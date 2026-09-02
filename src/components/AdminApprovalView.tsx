@@ -482,7 +482,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 animate-fade-in font-['Be_Vietnam_Pro']">
+    <div className="max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-4 md:px-8 py-8 animate-fade-in font-['Be_Vietnam_Pro']">
       {/* Navigation Back Bar */}
       <div className="mb-6 flex justify-between items-center">
         <button

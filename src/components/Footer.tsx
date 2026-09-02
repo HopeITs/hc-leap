@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer className="bg-[#073D55] text-[#C0C0C0] w-full mt-auto border-t border-[#3AA5AF]/20 font-['Be_Vietnam_Pro'] print:hidden">
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-5 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-start">
+      <div className="max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-4 md:px-8 py-5 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-start">
         {/* Brand & Subtitle */}
         <div className="flex flex-col items-center md:items-start">
           <div className="font-['Cinzel'] font-bold text-base tracking-wider text-white flex items-center gap-2">

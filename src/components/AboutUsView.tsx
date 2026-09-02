@@ -80,7 +80,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
   const [loadedVideo, setLoadedVideo] = useState<string | null>(null);
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-4 md:px-8 py-8 space-y-8 font-['Be_Vietnam_Pro'] animate-fade-in">
+    <div className="w-full max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-4 md:px-8 py-8 space-y-8 font-['Be_Vietnam_Pro'] animate-fade-in">
       {/* Header / Hero Banner */}
       <div className="relative bg-[#073D55] text-white p-5 sm:p-6 rounded-2xl border-b-4 border-[#3AA5AF] shadow-md overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         {/* Background Decorative Graphic */}

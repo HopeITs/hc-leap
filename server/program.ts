@@ -5,6 +5,7 @@ import {Chess} from 'chess.js';
 import type {Database, Queryable} from './database';
 import type {BlobStore} from './blobStore';
 import {readAttachmentBytes} from './attachmentStorage';
+import {findActiveContent} from './pdfScan';
 import {createChessStream, type ChessStream} from './chessStream';
 import {parseJson, inList} from './database';
 import type {AuthSession} from '../src/types/auth';
@@ -144,14 +145,51 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     }catch(error){console.error('chess timeout sweep failed',{name:error instanceof Error?error.name:'UnknownError'});}
   })();},5_000);
   sweep.unref?.();
+  /**
+   * Removes uploads that were never attached to a profile.
+   *
+   * A PDF is written to disk before the profile save that would bind it, so an abandoned
+   * upload leaves a row and a file behind. Files go first: a row deleted before its blob
+   * would leave an orphan nothing can ever find again to reclaim.
+   */
+  const sweepUnboundAttachments=async()=>{
+    const stale=await db.query<{id:string;storage_path:string|null}>(
+      'SELECT id,storage_path FROM attachments WHERE bound=FALSE AND created_at<UTC_TIMESTAMP(3) - INTERVAL 24 HOUR LIMIT 200');
+    if(!stale.rows.length)return;
+    for(const row of stale.rows)if(row.storage_path)await storage.remove(row.storage_path).catch(()=>{});
+    const ids=inList(stale.rows.map(row=>row.id));
+    await db.query(`DELETE FROM attachments WHERE bound=FALSE AND id IN ${ids.clause}`,ids.values);
+  };
+  const attachmentSweep=setInterval(()=>{void sweepUnboundAttachments().catch(error=>
+    console.error('attachment sweep failed',{name:error instanceof Error?error.name:'UnknownError'}));},60*60*1000);
+  attachmentSweep.unref?.();
+
   const run=(fn:(req:express.Request,res:express.Response,actor:AuthSession)=>Promise<unknown>)=>(req:express.Request,res:express.Response,next:express.NextFunction)=>{
     void approvedActor(db,req,production).then(actor=>fn(req,res,actor)).catch(next);
   };
-  router.get('/entries',run(async(_req,res,actor)=>{
-    const {rows}=await db.query<EntryRow>(`SELECT * FROM program_entries WHERE publication_status='published' OR author_id=? OR ?=TRUE ORDER BY created_at DESC LIMIT 500`,[actor.profileId,manager(actor)]);
+  /**
+   * Calendar events and initiatives visible to this actor.
+   *
+   * Previously a bare LIMIT 500 with no continuation: entry 501 existed in the database
+   * and was invisible in the interface, with nothing to say so. A programme running for
+   * a few years passes that quietly. The page now reports its own bounds, so a caller
+   * can continue and the interface can tell a user there is more.
+   */
+  router.get('/entries',run(async(req,res,actor)=>{
+    const query=z.object({
+      limit:z.coerce.number().int().min(1).max(500).default(500),
+      offset:z.coerce.number().int().min(0).max(100_000).default(0),
+    }).strict().parse(req.query);
+    const scope=`publication_status='published' OR author_id=? OR ?=TRUE`;
+    const scopeValues=[actor.profileId,manager(actor)];
+    const {rows}=await db.query<EntryRow>(
+      `SELECT * FROM program_entries WHERE ${scope} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+      [...scopeValues,query.limit+1,query.offset]);
+    const page=rows.slice(0,query.limit);
     const events:CalendarEvent[]=[],initiatives:InitiativeItem[]=[];
-    for(const row of rows){const value={...parseJson<Record<string,unknown>>(row.data),id:row.id,publicationStatus:row.publication_status,revision:row.revision};if(row.kind==='event')events.push(value as unknown as CalendarEvent);else initiatives.push(value as unknown as InitiativeItem);}
-    res.json({events,initiatives});
+    for(const row of page){const value={...parseJson<Record<string,unknown>>(row.data),id:row.id,publicationStatus:row.publication_status,revision:row.revision};if(row.kind==='event')events.push(value as unknown as CalendarEvent);else initiatives.push(value as unknown as InitiativeItem);}
+    const total=await db.query<{n:number}>(`SELECT COUNT(*) AS n FROM program_entries WHERE ${scope}`,scopeValues);
+    res.json({events,initiatives,nextOffset:rows.length>query.limit?query.offset+query.limit:null,total:Number(total.rows[0]?.n??page.length)});
   }));
   router.post('/entries',run(async(req,res,actor)=>{
     const input=z.discriminatedUnion('kind',[z.object({kind:z.literal('event'),entry:eventSchema}).strict(),z.object({kind:z.literal('initiative'),entry:initiativeSchema}).strict()]).parse(req.body);
@@ -195,15 +233,14 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     let name='document.pdf';try{name=decodeURIComponent(req.get('X-Leap-Filename')??name);}catch{throw new HttpError(400,'Invalid file name.');}
     name=z.string().trim().min(1).max(160).refine(value=>value.toLowerCase().endsWith('.pdf'),'Use a PDF filename.').parse(name.replace(/[\u0000-\u001f\u007f]/g,''));
     if(!Buffer.isBuffer(req.body)||req.body.length<5||req.body.length>5*1024*1024||req.body.subarray(0,5).toString('ascii')!=='%PDF-')throw new HttpError(400,'The file is not a valid PDF or exceeds 5 MB.');
-    const dangerous=/\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA)\b/i;
-    if(dangerous.test(req.body.toString('latin1')))throw new HttpError(400,'Active or embedded PDF content is not accepted.');
+    const active=findActiveContent(req.body);
+    if(active)throw new HttpError(400,`Active or embedded PDF content is not accepted (found /${active}).`);
     const id=randomUUID(),hash=createHash('sha256').update(req.body).digest('hex');
     const storagePath=await storage.put(id,req.body);
-    // Unbound uploads are swept after 24 hours. Their files are removed first: a row
-    // deleted before its blob would leave an unreferenced file nothing can ever reclaim.
-    const stale=await db.query<{id:string;storage_path:string|null}>('SELECT id,storage_path FROM attachments WHERE bound=FALSE AND created_at<UTC_TIMESTAMP(3) - INTERVAL 24 HOUR');
-    await db.transaction(async tx=>{await tx.query('DELETE FROM attachments WHERE bound=FALSE AND created_at<UTC_TIMESTAMP(3) - INTERVAL 24 HOUR');await tx.query('INSERT INTO attachments(id,owner_id,attachment_kind,original_name,media_type,size_bytes,sha256,storage_path) VALUES(?,?,?,?,?,?,?,?)',[id,ownerId,kind,name,'application/pdf',req.body.length,hash,storagePath]);await audit(tx,actor.profileId,'attachment.upload',id);});
-    for(const row of stale.rows)if(row.storage_path)await storage.remove(row.storage_path).catch(()=>{});
+    // The stale-upload sweep used to run here, scanning the whole attachments table on
+    // every upload to do work that is not this request's business. It runs on its own
+    // timer now; see sweepUnboundAttachments.
+    await db.transaction(async tx=>{await tx.query('INSERT INTO attachments(id,owner_id,attachment_kind,original_name,media_type,size_bytes,sha256,storage_path) VALUES(?,?,?,?,?,?,?,?)',[id,ownerId,kind,name,'application/pdf',req.body.length,hash,storagePath]);await audit(tx,actor.profileId,'attachment.upload',id);});
     res.status(201).json({attachment:{id,name,url:`/api/program/attachments/${id}`,size:req.body.length,sha256:hash}});
   }));
   router.get('/attachments/:id',run(async(req,res,actor)=>{const id=z.string().uuid().parse(req.params.id);const result=await db.query<AttachmentRow&{city:string}>(`SELECT f.*,a.city FROM attachments f JOIN accounts a ON a.id=f.owner_id WHERE f.id=?`,[id]);const file=result.rows[0];if(!file)throw new HttpError(404,'Attachment not found.');if(file.owner_id!==actor.profileId&&!(actor.role==='master_admin'||(actor.role==='system_admin'&&actor.city===file.city)))throw new HttpError(403,'You cannot access this attachment.');const bytes=await readAttachmentBytes(storage,file);

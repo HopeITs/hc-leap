@@ -6,7 +6,15 @@ interface ChessPieceSvgProps {
   className?: string;
 }
 
-export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = ({ piece, color, className = 'w-full h-full' }) => {
+/**
+ * Memoised because it renders once per row.
+ *
+ * Nearly all application state lives in one component at the top of the tree, so any
+ * change there re-renders everything below it. This is a pure function of its props, and
+ * a directory or leaderboard renders hundreds of them, so skipping the ones whose props
+ * did not change is the difference between a table that scrolls and one that stutters.
+ */
+export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = React.memo(function ChessPieceSvg({ piece, color, className = 'w-full h-full' }) {
   const isWhite = color === 'w';
 
   // LEAP Theme Palette:
@@ -195,5 +203,4 @@ export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = ({ piece, color, clas
         </svg>
       );
   }
-};
-
+});

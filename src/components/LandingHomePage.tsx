@@ -264,7 +264,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
   return (
     <div className="w-full bg-[#F4FAFC] text-[#073D55] min-h-screen pb-16 font-['Be_Vietnam_Pro'] animate-fade-in">
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-8 space-y-10">
+      <div className="max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-4 md:px-8 py-8 space-y-10">
 
         {/* 1. HERO & WELCOMING PHRASE BANNER (MAIN COVER) */}
         <section className="relative bg-[#073D55] text-white p-5 sm:p-6 md:p-8 rounded-2xl border-b-4 border-[#3AA5AF] overflow-hidden shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 min-h-[160px]">
