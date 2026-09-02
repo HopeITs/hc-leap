@@ -2,7 +2,9 @@
 
 React/TypeScript interface with an Express API and MySQL/MariaDB persistence. Profiles, approvals, calendar entries, site settings, visit permissions, submissions, protected PDF attachments, and competitive chess use authenticated server APIs.
 
-**This remediation is in progress. Do not deploy this checkout as a completed production system or enter real sensitive participant information yet.** External infrastructure, historical-data review, recovery drills, MFA, and remaining UI verification still require completion.
+**Do not deploy this checkout as a completed production system or enter real sensitive participant information yet.** The application code is in good order — the quality gate runs 203 tests against a real database in CI, and the findings from the August audit are closed apart from the two listed below. What remains is not code: production infrastructure and TLS, a restore drill actually performed, monitoring, an account-recovery and MFA story, historical-data review, and a real-device responsive and accessibility pass. See the [remediation tracker](audit/REMEDIATION-TRACKER.md) for the current state of each finding.
+
+Two known limitations are deliberate and documented rather than fixed: `AdminApprovalView` and `ProfileWizard` are single files of roughly 3,000 and 2,700 lines, and the Arabic interface is written as inline conditionals at around 950 call sites rather than through `src/utils/translations.ts`. Both are maintenance debt, neither is a correctness or security problem, and both are large enough to deserve their own change.
 
 ## Local development
 
@@ -23,6 +25,14 @@ because anything under `htdocs`/`www`/`public_html` is served to the network. Af
 applying migration 0002 on an existing database, run `npm run db:migrate:attachments`
 to walk any bytes still held in `attachments.content` out to disk. That walk is
 idempotent and resumable, and it never clears a row before its file is written.
+
+Profile photos live on the same store. After migration 0004, run
+`npm run db:migrate:photos` to walk any photo still embedded as a base64 data URI in a
+profile document out to disk. Same guarantees: idempotent, resumable, and a document is
+cleared only once its bytes are committed. A deployment that has applied 0004 but not
+yet run the walk keeps serving photos from the document, so the two steps do not have to
+happen together. Until the walk completes, photo responses are revalidated rather than
+cached, because only a migrated photo has the digest that makes its URL immutable.
 
 Schema changes are versioned migrations under `server/migrations/`, applied by `npm run db:migrate` and listed by `npm run db:migrate:status`. Applied migrations are checksummed, so editing a released migration is refused; express the change as a new one. Development applies migrations on start; production does so only when `MIGRATE_ON_START=true`.
 

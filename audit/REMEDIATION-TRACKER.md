@@ -1,8 +1,36 @@
 # LEAP remediation tracker
 
-Updated 31 August 2026. Baseline: [full audit](<C:/xampp/htdocs/Leap Profile/audit/PROJECT-AUDIT-2026-08-31.md>).
+Updated 2 September 2026. Baseline: [full audit](<C:/xampp/htdocs/Leap Profile/audit/PROJECT-AUDIT-2026-08-31.md>), plus the second-pass review recorded in [Second pass](#second-pass-2-september-2026) below.
 
-**Not production-ready.** 21 of 36 finding groups are verified locally within the scopes below; 15 remain open, partially implemented or awaiting verification. Two critical finding groups remain open. A finding marked verified is not a certification of production hosting, privacy compliance or exhaustive device compatibility.
+**Application code is in good order; the deployment is not yet.** The quality gate now runs — 203 tests against a real MariaDB service in CI, strict TypeScript, both bundle budgets and a clean dependency audit — so "verified" finally means verified somewhere other than one laptop. Every critical and high finding from both passes is closed. What is left is infrastructure and process: production hosting and TLS, a restore drill actually performed, monitoring, account recovery and MFA, historical-data review, and real-device responsive and accessibility testing. A finding marked verified is still not a certification of production hosting, privacy compliance or exhaustive device compatibility.
+
+## Second pass, 2 September 2026
+
+Findings raised and closed after the first tracker was written. Each is covered by tests
+that run in CI.
+
+| Finding | Severity | Status | What it was |
+|---|---|---|---|
+| S01 CI gate never ran | Critical | Closed | `quality.yml` ran `npm test`, which asserts on `TEST_DATABASE_URL`, with no database service configured. The suite had never executed in CI, so every "verified locally" rested on nothing durable. |
+| S02 Icon font on the critical path | Critical | Closed | 1,127,988 bytes, preloaded, `font-display: block` — seven times the whole application, hiding every icon until it landed. Subset to 53,560 bytes with ligatures intact and no call site changed. Fonts are now inside the bundle budget. |
+| S03 Whole-directory load | Critical | Closed | The client paged the entire roster into memory on boot and would trip the endpoint's own rate limit at scale. Directory now filters, searches, counts and pages in SQL; the client holds one page. |
+| S04 Six icons rendered as text | High | Closed | `location_on`, `error_outline`, `grade`, `draft`, `emoji_events` and `card_giftcard` have no ligature in Material Symbols Outlined and were rendering as the literal words, including on the error boundary. The build now refuses an unknown icon name. |
+| S05 Session setup never awaited | High | Closed | `database.ts` documented that every query waits for its connection's `STRICT_ALL_TABLES` setup. It never read the map that held it — on XAMPP's non-strict default, silent truncation. |
+| S06 Standings were per-browser | High | Closed | Chess games were server-authoritative but the leaderboard lived in `localStorage`, so no two participants saw the same table. Derived from `chess_rooms` now, and independent of which directory page is loaded. |
+| S07 Auth limit locked out shared networks | High | Closed | 20 attempts per IP per 15 minutes meant one school or church gateway could be locked out by twenty typos between a whole cohort. Split into a tight per-account limiter and a loose per-host ceiling. |
+| S08 Unauthorized write on a GET | High | Closed | `GET /chess/rooms/:id` issued a timeout-forfeit `UPDATE` keyed on the room id alone, before checking the caller was a participant. |
+| S09 Photos inside profile documents | High | Closed | Base64 images in `profiles.data` made every directory read a read of every image. Moved to the blob store (migration 0004) with a digest-versioned, cacheable URL. |
+| S10 Single-instance state | High | Closed | Rate limits and the chess event stream were process-local. Both now sit behind a `Cluster` interface with optional Redis; single-instance mode is reported at startup instead of assumed. |
+| S11 Calendar truncated at 500 | Medium | Closed | Entry 501 existed and was invisible, with nothing to say so. |
+| S12 PDF scan missed compressed streams | Medium | Closed | The active-content regex ran over raw text, and every mainstream producer Flate-compresses its object streams. Now inflates and scans them, bounded against decompression bombs. |
+| S13 Credential file in the document root | Medium | Closed | `.leap_app_password.txt` sat inside `htdocs` with `.htaccess` as the only barrier. Moved out, and the server refuses to start in production if one reappears. |
+| S14 Diagnostics persisted raw context | Medium | Closed | Error logs in `localStorage` carried arbitrary caller-supplied `context`. Redacted, truncated and bounded before writing. |
+| S15 Page-scoped answers to roster questions | Medium | Closed | After paging landed, the dashboard chart, role tallies, calendar attendee names, chess standings and the challenge picker all still computed programme-wide answers from one page. The calendar printed raw UUIDs; the chart disagreed with the tiles beside it. |
+| S16 No layout above 1280 px | Medium | Closed | Three `xl:` rules and no `2xl:` in 29,000 lines. |
+| S17 No SEO, social or no-JS story | Medium | Closed | No description, Open Graph, theme-color or `<noscript>`. |
+| S18 Oversized components | Medium | **Open** | `AdminApprovalView` (~3,000 lines) and `ProfileWizard` (~2,700). Maintenance debt, not a defect; deserves its own change. |
+| S19 Arabic via inline conditionals | Medium | **Open** | ~950 `isAr ? … : …` call sites bypassing `src/utils/translations.ts`. Every copy change is a code change and the two languages can drift. |
+
 
 ## Completed checkpoints
 
