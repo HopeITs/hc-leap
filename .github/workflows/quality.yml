@@ -49,5 +49,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # tests/backup-restore.test.ts runs a real dump-and-restore round trip. The database
+      # itself is a service container, so its client tools are not on the runner; without
+      # them that drill would skip silently and the gate would quietly stop covering it.
+      - run: sudo apt-get update && sudo apt-get install -y mariadb-client
       - run: npm ci
       - run: npm run check
