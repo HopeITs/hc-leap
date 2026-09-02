@@ -257,6 +257,12 @@ function MainApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4FAFC] text-[#073D55] font-['Be_Vietnam_Pro'] antialiased">
+      {/* First tab stop on the page: lets keyboard and screen-reader users jump past the
+          navigation instead of walking it on every route. Visible only when focused. */}
+      <a href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-3 focus:start-3 focus:rounded-xl focus:bg-[#073D55] focus:px-4 focus:py-2 focus:text-white focus:outline-none focus:ring-2 focus:ring-[#3AA5AF]">
+        {language === 'ar' ? 'تخطَّ إلى المحتوى الرئيسي' : 'Skip to main content'}
+      </a>
       
       {/* Top Bar Navigation */}
       <Navbar
@@ -287,7 +293,7 @@ function MainApp() {
       {navNotice && (
         <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between animate-fade-in font-medium">
           <div className="flex items-center gap-2 max-w-4xl mx-auto">
-            <span className="material-symbols-outlined text-amber-600 text-base shrink-0">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-amber-600 text-base shrink-0">info</span>
             <span>{navNotice}</span>
           </div>
           <button
@@ -303,7 +309,7 @@ function MainApp() {
       {isCurrentAccountPending && (
         <div className="bg-amber-100 border-b-2 border-amber-400 px-4 py-2.5 text-xs text-amber-950 flex items-center justify-between shadow-xs animate-fade-in font-medium">
           <div className="flex items-center gap-2.5 max-w-4xl mx-auto">
-            <span className="material-symbols-outlined text-amber-700 text-base shrink-0">hourglass_top</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-amber-700 text-base shrink-0">hourglass_top</span>
             <span>
               {isAr
                 ? 'حسابك بانتظار موافقة المالك الرئيسي أو المشرفين. سيتم تفعيل كامل الصلاحيات والنشر في الدليل فور المراجعة والاعتماد.'
@@ -317,7 +323,7 @@ function MainApp() {
       )}
 
       {/* Main App Content Views Protected by Unified Error Boundary */}
-      <div className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {sessionLoading && <p role="status" className="p-8 text-center">Connecting securely… / جارٍ الاتصال الآمن</p>}
         <ErrorBoundary
           onOpenDebugModal={() => setIsDebugModalOpen(true)}
@@ -381,7 +387,7 @@ function MainApp() {
                 return (
                   <div className="max-w-lg mx-auto my-16 p-8 bg-white rounded-2xl border border-amber-300 shadow-md text-center">
                     <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-3xl">lock</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-3xl">lock</span>
                     </div>
                     <h2 className="text-xl font-bold text-[#073D55] font-['Cinzel']">
                       Access Restricted / صلاحية مقيدة
@@ -468,7 +474,7 @@ function MainApp() {
               />
             ) : (
               <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-2xl border border-rose-300 shadow-md text-center">
-                <span className="material-symbols-outlined text-4xl text-rose-500 mb-2">lock</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-4xl text-rose-500 mb-2">lock</span>
                 <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">Admin Access Required</h2>
                 <p className="text-xs text-[#778C8E] mt-1 mb-4">
                   You must log in as an administrator to access the Admin Panel tools.
@@ -516,7 +522,7 @@ function MainApp() {
           </div>}
           </React.Suspense>
         </ErrorBoundary>
-      </div>
+      </main>
 
       {/* Footer with Contact Us modal trigger, CHC link, Leadership terms, and Diagnostic Debug trigger */}
       <Footer

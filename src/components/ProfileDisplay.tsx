@@ -368,7 +368,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
             onClick={onBackToLobby}
             className="text-xs font-bold text-[#C0C0C0] hover:text-[#3AA5AF] transition-colors flex items-center gap-1 uppercase tracking-wider"
           >
-            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
             <span>{isAr ? 'الدليل' : 'Directory'}</span>
           </button>
 
@@ -382,7 +382,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   className="px-3 py-1.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-black text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   title={isAr ? 'دعوة قادة ومسؤولين لزيارة ملفي' : 'Invite leaders & admins to visit my profile'}
                 >
-                  <span className="material-symbols-outlined text-base">person_add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
                   <span className="hidden sm:inline">{isAr ? 'دعوة لزيارة ملفي' : 'Invite to Visit'}</span>
                 </button>
 
@@ -393,7 +393,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-black text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer animate-pulse"
                     title={isAr ? 'طلبات زيارة واردة بانتظار موافقتك' : 'Pending visit requests awaiting your approval'}
                   >
-                    <span className="material-symbols-outlined text-base">mark_email_unread</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">mark_email_unread</span>
                     <span>{pendingVisitRequestsCount} {isAr ? 'طلب زيارة' : 'Requests'}</span>
                   </button>
                 )}
@@ -409,17 +409,17 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               }`}
               title={copied ? 'Link Copied!' : 'Copy Direct Link'}
             >
-              <span className="material-symbols-outlined text-lg">
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">
                 {copied ? 'check' : 'link'}
               </span>
             </button>
 
-            <button
+            <button aria-label={isAr ? 'تصدير وطباعة الملف' : 'Export & Print Profile'}
               onClick={handlePrint}
               className="w-9 h-9 bg-[#052b3c] text-[#3AA5AF] border border-[#3AA5AF]/35 hover:bg-[#3AA5AF] hover:text-[#073D55] rounded-lg transition-colors flex items-center justify-center shadow-xs cursor-pointer"
               title={isAr ? 'تصدير وطباعة الملف' : 'Export & Print Profile'}
             >
-              <span className="material-symbols-outlined text-lg">ios_share</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">ios_share</span>
             </button>
           </div>
         </div>
@@ -433,7 +433,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
           <div className="bg-emerald-50 border-2 border-emerald-400 p-4 md:p-5 rounded-2xl mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-emerald-950 shadow-sm animate-fade-in">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl font-bold">verified_user</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold">verified_user</span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -458,7 +458,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
         {profile.status === 'Pending Approval' && (isAnyAdmin(effectiveRole) || isAdmin || isProfileOwner) && (
           <div className="bg-amber-50 border-2 border-amber-400 p-4 md:p-5 rounded-2xl mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-amber-900 shadow-sm">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-amber-600 text-3xl shrink-0">pending_actions</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-amber-600 text-3xl shrink-0">pending_actions</span>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-sm text-amber-950 font-['Cinzel'] uppercase">
@@ -480,7 +480,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 onClick={() => onApproveProfile(profile.id)}
                 className="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-sm transition-colors shrink-0 flex items-center justify-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-sm">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
                 <span>{isAr ? 'موافقة وتفعيل القائد' : 'Approve Leader'}</span>
               </button>
             )}
@@ -537,7 +537,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     </h1>
 
                     <p className="text-xs text-[#778C8E] font-semibold flex items-center justify-center gap-1.5 font-mono">
-                      <span className="material-symbols-outlined text-base text-[#3AA5AF]">groups</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">groups</span>
                       <span>
                         {profile.group
                           ? isAr
@@ -558,7 +558,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                             borderColor: targetProfileRoleDef.borderColor,
                           }}
                         >
-                          <span className="material-symbols-outlined text-xs">{targetProfileRoleDef.icon}</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">{targetProfileRoleDef.icon}</span>
                           <span>{isAr ? targetProfileRoleDef.badgeAr : targetProfileRoleDef.badgeEn}</span>
                         </span>
                       </div>
@@ -567,7 +567,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {isCurrentLeaderOfTheMonth && (
                       <div className="pt-1 flex justify-center">
                         <span className="px-3 py-1 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-[#073D55] text-[10px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1.5 border border-amber-500">
-                          <span className="material-symbols-outlined text-sm text-[#073D55]">workspace_premium</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#073D55]">workspace_premium</span>
                           <span>{isAr ? `قائد الشهر (${activeBadgeMonth})` : `Leader of the Month (${activeBadgeMonth})`}</span>
                         </span>
                       </div>
@@ -578,7 +578,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 {/* Personal Credentials */}
                 <div className="space-y-4">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
-                    <span className="material-symbols-outlined text-sm">badge</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">badge</span>
                     <span>Personal Credentials</span>
                   </h2>
 
@@ -586,7 +586,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Full Name */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">person</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">person</span>
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Full Name & Surname</span>
@@ -597,7 +597,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Gender */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">
                           {profile.gender === 'Female' ? 'female' : 'male'}
                         </span>
                       </div>
@@ -610,7 +610,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Birth Date */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">cake</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">cake</span>
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Birth Date</span>
@@ -621,7 +621,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Email */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">mail</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">mail</span>
                       </div>
                       <div className="min-w-0 break-all">
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Email Address</span>
@@ -632,7 +632,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Mobile WhatsApp */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">call</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">call</span>
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Mobile / WhatsApp</span>
@@ -643,7 +643,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     {/* Group & Cohort */}
                     <div className="flex items-start gap-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#F4FAFC] text-[#3AA5AF] border border-[#073D55]/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-base">groups</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Group & Cohort</span>
@@ -661,14 +661,14 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                         onClick={onEditProfile}
                         className="w-full px-4 py-2.5 bg-[#073D55] hover:bg-[#0A5676] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-base text-[#3AA5AF]">edit</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">edit</span>
                         <span>{isAr ? 'تعديل الملف الشخصي' : 'Edit Profile'}</span>
                       </button>
                     </div>
                   ) : (
                     <div className="pt-3 border-t border-[#073D55]/10">
                       <div className="px-3 py-2 bg-[#F4FAFC] rounded-xl border border-[#073D55]/10 flex items-center justify-center gap-2 text-xs text-[#778C8E]">
-                        <span className="material-symbols-outlined text-sm text-[#778C8E]">lock</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#778C8E]">lock</span>
                         <span>{isAr ? 'الملف للعرض فقط' : 'Read-Only Profile'}</span>
                       </div>
                     </div>
@@ -690,7 +690,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               <div className="flex items-center justify-between border-b border-[#073D55]/10 pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-[#3AA5AF]/10 border border-[#3AA5AF]/30 flex items-center justify-center text-[#3AA5AF]">
-                    <span className="material-symbols-outlined text-lg">auto_awesome</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-lg">auto_awesome</span>
                   </div>
                   <div>
                     <h2 className="text-xs font-bold uppercase tracking-widest text-[#073D55] font-['Cinzel']">
@@ -719,7 +719,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 {/* Field/Edu */}
                 {(profile.education?.academicQualification || profile.education?.fieldOfStudy) && (
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">school</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">school</span>
                     <div className="min-w-0">
                       <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Education</span>
                       <span className="font-bold text-[#073D55] truncate block">
@@ -732,7 +732,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 {/* Current Work */}
                 {Boolean((profile.workExperiences && profile.workExperiences.length > 0) || (profile.workExperience && profile.workExperience.length > 0)) && (
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">work</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">work</span>
                     <div className="min-w-0">
                       <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Current Role</span>
                       <span className="font-bold text-[#073D55] truncate block">
@@ -745,7 +745,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 {/* Values / Gifts */}
                 {(profile.leadershipPhilosophy?.coreValues || profile.spiritualGrowth?.spiritualGifts || profile.personalReflection?.keyLeadershipStrengths) && (
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">psychology</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">psychology</span>
                     <div className="min-w-0">
                       <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Core Strengths & Values</span>
                       <span className="font-bold text-[#073D55] truncate block">
@@ -758,7 +758,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 {/* Initiative */}
                 {(profile.teamPerformance?.initiativeNameAndDescription || profile.teamPerformance?.roleInInitiative) && (
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">rocket_launch</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">rocket_launch</span>
                     <div className="min-w-0">
                       <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Active Initiative</span>
                       <span className="font-bold text-[#073D55] truncate block">
@@ -774,7 +774,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
             <div className="bg-white rounded-2xl border border-[#073D55]/10 shadow-lg p-4 md:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#073D55]/10">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#778C8E] flex items-center gap-1.5 font-['Cinzel']">
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">menu_book</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">menu_book</span>
                   <span>Profile Sections</span>
                 </span>
 
@@ -823,12 +823,12 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                           : 'bg-[#F4FAFC] text-[#073D55] border-[#073D55]/10 hover:bg-[#E6F4F6] hover:border-[#3AA5AF]/40'
                       }`}
                     >
-                      <span className={`material-symbols-outlined text-base ${isActive ? 'text-[#3AA5AF]' : 'text-[#778C8E]'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-base ${isActive ? 'text-[#3AA5AF]' : 'text-[#778C8E]'}`}>
                         {sec.icon}
                       </span>
                       <span>{sec.label}</span>
                       {sec.isPrivate && (
-                        <span className={`material-symbols-outlined text-xs ml-0.5 ${isActive ? 'text-amber-300' : 'text-amber-600'}`} title="Private Section">
+                        <span aria-hidden="true" className={`material-symbols-outlined text-xs ml-0.5 ${isActive ? 'text-amber-300' : 'text-amber-600'}`} title="Private Section">
                           lock
                         </span>
                       )}
@@ -944,7 +944,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               {/* Section Header */}
               <div className="flex items-center justify-between pb-3 border-b border-[#073D55]/10">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg text-[#3AA5AF]">person_search</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg text-[#3AA5AF]">person_search</span>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#073D55] font-['Cinzel']">
                     Other Leaders
                   </h3>
@@ -1026,7 +1026,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                           </div>
 
                           {/* Chevron Icon */}
-                          <span className="material-symbols-outlined text-base text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all shrink-0">
+                          <span aria-hidden="true" className="material-symbols-outlined text-base text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all shrink-0">
                             chevron_right
                           </span>
                         </div>
@@ -1059,7 +1059,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   onClick={onBackToLobby}
                   className="w-full py-2 px-3 bg-[#F4FAFC] hover:bg-[#E6F4F6] text-[#073D55] hover:text-[#3AA5AF] border border-[#073D55]/15 hover:border-[#3AA5AF]/40 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">groups</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
                   <span>View Other Leaders</span>
                 </button>
               </div>

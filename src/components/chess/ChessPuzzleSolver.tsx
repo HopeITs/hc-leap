@@ -150,7 +150,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-            <span className="material-symbols-outlined text-2xl">extension</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">extension</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -169,15 +169,15 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-400/10 border border-amber-400/30 rounded-xl text-amber-700 text-xs font-black">
-            <span className="material-symbols-outlined text-sm text-amber-500">military_tech</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-500">military_tech</span>
             <span>+{puzzle.ratingPoints} {isAr ? 'نقطة' : 'pts'}</span>
           </div>
           {onClose && (
-            <button
+            <button aria-label={isAr ? 'إغلاق' : 'Close'}
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
             </button>
           )}
         </div>
@@ -213,7 +213,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
             }`}
           >
             <div className="flex items-center gap-2 font-bold text-sm mb-1">
-              <span className="material-symbols-outlined text-lg">
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">
                 {status === 'solved'
                   ? 'check_circle'
                   : status === 'wrong'
@@ -257,7 +257,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
           {/* Hint Area */}
           {showHint && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2 animate-fade-in">
-              <span className="material-symbols-outlined text-base text-amber-600 shrink-0">tips_and_updates</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-600 shrink-0">tips_and_updates</span>
               <div>
                 <span className="font-bold block mb-0.5">{isAr ? 'تلميح تكتيكي:' : 'Tactical Hint:'}</span>
                 <span>{isAr ? puzzle.hintAr : puzzle.hintEn}</span>
@@ -271,7 +271,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               onClick={() => setShowHint(!showHint)}
               className="py-2.5 px-3 rounded-xl border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
-              <span className="material-symbols-outlined text-base">tips_and_updates</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">tips_and_updates</span>
               <span>{showHint ? (isAr ? 'إخفاء التلميح' : 'Hide Hint') : (isAr ? 'تلميح' : 'Hint')}</span>
             </button>
 
@@ -279,7 +279,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               onClick={handleReset}
               className="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
-              <span className="material-symbols-outlined text-base">restart_alt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
               <span>{isAr ? 'إعادة المحاولة' : 'Reset'}</span>
             </button>
           </div>
@@ -290,7 +290,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all animate-bounce"
             >
               <span>{isAr ? 'التحدي التالي' : 'Next Challenge'}</span>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
           )}
         </div>

@@ -123,7 +123,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 : 'text-slate-600 hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-lg text-amber-400">extension</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-lg text-amber-400">extension</span>
             <span>{isAr ? 'الألغاز والتحديات التكتيكية' : 'Tactical Puzzles'}</span>
             <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#073D55] text-[10px] font-black">
               {solvedIds.length}/{CHESS_PUZZLES_DATA.length}
@@ -138,7 +138,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 : 'text-slate-600 hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-lg text-teal-400">sports_kabaddi</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-lg text-teal-400">sports_kabaddi</span>
             <span>{isAr ? 'تحديات القادة المباشرة' : 'Direct Leader Challenges'}</span>
             {invitations.filter((i) => i.status === 'pending').length > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-teal-500 text-white text-[10px] font-black animate-pulse">
@@ -155,7 +155,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 : 'text-slate-600 hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-lg text-amber-400">smart_toy</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-lg text-amber-400">smart_toy</span>
             <span>{isAr ? 'تحدي أساتذة الذكاء الاصطناعي' : 'AI Grandmaster Gauntlet'}</span>
           </button>
         </div>
@@ -265,7 +265,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                             : 'bg-[#073D55] text-white hover:bg-[#063347] shadow-xs'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-base">
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">
                           {isSolved ? 'restart_alt' : 'play_arrow'}
                         </span>
                         <span>
@@ -294,7 +294,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
           <div className="lg:col-span-5 bg-white rounded-2xl border border-[#073D55]/15 p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
-                <span className="material-symbols-outlined text-2xl">send</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">send</span>
               </div>
               <div>
                 <h3 className="font-bold text-[#073D55] text-sm md:text-base">
@@ -308,7 +308,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
 
             {challengeSuccessMsg && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center gap-2 animate-fade-in">
-                <span className="material-symbols-outlined text-base">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>{challengeSuccessMsg}</span>
               </div>
             )}
@@ -395,7 +395,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 type="submit"
                 className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xs transition-all"
               >
-                <span className="material-symbols-outlined text-base">send</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">send</span>
                 <span>{isAr ? 'إرسال التحدي المباشر' : 'Send Direct Challenge'}</span>
               </button>
             </form>
@@ -405,7 +405,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-[#073D55] text-sm md:text-base flex items-center gap-2">
-                <span className="material-symbols-outlined text-teal-600">forum</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-teal-600">forum</span>
                 <span>{isAr ? 'سجل التحديات النشطة والمعلقة' : 'Active & Pending Challenges'}</span>
               </h3>
               <span className="text-xs text-slate-500 font-medium">
@@ -415,7 +415,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
 
             {invitations.length === 0 ? (
               <div className="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-slate-500 text-xs">
-                <span className="material-symbols-outlined text-4xl text-slate-300 mb-2 block">
+                <span aria-hidden="true" className="material-symbols-outlined text-4xl text-slate-300 mb-2 block">
                   sports_kabaddi
                 </span>
                 {isAr
@@ -480,14 +480,14 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                               onClick={() => handleAcceptChallenge(inv)}
                               className="py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition-colors"
                             >
-                              <span className="material-symbols-outlined text-sm">check</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-sm">check</span>
                               <span>{isAr ? 'قبول وبدء' : 'Accept'}</span>
                             </button>
                             <button
                               onClick={() => handleDeclineChallenge(inv.id)}
                               className="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors"
                             >
-                              <span className="material-symbols-outlined text-sm">close</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                               <span>{isAr ? 'رفض' : 'Decline'}</span>
                             </button>
                           </>
@@ -495,7 +495,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
 
                         {inv.status === 'pending' && isSentByMe && (
                           <span className="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold flex items-center gap-1 animate-pulse">
-                            <span className="material-symbols-outlined text-sm">hourglass_top</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm">hourglass_top</span>
                             <span>{isAr ? 'بانتظار قبول الخصم' : 'Pending response'}</span>
                           </span>
                         )}
@@ -506,7 +506,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                             disabled={!inv.roomId}
                             className="py-1.5 px-3 rounded-xl bg-[#073D55] hover:bg-[#063347] text-white font-bold text-xs flex items-center gap-1 shadow-xs transition-colors"
                           >
-                            <span className="material-symbols-outlined text-sm">play_arrow</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm">play_arrow</span>
                             <span>{isAr ? 'دخول الرقعة' : 'Enter Match'}</span>
                           </button>
                         )}
@@ -571,7 +571,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-12 h-12 rounded-2xl bg-[#073D55] text-amber-400 flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-2xl">{bot.icon}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl">{bot.icon}</span>
                   </div>
                   <div className={`px-3 py-1 rounded-full text-xs font-black border ${bot.badgeColor}`}>
                     ELO ~{bot.rating}
@@ -596,7 +596,7 @@ export const ChessChallengesArena: React.FC<ChessChallengesArenaProps> = ({
                 }}
                 className={`w-full py-3 px-4 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all ${bot.btnColor}`}
               >
-                <span className="material-symbols-outlined text-base">play_arrow</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">play_arrow</span>
                 <span>{isAr ? 'بدء التحدي الفوري' : 'Challenge Bot Now'}</span>
               </button>
             </div>

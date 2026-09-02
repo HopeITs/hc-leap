@@ -87,13 +87,13 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               </div>
             </div>
 
-            <button
+            <button aria-label={isAr ? 'إغلاق' : 'Close'}
               id="close-contact-modal-btn"
               onClick={onClose}
               className="text-white/70 hover:text-white hover:bg-white/10 p-2 rounded-xl transition-colors cursor-pointer"
               title={isAr ? 'إغلاق' : 'Close'}
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
           </div>
         </div>
@@ -112,7 +112,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 hover:border-[#3AA5AF]/60 transition-colors shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#073D55]">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-base">mail</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">mail</span>
                   <span>{isAr ? 'البريد الإلكتروني' : 'Email Address'}</span>
                 </div>
                 <button
@@ -120,7 +120,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                   className="text-[11px] text-[#3AA5AF] hover:text-[#073D55] font-semibold flex items-center gap-1 cursor-pointer"
                   title="Copy email"
                 >
-                  <span className="material-symbols-outlined text-xs">
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     {copiedType === 'email' ? 'check' : 'content_copy'}
                   </span>
                   <span>{copiedType === 'email' ? (isAr ? 'تم النسخ' : 'Copied!') : (isAr ? 'نسخ' : 'Copy')}</span>
@@ -138,7 +138,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 hover:border-[#3AA5AF]/60 transition-colors shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#073D55]">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-base">chat</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">chat</span>
                   <span>{isAr ? 'واتساب / هاتف' : 'WhatsApp / Phone'}</span>
                 </div>
                 <button
@@ -146,7 +146,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                   className="text-[11px] text-[#3AA5AF] hover:text-[#073D55] font-semibold flex items-center gap-1 cursor-pointer"
                   title="Copy phone"
                 >
-                  <span className="material-symbols-outlined text-xs">
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     {copiedType === 'phone' ? 'check' : 'content_copy'}
                   </span>
                   <span>{copiedType === 'phone' ? (isAr ? 'تم النسخ' : 'Copied!') : (isAr ? 'نسخ' : 'Copy')}</span>
@@ -165,7 +165,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             {/* Location / Address */}
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-[#073D55] mb-1.5">
-                <span className="material-symbols-outlined text-[#3AA5AF] text-base">location_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">location_on</span>
                 <span>{isAr ? 'المقر والعنوان' : 'Office Location'}</span>
               </div>
               <p className="text-xs text-[#073D55] font-medium leading-snug">
@@ -176,7 +176,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             {/* Working Hours */}
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-[#073D55] mb-1.5">
-                <span className="material-symbols-outlined text-[#3AA5AF] text-base">schedule</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">schedule</span>
                 <span>{isAr ? 'ساعات العمل الرسمية' : 'Working Hours'}</span>
               </div>
               <p className="text-xs text-[#073D55] font-medium leading-snug">
@@ -188,7 +188,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
           {/* Official Web Links Banner */}
           <div className="bg-gradient-to-br from-[#E6F4F6] to-[#F4FAFC] border border-[#3AA5AF]/30 rounded-xl p-4 space-y-3">
             <h3 className="font-['Cinzel'] font-bold text-xs sm:text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#3AA5AF] text-base">language</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">language</span>
               <span>{isAr ? 'المواقع الرسمية والروابط المباشرة' : 'Official Portals & Web Links'}</span>
             </h3>
 
@@ -202,7 +202,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-[#073D55] text-white flex items-center justify-center shrink-0 group-hover:bg-[#3AA5AF] transition-colors">
-                    <span className="material-symbols-outlined text-base">public</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">public</span>
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#073D55] group-hover:text-[#3AA5AF] transition-colors truncate">
@@ -211,7 +211,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                     <p className="text-[10px] text-[#778C8E] truncate">www.hcsyria.org</p>
                   </div>
                 </div>
-                <span className="material-symbols-outlined text-sm text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all">
+                <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all">
                   open_in_new
                 </span>
               </a>
@@ -225,7 +225,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-[#073D55] text-white flex items-center justify-center shrink-0 group-hover:bg-[#3AA5AF] transition-colors">
-                    <span className="material-symbols-outlined text-base">verified</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">verified</span>
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#073D55] group-hover:text-[#3AA5AF] transition-colors truncate">
@@ -234,7 +234,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                     <p className="text-[10px] text-[#778C8E] truncate">hcsyria.org/projects/leap</p>
                   </div>
                 </div>
-                <span className="material-symbols-outlined text-sm text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all">
+                <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#778C8E] group-hover:text-[#3AA5AF] group-hover:translate-x-0.5 transition-all">
                   open_in_new
                 </span>
               </a>
@@ -244,13 +244,13 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
           {/* Interactive Message Form */}
           <div className="bg-white border border-[#073D55]/15 rounded-xl p-4 sm:p-5">
             <h3 className="font-['Cinzel'] font-bold text-xs sm:text-sm text-[#073D55] uppercase tracking-wider mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#3AA5AF] text-base">send</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">send</span>
               <span>{isAr ? 'أرسل رسالة مباشرة إلى الإدارة' : 'Send a Message to LEAP Coordination'}</span>
             </h3>
 
             {isSubmitted ? (
               <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl text-center space-y-1">
-                <span className="material-symbols-outlined text-3xl text-emerald-600">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-3xl text-emerald-600">check_circle</span>
                 <p className="text-xs font-bold">{isAr ? 'تم إرسال رسالتك بنجاح!' : 'Message Sent Successfully!'}</p>
                 <p className="text-[11px] text-emerald-700">{isAr ? `تم الاستلام. رقم المرجع: ${receiptId}` : `Received by the server. Receipt: ${receiptId}`}</p>
               </div>
@@ -326,7 +326,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                     disabled={isSubmitting}
                     className="px-5 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-sm">send</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">send</span>
                     <span>{isSubmitting?(isAr?'جارٍ الإرسال…':'Sending…'):(isAr ? 'إرسال الرسالة' : 'Send Message')}</span>
                   </button>
                 </div>

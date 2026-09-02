@@ -827,7 +827,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
       <div className="relative bg-[#073D55] text-white p-6 md:p-8 rounded-2xl border-b-4 border-[#3AA5AF] overflow-hidden mb-8 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 min-h-[160px]">
         {/* Background Watermark */}
         <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none hidden md:flex items-center justify-center">
-          <span className="material-symbols-outlined text-[180px] text-[#3AA5AF]">edit_square</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[180px] text-[#3AA5AF]">edit_square</span>
         </div>
 
         <div className="relative z-10 max-w-2xl">
@@ -876,7 +876,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className="fixed bottom-6 right-6 z-50 p-4 bg-[#073D55] text-white border border-[#3AA5AF]/50 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 max-w-sm"
           >
-            <span className="material-symbols-outlined text-lg text-[#3AA5AF]">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-lg text-[#3AA5AF]">check_circle</span>
             <span className="flex-1">{saveSuccessMsg}</span>
             <button
               type="button"
@@ -919,7 +919,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 </span>
               </div>
               <h2 className="text-base md:text-lg font-bold text-white font-['Cinzel'] flex items-center gap-2 mt-0.5">
-                <span className="material-symbols-outlined text-lg text-[#3AA5AF]">
+                <span aria-hidden="true" className="material-symbols-outlined text-lg text-[#3AA5AF]">
                   {WIZARD_STEPS[currentStep].icon}
                 </span>
                 <span>{WIZARD_STEPS[currentStep].title}</span>
@@ -935,7 +935,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               className="px-3 py-2 bg-[#052b3c] hover:bg-[#002638] text-[#3AA5AF] border border-[#3AA5AF]/40 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
               title={isAr ? 'تبديل طريقة العرض' : 'Toggle view mode'}
             >
-              <span className="material-symbols-outlined text-sm">
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">
                 {viewMode === 'phased' ? 'view_agenda' : 'splitscreen'}
               </span>
               <span>
@@ -951,7 +951,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               className="px-3.5 py-2 bg-[#052b3c] hover:bg-[#084a68] text-white border border-[#3AA5AF]/50 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
               title={isAr ? 'حفظ المسودة ومتابعة التعديل' : 'Save draft without leaving editor'}
             >
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">save_as</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">save_as</span>
               <span>{isAr ? 'حفظ مسودة' : 'Save Draft'}</span>
             </button>
 
@@ -961,7 +961,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               className="px-3.5 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-extrabold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm"
               title={isAr ? 'حفظ كافة التغييرات وتحديث الملف فوراً' : 'Save all changes and update profile immediately'}
             >
-              <span className="material-symbols-outlined text-sm">published_with_changes</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">published_with_changes</span>
               <span>{isAr ? 'حفظ وتحديث الملف' : 'Save & Update'}</span>
             </button>
 
@@ -971,7 +971,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               disabled={currentStep === 0 || viewMode === 'all'}
               className="px-3.5 py-2 bg-[#052b3c] disabled:opacity-40 hover:bg-[#084a68] text-white border border-[#3AA5AF]/30 rounded-lg text-xs font-bold transition-all flex items-center gap-1"
             >
-              <span className="material-symbols-outlined text-sm">arrow_back</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
               <span>{isAr ? 'السابق' : 'Previous'}</span>
             </button>
 
@@ -986,7 +986,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   ? (isAr ? 'حفظ وإنهاء' : 'Save & Complete')
                   : (isAr ? 'التالي' : 'Next')}
               </span>
-              <span className="material-symbols-outlined text-sm">
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">
                 {currentStep === WIZARD_STEPS.length - 1 ? 'check_circle' : 'arrow_forward'}
               </span>
             </button>
@@ -1037,7 +1037,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   </motion.button>
 
                   {idx < WIZARD_STEPS.length - 1 && (
-                    <span className="material-symbols-outlined text-[13px] text-[#3AA5AF] opacity-60 select-none">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[13px] text-[#3AA5AF] opacity-60 select-none">
                       chevron_right
                     </span>
                   )}
@@ -1067,7 +1067,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">account_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">account_circle</span>
                 1. Personal Credentials
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1095,7 +1095,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       title={isAr ? "تحميل صورة جديدة" : "Upload Photo"}
                       className="cursor-pointer bg-[#3AA5AF] hover:bg-[#2e8891] text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110 border-2 border-white"
                     >
-                      <span className="material-symbols-outlined text-lg font-bold">photo_camera</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-lg font-bold">photo_camera</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -1104,13 +1104,13 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       />
                     </label>
                     {formData.photo && formData.photo.trim() !== '' && (
-                      <button
+                      <button aria-label={isAr ? "حذف الصورة والعودة للرمز التلقائي" : "Delete photo (revert to ghost avatar)"}
                         type="button"
                         onClick={handleDeletePhoto}
                         title={isAr ? "حذف الصورة والعودة للرمز التلقائي" : "Delete photo (revert to ghost avatar)"}
                         className="cursor-pointer bg-red-600 hover:bg-red-700 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110 border-2 border-white"
                       >
-                        <span className="material-symbols-outlined text-lg">delete</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-lg">delete</span>
                       </button>
                     )}
                   </div>
@@ -1121,7 +1121,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       title="Upload Photo"
                       className="cursor-pointer bg-[#3AA5AF] text-[#073D55] w-7 h-7 rounded-full flex items-center justify-center shadow-md border border-white"
                     >
-                      <span className="material-symbols-outlined text-sm font-bold">
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm font-bold">
                         {formData.photo ? 'edit' : 'add_a_photo'}
                       </span>
                       <input
@@ -1132,13 +1132,13 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       />
                     </label>
                     {formData.photo && formData.photo.trim() !== '' && (
-                      <button
+                      <button aria-label="Remove photo"
                         type="button"
                         onClick={handleDeletePhoto}
                         title="Remove photo"
                         className="cursor-pointer bg-red-500 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md border border-white"
                       >
-                        <span className="material-symbols-outlined text-xs">delete</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs">delete</span>
                       </button>
                     )}
                   </div>
@@ -1344,7 +1344,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">format_quote</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">format_quote</span>
                 2. Philosophy & Model
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1397,7 +1397,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">school</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">school</span>
                 3. Education
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1463,7 +1463,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">work</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">work</span>
                 4. Work Experience
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1489,7 +1489,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       onClick={() => handleRemoveWork(work.id)}
                       className="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1 px-2 py-1 rounded bg-red-50"
                     >
-                      <span className="material-symbols-outlined text-sm">delete</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                       <span>Remove</span>
                     </button>
                   </div>
@@ -1552,7 +1552,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 onClick={handleAddWork}
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
                 <span>+ Add Work Experience Entry</span>
               </button>
             </div>
@@ -1566,7 +1566,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">workspace_premium</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
                 5. Training and Certs
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1592,7 +1592,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       onClick={() => handleRemoveCourse(course.id)}
                       className="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1 px-2 py-1 rounded bg-red-50"
                     >
-                      <span className="material-symbols-outlined text-sm">delete</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                       <span>Remove</span>
                     </button>
                   </div>
@@ -1643,7 +1643,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 onClick={handleAddCourse}
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
                 <span>+ Add Training Course / Certificate</span>
               </button>
             </div>
@@ -1657,7 +1657,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">groups</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
                 6. Leadership Roles
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1683,7 +1683,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                       onClick={() => handleRemoveLeadership(exp.id)}
                       className="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1 px-2 py-1 rounded bg-red-50"
                     >
-                      <span className="material-symbols-outlined text-sm">delete</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                       <span>Remove</span>
                     </button>
                   </div>
@@ -1734,7 +1734,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 onClick={handleAddLeadership}
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
                 <span>+ Add Leadership Role Entry</span>
               </button>
             </div>
@@ -1748,7 +1748,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">badge</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">badge</span>
                 7. Personal Identity
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1870,7 +1870,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">auto_awesome</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">auto_awesome</span>
                 8. Spiritual Growth
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -1965,7 +1965,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   </div>
                 ) : (
                   <label className="cursor-pointer flex items-center justify-center gap-2 p-3 bg-white border border-dashed border-[#3AA5AF] rounded-lg text-xs font-bold text-[#073D55] hover:bg-[#E6F4F6]">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF]">upload</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">upload</span>
                     <span>Upload Spiritual Growth Map Image</span>
                     <input
                       type="file"
@@ -1987,7 +1987,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">diversity_3</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">diversity_3</span>
                 9. Team Performance
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -2057,7 +2057,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">ads_click</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">ads_click</span>
                 10. The Strategic Aspect
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -2125,7 +2125,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
                 {formData.strategicAspect?.smartGoalsPdfName ? (
                   <div className="flex items-center gap-4 p-3 bg-white rounded-lg border border-[#073D55]/15">
-                    <span className="material-symbols-outlined text-2xl text-red-500">picture_as_pdf</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl text-red-500">picture_as_pdf</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-[#073D55] truncate">
                         {formData.strategicAspect.smartGoalsPdfName}
@@ -2142,7 +2142,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   </div>
                 ) : (
                   <label className="cursor-pointer flex items-center justify-center gap-2 p-3 bg-white border border-dashed border-[#3AA5AF] rounded-lg text-xs font-bold text-[#073D55] hover:bg-[#E6F4F6]">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF]">upload_file</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">upload_file</span>
                     <span>Upload Personal SMART Goals PDF Document</span>
                     <input
                       type="file"
@@ -2165,7 +2165,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">stars</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">stars</span>
                 11. Acquired Experiences
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
@@ -2273,11 +2273,11 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base">psychology</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">psychology</span>
                   12. Personal Reflection (closed)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[11px]">lock</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[11px]">lock</span>
                   <span>Closed / Mentors & Leader Only</span>
                 </span>
               </div>
@@ -2288,7 +2288,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
             <div className="bg-amber-50/50 p-4 md:p-5 rounded-xl border border-amber-200/80 space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-amber-700">lock_open</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-700">lock_open</span>
                 <span>Confidential Personal Reflection & Self-Evaluation Notes</span>
               </label>
               <p className="text-[11px] text-[#778C8E] font-medium leading-relaxed">
@@ -2313,7 +2313,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           <div className="space-y-6 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">analytics</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">analytics</span>
                 13. Self-Discovery & Assessments
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-300">
@@ -2382,7 +2382,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
                 {formData.personalReflection?.crystalTestPdfName ? (
                   <div className="flex items-center gap-4 p-3 bg-white rounded-lg border border-[#073D55]/15">
-                    <span className="material-symbols-outlined text-2xl text-red-500">picture_as_pdf</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl text-red-500">picture_as_pdf</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-[#073D55] truncate">
                         {formData.personalReflection.crystalTestPdfName}
@@ -2399,7 +2399,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   </div>
                 ) : (
                   <label className="cursor-pointer flex items-center justify-center gap-2 p-3 bg-white border border-dashed border-[#3AA5AF] rounded-lg text-xs font-bold text-[#073D55] hover:bg-[#E6F4F6]">
-                    <span className="material-symbols-outlined text-base text-[#3AA5AF]">upload_file</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">upload_file</span>
                     <span>Upload Crystal Personality Report PDF</span>
                     <input
                       type="file"
@@ -2423,11 +2423,11 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base">fact_check</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">fact_check</span>
                   14. Attendance & Performance (closed)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-100 text-teal-900 border border-teal-300 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[11px]">lock</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[11px]">lock</span>
                   <span>Admin & Profile Owner Only</span>
                 </span>
               </div>
@@ -2436,7 +2436,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-teal-50/40 p-5 rounded-2xl border border-teal-200/80">
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-teal-700">percent</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-teal-700">percent</span>
                   <span>Attendance Rate %</span>
                 </label>
                 <input
@@ -2451,7 +2451,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-teal-700">event_available</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-teal-700">event_available</span>
                   <span>Annual Leaves</span>
                 </label>
                 <input
@@ -2466,7 +2466,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
               <div className="space-y-1.5 md:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-teal-700">grade</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-teal-700">grade</span>
                   <span>Task Grades & Milestone Evaluations</span>
                 </label>
                 <textarea
@@ -2490,11 +2490,11 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base">verified_user</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">verified_user</span>
                   15. Personal Leadership Evaluation (closed)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[11px]">lock</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[11px]">lock</span>
                   <span>Private Section</span>
                 </span>
               </div>
@@ -2503,7 +2503,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="space-y-5">
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-emerald-600">thumb_up</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-emerald-600">thumb_up</span>
                   <span>Key Strengths</span>
                 </label>
                 <textarea
@@ -2518,7 +2518,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
 
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-amber-600">trending_up</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-600">trending_up</span>
                   <span>Areas for Improvement</span>
                 </label>
                 <textarea
@@ -2534,7 +2534,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               <div className="bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-amber-700">admin_panel_settings</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-700">admin_panel_settings</span>
                     <span>Administration Recommendations for Development</span>
                   </label>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-900 border border-amber-300">
@@ -2562,11 +2562,11 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base">lock_person</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">lock_person</span>
                   16. Private Admin Notes (closed)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-800 text-amber-400 border border-slate-700 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[11px]">visibility_off</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[11px]">visibility_off</span>
                   <span>Management & Trainers Only</span>
                 </span>
               </div>
@@ -2577,7 +2577,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               <div className="bg-purple-50/80 p-4 rounded-xl border border-purple-200 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold uppercase tracking-wider text-purple-950 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-purple-700">admin_panel_settings</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-purple-700">admin_panel_settings</span>
                     <span>Admin Notes & Evaluation Results (Management Only)</span>
                   </label>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-200 text-purple-900 border border-purple-300">
@@ -2595,7 +2595,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   />
                 ) : (
                   <div className="p-3 bg-white/70 border border-purple-200 rounded-lg text-xs text-purple-900 font-medium italic flex items-center gap-2">
-                    <span className="material-symbols-outlined text-sm text-purple-500">lock</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-purple-500">lock</span>
                     <span>Admin evaluation notes are reserved for Program and Center Management.</span>
                   </div>
                 )}
@@ -2605,7 +2605,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               <div className="bg-blue-50/80 p-4 rounded-xl border border-blue-200 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold uppercase tracking-wider text-blue-950 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-blue-700">clinical_notes</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-blue-700">clinical_notes</span>
                     <span>Trainers' Notes (Management & Trainers)</span>
                   </label>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-200 text-blue-900 border border-blue-300">
@@ -2623,7 +2623,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   />
                 ) : (
                   <div className="p-3 bg-white/70 border border-blue-200 rounded-lg text-xs text-blue-900 font-medium italic flex items-center gap-2">
-                    <span className="material-symbols-outlined text-sm text-blue-500">lock</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-blue-500">lock</span>
                     <span>Trainer observations are accessible to appointed trainers and administrators.</span>
                   </div>
                 )}
@@ -2658,7 +2658,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 className="px-4 py-2.5 border border-[#3AA5AF] text-[#073D55] hover:bg-[#E6F4F6] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5"
                 title="Save changes without leaving wizard"
               >
-                <span className="material-symbols-outlined text-sm">draft</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">draft</span>
                 <span>Save Draft</span>
               </button>
 
@@ -2668,7 +2668,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 className="px-5 py-2.5 bg-[#3AA5AF] text-[#073D55] hover:bg-[#4cbcc7] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm flex items-center gap-1.5"
                 title="Save all changes and update profile now"
               >
-                <span className="material-symbols-outlined text-sm">published_with_changes</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">published_with_changes</span>
                 <span>Save & Update Profile</span>
               </button>
 
@@ -2678,7 +2678,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   onClick={handlePrevStep}
                   className="px-4 py-2.5 border border-[#073D55]/20 text-[#073D55] hover:bg-[#F4FAFC] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-sm">west</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">west</span>
                   <span>Previous</span>
                 </button>
               )}
@@ -2690,14 +2690,14 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   className="px-5 py-2.5 bg-[#073D55] text-white hover:bg-[#0a5272] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm flex items-center gap-1.5"
                 >
                   <span>Next Step</span>
-                  <span className="material-symbols-outlined text-sm">east</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">east</span>
                 </button>
               ) : (
                 <button
                   type="submit"
                   className="px-6 py-2.5 bg-[#3AA5AF] text-[#073D55] rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#4cbcc7] transition-colors shadow-sm flex items-center justify-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">save</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">save</span>
                   <span>Save & Complete Profile</span>
                 </button>
               )}

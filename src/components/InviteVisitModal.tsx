@@ -73,7 +73,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
         <div className="bg-[#073D55] text-white p-5 flex items-center justify-between border-b-2 border-[#3AA5AF] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 flex items-center justify-center text-[#3AA5AF]">
-              <span className="material-symbols-outlined text-2xl">person_add</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">person_add</span>
             </div>
             <div>
               <h3 className="font-bold text-base font-['Cinzel'] tracking-wide">
@@ -86,11 +86,11 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label={isAr ? 'إغلاق' : 'Close'}
             onClick={onClose}
             className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
           </button>
         </div>
 
@@ -105,7 +105,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
             
             {/* Search Input */}
             <div className="relative mb-3">
-              <span className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-2.5 text-[#3AA5AF] text-lg">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-2.5 text-[#3AA5AF] text-lg">
                 search
               </span>
               <input
@@ -147,7 +147,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
                         </div>
                       </div>
                       <div className="shrink-0">
-                        <span className={`material-symbols-outlined text-lg ${isSelected ? 'text-[#3AA5AF]' : 'text-slate-300'}`}>
+                        <span aria-hidden="true" className={`material-symbols-outlined text-lg ${isSelected ? 'text-[#3AA5AF]' : 'text-slate-300'}`}>
                           {isSelected ? 'check_circle' : 'radio_button_unchecked'}
                         </span>
                       </div>
@@ -223,7 +223,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
               disabled={!selectedRecipientId}
               className="px-5 py-2.5 rounded-xl bg-[#073D55] text-white hover:bg-[#0A5676] disabled:opacity-50 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
               <span>{isAr ? 'إرسال الدعوة ومنح التصريح' : 'Send Invitation & Grant Pass'}</span>
             </button>
           </div>

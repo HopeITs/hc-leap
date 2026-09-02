@@ -200,7 +200,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
 
       {/* Large Quote Mark Icon in Background */}
       <div className="absolute right-4 top-2 opacity-10 pointer-events-none select-none text-[#3AA5AF]">
-        <span className="material-symbols-outlined text-[120px] sm:text-[150px]">format_quote</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[120px] sm:text-[150px]">format_quote</span>
       </div>
 
       <div className="relative z-10 space-y-3 flex-1 flex flex-col justify-between">
@@ -209,7 +209,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="w-7 h-7 rounded-lg bg-[#3AA5AF]/20 text-[#3AA5AF] border border-[#3AA5AF]/40 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-base">format_quote</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">format_quote</span>
             </span>
             <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#3AA5AF] font-['Cinzel']">
               {isAr ? 'تأملات وكلمات قيادية' : 'Leadership Reflections'}
@@ -271,7 +271,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#3AA5AF] hover:text-[#073D55] text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 active:scale-95"
               aria-label="Previous quote"
             >
-              <span className="material-symbols-outlined text-base">chevron_left</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">chevron_left</span>
             </button>
 
             <button
@@ -279,7 +279,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#3AA5AF] hover:text-[#073D55] text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 active:scale-95"
               aria-label="Next quote"
             >
-              <span className="material-symbols-outlined text-base">chevron_right</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">chevron_right</span>
             </button>
           </div>
 

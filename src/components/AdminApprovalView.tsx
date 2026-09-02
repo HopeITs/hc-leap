@@ -489,7 +489,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           onClick={onBackToLobby}
           className="text-xs uppercase font-bold text-[#3AA5AF] hover:underline flex items-center gap-1"
         >
-          <span className="material-symbols-outlined text-sm">arrow_back</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
           <span>Back to Leader Directory</span>
         </button>
         <span className="text-xs bg-[#073D55] text-amber-300 px-3 py-1 rounded-full font-bold uppercase tracking-wider flex items-center gap-1.5 border border-amber-400/30">
@@ -502,13 +502,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       <div className="relative bg-[#073D55] text-white p-6 md:p-8 rounded-2xl border-b-4 border-amber-400 overflow-hidden mb-8 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 min-h-[160px]">
         {/* Background Decorative Graphic */}
         <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none hidden md:flex items-center justify-center">
-          <span className="material-symbols-outlined text-[180px] text-amber-400">admin_panel_settings</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[180px] text-amber-400">admin_panel_settings</span>
         </div>
 
         <div className="relative z-10 max-w-xl">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
-              <span className="material-symbols-outlined text-xs">verified</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xs">verified</span>
               <span>{isAr ? 'الصلاحيات مُدارة من الخادم' : 'Permissions are managed by the server'}</span>
             </span>
           </div>
@@ -524,7 +524,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
         <div className="relative z-10 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 space-y-2 shrink-0">
           <div className="text-[10px] font-bold uppercase text-amber-300 tracking-wider flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-sm text-amber-400">admin_panel_settings</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-400">admin_panel_settings</span>
               <span>{isAr ? 'الدور الإداري النشط:' : 'Active Role (Permissions):'}</span>
             </div>
             <span
@@ -563,7 +563,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   }
                   title={isAr ? rDef.titleAr : rDef.titleEn}
                 >
-                  <span className="material-symbols-outlined text-xs">{rDef.icon}</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">{rDef.icon}</span>
                   <span>{isAr ? rDef.shortTitleAr : rDef.shortTitleEn}</span>
                 </button>
               );
@@ -584,7 +584,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               : 'text-[#073D55] hover:bg-[#F4FAFC]'
           }`}
         >
-          <span className="material-symbols-outlined text-2xl text-[#3AA5AF]">query_stats</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl text-[#3AA5AF]">query_stats</span>
           <div className="text-left rtl:text-right">
             <div className="font-black text-[13px]">{isAr ? 'الإحصائيات والتحليلات' : 'Statistics & Insights'}</div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'statistics' ? 'text-teal-200' : 'text-slate-500'}`}>
@@ -603,7 +603,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               : 'text-[#073D55] hover:bg-[#F4FAFC]'
           }`}
         >
-          <span className="material-symbols-outlined text-2xl text-amber-400">admin_panel_settings</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl text-amber-400">admin_panel_settings</span>
           <div className="text-left rtl:text-right flex-1">
             <div className="font-black text-[13px] flex items-center gap-1.5">
               <span>{isAr ? 'الاعتمادات والأدوار' : 'Approvals & Roles'}</span>
@@ -629,7 +629,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               : 'text-[#073D55] hover:bg-[#F4FAFC]'
           }`}
         >
-          <span className="material-symbols-outlined text-2xl text-teal-300">auto_stories</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl text-teal-300">auto_stories</span>
           <div className="text-left rtl:text-right">
             <div className="font-black text-[13px]">{isAr ? 'محتوى الصفحات' : 'Pages Content'}</div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'pages-content' ? 'text-teal-200' : 'text-slate-500'}`}>
@@ -648,7 +648,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               : 'text-[#073D55] hover:bg-[#F4FAFC] border-amber-300/30 bg-amber-50/20'
           }`}
         >
-          <span className="material-symbols-outlined text-2xl text-amber-400">sports_esports</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl text-amber-400">sports_esports</span>
           <div className="text-left rtl:text-right">
             <div className="font-black text-[13px] flex items-center gap-1.5">
               <span>{isAr ? 'بهو الشطرنج (اختبار)' : 'Chess Lounge (Test)'}</span>
@@ -678,7 +678,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">how_to_reg</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">how_to_reg</span>
             <span>{isAr ? 'اعتمادات القادة' : 'Leader Approvals'}</span>
             {pendingProfiles.length > 0 && (
               <span className="bg-amber-400 text-[#073D55] text-[10px] px-2 py-0.2 rounded-full font-black">
@@ -696,7 +696,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">admin_panel_settings</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">admin_panel_settings</span>
             <span>{isAr ? 'الأدوار والصلاحيات (RBAC)' : 'Role & Access (RBAC)'}</span>
           </button>
 
@@ -709,7 +709,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">groups</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
             <span>{isAr ? `المجموعات (${groups.length})` : `Groups (${groups.length})`}</span>
           </button>
         </div>
@@ -730,7 +730,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">workspace_premium</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
             <span>{isAr ? 'محتوى الرئيسية' : 'Home Content'}</span>
           </button>
 
@@ -743,7 +743,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">format_quote</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">format_quote</span>
             <span>{isAr ? `مكتبة الأقوال (${quotesList.length})` : `Quotes Library (${quotesList.length})`}</span>
           </button>
 
@@ -756,7 +756,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">movie</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">movie</span>
             <span>{isAr ? 'فيديو البرنامج' : 'Embedded Video'}</span>
           </button>
 
@@ -769,7 +769,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">edit_note</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">edit_note</span>
             <span>{isAr ? 'عن البرنامج' : 'About Us Page'}</span>
           </button>
 
@@ -782,7 +782,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">contact_support</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">contact_support</span>
             <span>{isAr ? 'اتصل بنا والروابط' : 'Contact Us & Links'}</span>
           </button>
 
@@ -795,7 +795,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 : 'text-[#073D55] hover:bg-[#F4FAFC]'
             }`}
           >
-            <span className="material-symbols-outlined text-base">face</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">face</span>
             <span>{isAr ? 'خيارات الرمز الافتراضي' : 'Default Avatar Options'}</span>
           </button>
         </div>
@@ -808,7 +808,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-amber-500 text-2xl">admin_panel_settings</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-2xl">admin_panel_settings</span>
                   <span>{isAr ? 'نظام الصلاحيات وتوزيع الأدوار (6 مستويات)' : '6-Tier Role-Based Access Control (RBAC)'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-1">
@@ -854,7 +854,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           className="w-10 h-10 rounded-xl flex items-center justify-center font-bold shadow-xs"
                           style={{ backgroundColor: rDef.bgColor, color: rDef.color }}
                         >
-                          <span className="material-symbols-outlined text-2xl">{rDef.icon}</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-2xl">{rDef.icon}</span>
                         </div>
                         <span
                           className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border"
@@ -879,7 +879,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                       <div className="space-y-1.5 pt-2 border-t border-slate-100 text-[11px] font-semibold text-[#073D55]">
                         <div className="flex items-center gap-2">
-                          <span className={`material-symbols-outlined text-sm ${rDef.canAdjustAttendance ? 'text-emerald-600' : 'text-slate-300'}`}>
+                          <span aria-hidden="true" className={`material-symbols-outlined text-sm ${rDef.canAdjustAttendance ? 'text-emerald-600' : 'text-slate-300'}`}>
                             {rDef.canAdjustAttendance ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canAdjustAttendance ? '' : 'text-slate-400 line-through'}>
@@ -888,7 +888,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className={`material-symbols-outlined text-sm ${rDef.canEditAdminNotes ? 'text-emerald-600' : 'text-slate-300'}`}>
+                          <span aria-hidden="true" className={`material-symbols-outlined text-sm ${rDef.canEditAdminNotes ? 'text-emerald-600' : 'text-slate-300'}`}>
                             {rDef.canEditAdminNotes ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canEditAdminNotes ? '' : 'text-slate-400 line-through'}>
@@ -897,7 +897,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className={`material-symbols-outlined text-sm ${rDef.canSeeTrainerNotes ? 'text-emerald-600' : 'text-slate-300'}`}>
+                          <span aria-hidden="true" className={`material-symbols-outlined text-sm ${rDef.canSeeTrainerNotes ? 'text-emerald-600' : 'text-slate-300'}`}>
                             {rDef.canSeeTrainerNotes ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canSeeTrainerNotes ? '' : 'text-slate-400 line-through'}>
@@ -906,7 +906,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className={`material-symbols-outlined text-sm ${rDef.canApproveAccounts ? 'text-emerald-600' : 'text-slate-300'}`}>
+                          <span aria-hidden="true" className={`material-symbols-outlined text-sm ${rDef.canApproveAccounts ? 'text-emerald-600' : 'text-slate-300'}`}>
                             {rDef.canApproveAccounts ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canApproveAccounts ? '' : 'text-slate-400 line-through'}>
@@ -915,7 +915,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className={`material-symbols-outlined text-sm ${rDef.requiresFullProfile ? 'text-[#3AA5AF]' : 'text-slate-400'}`}>
+                          <span aria-hidden="true" className={`material-symbols-outlined text-sm ${rDef.requiresFullProfile ? 'text-[#3AA5AF]' : 'text-slate-400'}`}>
                             {rDef.requiresFullProfile ? 'fact_check' : 'person'}
                           </span>
                           <span className={rDef.requiresFullProfile ? 'text-[#073D55] font-bold' : 'text-slate-500'}>
@@ -955,7 +955,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600">
-                    <span className="material-symbols-outlined text-xl">workspace_premium</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl">workspace_premium</span>
                   </span>
                   <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55]">
                     {isAr ? 'لوحة ترقية وتعيين مدراء النظام (Super Admin Promotion)' : 'Super Admin Role & Admin Promotion Console'}
@@ -970,7 +970,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
               {!isSuperAdmin && (
                 <div className="px-3.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs font-bold flex items-center gap-2">
-                  <span className="material-symbols-outlined text-sm">lock</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">lock</span>
                   <span>{isAr ? 'متاح فقط للمسؤول العام' : 'Super Admin Only'}</span>
                 </div>
               )}
@@ -980,7 +980,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             {roleUpdateNotice && (
               <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-900 text-xs font-bold flex items-center justify-between shadow-xs animate-fade-in">
                 <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-emerald-600 text-base">verified</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-emerald-600 text-base">verified</span>
                   <span>{roleUpdateNotice}</span>
                 </div>
                 <button
@@ -988,7 +988,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   onClick={() => setRoleUpdateNotice(null)}
                   className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                 </button>
               </div>
             )}
@@ -1074,7 +1074,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               </div>
 
               <div className="relative w-full sm:w-64">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                   search
                 </span>
                 <input
@@ -1186,7 +1186,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             borderColor: rDef.borderColor,
                           }}
                         >
-                          <span className="material-symbols-outlined text-sm">{rDef.icon}</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">{rDef.icon}</span>
                           <span>{isAr ? rDef.badgeAr : rDef.badgeEn}</span>
                         </div>
 
@@ -1215,7 +1215,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-black uppercase rounded-lg shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
                                 title={isAr ? 'ترقية مباشرة إلى مسؤول نظام' : 'Promote to Admin'}
                               >
-                                <span className="material-symbols-outlined text-sm">upgrade</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-sm">upgrade</span>
                                 <span>{isAr ? 'ترقية لمدير' : 'Promote to Admin'}</span>
                               </button>
                             ) : (
@@ -1225,7 +1225,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 className="px-2.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold rounded-lg border border-slate-200 hover:border-rose-300 flex items-center gap-1 transition-all cursor-pointer"
                                 title={isAr ? 'تخفيض إلى قائد' : 'Demote to Leader'}
                               >
-                                <span className="material-symbols-outlined text-sm">remove_moderator</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-sm">remove_moderator</span>
                                 <span>{isAr ? 'إلغاء الإدارة' : 'Demote'}</span>
                               </button>
                             )}
@@ -1252,7 +1252,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="bg-white p-6 rounded-2xl border border-[#073D55]/15 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">format_quote</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_quote</span>
                 <span>Manage Leadership & Scripture Quotes</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-1">
@@ -1266,7 +1266,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 onClick={() => setShowResetQuotesConfirm(true)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] border border-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
-                <span className="material-symbols-outlined text-base text-amber-600">restart_alt</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-600">restart_alt</span>
                 <span>Restore Default Quotes</span>
               </button>
             </div>
@@ -1274,7 +1274,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
           {quotesSavedNotice && (
             <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-2xl flex items-center gap-2 text-emerald-800 text-xs font-bold animate-fade-in">
-              <span className="material-symbols-outlined text-emerald-600">check_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-emerald-600">check_circle</span>
               <span>Quotes library updated! Changes are live on the homepage slider.</span>
             </div>
           )}
@@ -1284,7 +1284,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4 animate-scale-up">
                 <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-                  <span className="material-symbols-outlined text-2xl">delete_forever</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-2xl">delete_forever</span>
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base">
@@ -1310,7 +1310,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     onClick={confirmDeleteQuote}
                     className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-base">delete</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
                     <span>Confirm Delete</span>
                   </button>
                 </div>
@@ -1323,7 +1323,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-200 space-y-4 animate-scale-up">
                 <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
-                  <span className="material-symbols-outlined text-2xl">restart_alt</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-2xl">restart_alt</span>
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base">
@@ -1346,7 +1346,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     onClick={confirmResetQuotesToDefault}
                     className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#073D55] bg-amber-400 hover:bg-amber-300 rounded-xl transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-base">restart_alt</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
                     <span>Restore Defaults</span>
                   </button>
                 </div>
@@ -1357,7 +1357,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           {/* ADD NEW QUOTE FORM */}
           <div className="bg-white p-6 rounded-2xl border border-[#073D55]/15 shadow-sm space-y-4">
             <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] flex items-center gap-2 border-b border-slate-100 pb-3">
-              <span className="material-symbols-outlined text-amber-500">add_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-amber-500">add_circle</span>
               <span>Add New Quote</span>
             </h3>
 
@@ -1422,7 +1422,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="submit"
                   className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
                   <span>Add Quote to Library</span>
                 </button>
               </div>
@@ -1435,7 +1435,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#073D55]/10 space-y-4 animate-scale-up">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#3AA5AF]">edit</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit</span>
                     <span>Edit Quote</span>
                   </h3>
                   <button
@@ -1505,7 +1505,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       }}
                       className="px-3.5 py-2 text-xs text-rose-600 hover:bg-rose-50 font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-base">delete</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
                       <span>Delete</span>
                     </button>
 
@@ -1521,7 +1521,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         type="submit"
                         className="px-5 py-2 bg-[#3AA5AF] hover:bg-[#48b9c4] text-[#073D55] text-xs font-black uppercase tracking-wider rounded-xl cursor-pointer font-bold shadow-xs transition-all flex items-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-base">save</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                         <span>Save Changes</span>
                       </button>
                     </div>
@@ -1535,7 +1535,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="bg-white p-6 rounded-2xl border border-[#073D55]/15 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
                 <span>Active Quotes Library ({quotesList.length})</span>
               </h3>
 
@@ -1584,7 +1584,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             className="px-2.5 py-1 bg-white hover:bg-[#073D55] text-[#073D55] hover:text-white border border-[#073D55]/20 hover:border-[#073D55] rounded-lg text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                             title="Edit Quote"
                           >
-                            <span className="material-symbols-outlined text-sm text-[#3AA5AF]">edit</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">edit</span>
                             <span>Edit</span>
                           </button>
                           <button
@@ -1593,7 +1593,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             className="px-2.5 py-1 bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                             title="Delete Quote"
                           >
-                            <span className="material-symbols-outlined text-sm">delete</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                             <span>Delete</span>
                           </button>
                         </div>
@@ -1631,7 +1631,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <span className="text-[10px] uppercase font-extrabold text-amber-700 tracking-wider">Awaiting Approval</span>
                 <p className="text-2xl font-black text-amber-900">{pendingProfiles.length}</p>
               </div>
-              <span className="material-symbols-outlined text-amber-500 text-3xl">pending_actions</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-3xl">pending_actions</span>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-emerald-300 bg-emerald-50/30 flex items-center justify-between">
@@ -1639,7 +1639,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <span className="text-[10px] uppercase font-extrabold text-emerald-700 tracking-wider">Approved Leaders</span>
                 <p className="text-2xl font-black text-emerald-900">{approvedProfiles.length}</p>
               </div>
-              <span className="material-symbols-outlined text-emerald-500 text-3xl">verified</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-3xl">verified</span>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/30 flex items-center justify-between">
@@ -1647,14 +1647,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <span className="text-[10px] uppercase font-extrabold text-rose-700 tracking-wider">Rejected Submissions</span>
                 <p className="text-2xl font-black text-rose-900">{rejectedProfiles.length}</p>
               </div>
-              <span className="material-symbols-outlined text-rose-400 text-3xl">cancel</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-rose-400 text-3xl">cancel</span>
             </div>
           </div>
 
           {/* Pending Applications Section */}
           <div className="space-y-6">
             <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-              <span className="material-symbols-outlined text-amber-500">rate_review</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-amber-500">rate_review</span>
               <span>Pending Registrations ({pendingProfiles.length})</span>
             </h2>
 
@@ -1773,7 +1773,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             onClick={() => onApproveProfile(p.id)}
                             className="px-4 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg text-xs font-bold uppercase tracking-wider shadow-xs transition-colors flex items-center gap-1"
                           >
-                            <span className="material-symbols-outlined text-sm">check</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm">check</span>
                             <span>Approve</span>
                           </button>
                         </div>
@@ -1784,7 +1784,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               </div>
             ) : (
               <div className="bg-white p-8 rounded-2xl border border-[#073D55]/15 text-center">
-                <span className="material-symbols-outlined text-emerald-500 text-4xl mb-2">task_alt</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-4xl mb-2">task_alt</span>
                 <h3 className="font-bold text-base text-[#073D55] font-['Cinzel']">All Submissions Reviewed</h3>
                 <p className="text-xs text-[#778C8E] mt-1">There are currently no leader sign-up applications pending admin approval.</p>
               </div>
@@ -1796,7 +1796,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">table_chart</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">table_chart</span>
                   <span>Master Leaders Credentials Directory</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -1825,7 +1825,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 </div>
                 {lotmSavedNotice && (
                   <span className="px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-lg flex items-center gap-1 animate-fade-in">
-                    <span className="material-symbols-outlined text-sm">workspace_premium</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">workspace_premium</span>
                     <span>Leader of the Month Updated!</span>
                   </span>
                 )}
@@ -1905,7 +1905,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               : 'bg-amber-400 hover:bg-amber-500 text-[#073D55]'
                           }`}
                         >
-                          <span className="material-symbols-outlined text-sm">
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">
                             {isSelectedLotm ? 'toggle_off' : 'toggle_on'}
                           </span>
                           <span>{isSelectedLotm ? 'Remove LOTM' : 'Set LOTM'}</span>
@@ -1926,18 +1926,18 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <table className="w-full text-left border-collapse min-w-[1200px]">
                   <thead>
                     <tr className="bg-[#073D55] text-white text-[11px] font-bold uppercase tracking-wider">
-                      <th className="p-3.5 pl-5">Leader Name</th>
-                      <th className="p-3.5">Parents</th>
-                      <th className="p-3.5">Birth Details</th>
-                      <th className="p-3.5">Gender</th>
-                      <th className="p-3.5">National ID</th>
-                      <th className="p-3.5">Contact Info</th>
-                      <th className="p-3.5">City</th>
-                      <th className="p-3.5">Group Assignment</th>
-                      <th className="p-3.5 min-w-[140px]">Role / Admin Status</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5 text-center min-w-[150px]">Leader of Month</th>
-                      <th className="p-3.5 pr-5 text-right">Actions</th>
+                      <th scope="col" className="p-3.5 pl-5">Leader Name</th>
+                      <th scope="col" className="p-3.5">Parents</th>
+                      <th scope="col" className="p-3.5">Birth Details</th>
+                      <th scope="col" className="p-3.5">Gender</th>
+                      <th scope="col" className="p-3.5">National ID</th>
+                      <th scope="col" className="p-3.5">Contact Info</th>
+                      <th scope="col" className="p-3.5">City</th>
+                      <th scope="col" className="p-3.5">Group Assignment</th>
+                      <th scope="col" className="p-3.5 min-w-[140px]">Role / Admin Status</th>
+                      <th scope="col" className="p-3.5">Status</th>
+                      <th scope="col" className="p-3.5 text-center min-w-[150px]">Leader of Month</th>
+                      <th scope="col" className="p-3.5 pr-5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#073D55]/10 text-xs text-[#073D55]">
@@ -2056,7 +2056,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                       borderColor: rDef.borderColor,
                                     }}
                                   >
-                                    <span className="material-symbols-outlined text-xs">{rDef.icon}</span>
+                                    <span aria-hidden="true" className="material-symbols-outlined text-xs">{rDef.icon}</span>
                                     <span>{isAr ? rDef.badgeAr : rDef.badgeEn}</span>
                                   </span>
                                 );
@@ -2136,7 +2136,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 className="p-1.5 text-[#073D55] hover:text-[#3AA5AF] hover:bg-white rounded-lg border border-[#073D55]/15 transition-colors"
                                 title="View Profile Card"
                               >
-                                <span className="material-symbols-outlined text-base">visibility</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-base">visibility</span>
                               </button>
 
                               {p.status === 'Pending Approval' && (
@@ -2146,14 +2146,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                     className="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-lg border border-emerald-300 transition-colors"
                                     title="Approve"
                                   >
-                                    <span className="material-symbols-outlined text-base">check</span>
+                                    <span aria-hidden="true" className="material-symbols-outlined text-base">check</span>
                                   </button>
                                   <button
                                     onClick={() => onRejectProfile(p.id)}
                                     className="p-1.5 text-rose-700 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg border border-rose-300 transition-colors"
                                     title="Reject"
                                   >
-                                    <span className="material-symbols-outlined text-base">close</span>
+                                    <span aria-hidden="true" className="material-symbols-outlined text-base">close</span>
                                   </button>
                                 </>
                               )}
@@ -2177,7 +2177,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#073D55]/10">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">groups</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">groups</span>
                   <span>{isAr ? 'إدارة وإنشاء المجموعات القيادية' : 'Group Creation & Cohort Assignment'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2200,7 +2200,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     type="submit"
                     className="px-4 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-sm">add</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
                     <span>{isAr ? 'إنشاء مجموعة' : 'Create Group'}</span>
                   </button>
                 </form>
@@ -2229,7 +2229,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                         className="text-[#778C8E] hover:text-rose-600 transition-colors p-1 rounded-lg hover:bg-rose-50 cursor-pointer"
                         title={`Delete group ${g}`}
                       >
-                        <span className="material-symbols-outlined text-lg">delete</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-lg">delete</span>
                       </button>
                     </div>
 
@@ -2266,7 +2266,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex items-center justify-between border-b border-[#073D55]/10 pb-4">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
                   <span>Landing Page Welcoming Text</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2276,7 +2276,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
               {welcomeSavedNotice && (
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg flex items-center gap-1">
-                  <span className="material-symbols-outlined text-sm">check_circle</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
                   <span>Welcoming Text Saved!</span>
                 </span>
               )}
@@ -2340,7 +2340,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="submit"
                   className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
                 >
-                  <span className="material-symbols-outlined text-base">save</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                   <span>Save Welcoming Phrase</span>
                 </button>
               </div>
@@ -2353,7 +2353,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex items-center justify-between border-b border-[#073D55]/10 pb-4">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">photo_library</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">photo_library</span>
                   <span>Manage Home Page Photo Gallery</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2380,7 +2380,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       className="flex-1 p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-mono text-[#073D55]"
                     />
                     <label className="px-3 py-2 bg-[#052B3C] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#073D55] flex items-center gap-1 shrink-0">
-                      <span className="material-symbols-outlined text-sm">upload_file</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">upload_file</span>
                       <span>Upload</span>
                       <input type="file" accept="image/*" onChange={handlePhotoFileUpload} className="hidden" />
                     </label>
@@ -2415,7 +2415,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="submit"
                   className="px-5 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] text-xs font-extrabold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
                 >
-                  <span className="material-symbols-outlined text-sm">add_photo_alternate</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">add_photo_alternate</span>
                   <span>Add Photo to Home Gallery</span>
                 </button>
               </div>
@@ -2436,7 +2436,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     className="absolute top-4 right-4 w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-700 shadow-sm"
                     title="Delete Photo"
                   >
-                    <span className="material-symbols-outlined text-sm">delete</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                   </button>
                 </div>
               ))}
@@ -2452,7 +2452,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 md:p-8 shadow-sm">
             <div className="mb-6 pb-4 border-b border-[#073D55]/10">
               <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">play_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">play_circle</span>
                 <span>Change Embedded Program Video</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2477,13 +2477,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     type="submit"
                     className="px-6 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
                   >
-                    <span className="material-symbols-outlined text-base">save</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                     <span>Save Video URL</span>
                   </button>
                 </div>
                 {videoSavedNotice && (
                   <p className="text-xs font-bold text-emerald-600 mt-2 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm">check_circle</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
                     <span>Video URL updated successfully! It is now live on the Meet tab.</span>
                   </p>
                 )}
@@ -2518,7 +2518,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#073D55]/10">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
                   <span>Edit About Us Page Details</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2530,14 +2530,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 onClick={handleSaveAboutUs}
                 className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
               >
-                <span className="material-symbols-outlined text-base">save</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                 <span>Save All Changes</span>
               </button>
             </div>
 
             {aboutUsSavedNotice && (
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>About Us content saved successfully! Changes are live on the About Us page.</span>
               </div>
             )}
@@ -2713,7 +2713,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="submit"
                   className="px-8 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-sm"
                 >
-                  <span className="material-symbols-outlined text-base">save</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                   <span>Save All About Us Details</span>
                 </button>
               </div>
@@ -2729,7 +2729,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-[#073D55]/10">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">contact_support</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">contact_support</span>
                   <span>{isAr ? 'تعديل محتوى "اتصل بنا" والروابط الرسمية' : 'Edit Contact Us & Official Links'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2743,14 +2743,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 onClick={handleSaveContactUs}
                 className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs shrink-0 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base">save</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                 <span>{isAr ? 'حفظ التعديلات' : 'Save All Changes'}</span>
               </button>
             </div>
 
             {contactUsSavedNotice && (
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>
                   {isAr
                     ? 'تم حفظ معلومات التواصل بنجاح وتحديث النافذة المنبثقة مباشرة!'
@@ -2763,7 +2763,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               {/* Header Details */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-base">title</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">title</span>
                   <span>1. {isAr ? 'عنوان النافذة والوصف الترحيبي' : 'Modal Title & Brief'}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2807,13 +2807,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               {/* Direct Communication Channels */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-base">connect_without_contact</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">connect_without_contact</span>
                   <span>2. {isAr ? 'قنوات التواصل المباشرة' : 'Direct Channels'}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs text-[#3AA5AF]">mail</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">mail</span>
                       <span>{isAr ? 'البريد الإلكتروني' : 'Official Contact Email'}</span>
                     </label>
                     <input
@@ -2826,7 +2826,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs text-[#3AA5AF]">chat</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">chat</span>
                       <span>{isAr ? 'رقم الواتساب / الهاتف' : 'WhatsApp / Phone Number'}</span>
                     </label>
                     <input
@@ -2839,7 +2839,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
                       <span>{isAr ? 'المقر والموقع' : 'Office Location / Address'}</span>
                     </label>
                     <input
@@ -2852,7 +2852,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs text-[#3AA5AF]">schedule</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">schedule</span>
                       <span>{isAr ? 'ساعات الدوام والعمل' : 'Working Hours / Schedule'}</span>
                     </label>
                     <input
@@ -2868,7 +2868,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               {/* External Official Portals */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-base">public</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">public</span>
                   <span>3. {isAr ? 'الروابط الخارجية الرسمية (موقع CHC وصفحة LEAP العامة)' : 'Official External Portals & Links'}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2912,7 +2912,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="submit"
                   className="px-8 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">save</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
                   <span>{isAr ? 'حفظ إعدادات التواصل' : 'Save Contact Us Settings'}</span>
                 </button>
               </div>
@@ -2928,7 +2928,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-[#073D55]/10">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF]">face</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">face</span>
                   <span>{isAr ? 'خيارات وتصميم الرمز الافتراضي (Default Avatar Options)' : 'Default Avatar Design Options'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -2941,7 +2941,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
             {avatarStyleSavedNotice && (
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
-                <span className="material-symbols-outlined text-base">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>
                   {isAr
                     ? 'تم تطبيق وحفظ نمط الرمز الافتراضي وتحديث كافة الملفات فوراً!'
@@ -2972,7 +2972,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               isSelected ? 'bg-[#3AA5AF] text-white' : 'border-2 border-[#778C8E]'
                             }`}
                           >
-                            {isSelected && <span className="material-symbols-outlined text-xs font-black">check</span>}
+                            {isSelected && <span aria-hidden="true" className="material-symbols-outlined text-xs font-black">check</span>}
                           </span>
                           <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] truncate">
                             {isAr ? opt.nameAr : opt.nameEn}
@@ -3035,7 +3035,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           : 'bg-[#F4FAFC] text-[#073D55] hover:bg-[#3AA5AF] hover:text-white border border-[#073D55]/15'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-sm">
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">
                         {isSelected ? 'verified' : 'radio_button_unchecked'}
                       </span>
                       <span>{isSelected ? (isAr ? 'النمط المعتمد' : 'Active') : (isAr ? 'اعتماد هذا النمط' : 'Select')}</span>

@@ -204,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-amber-300/90 border-transparent hover:text-amber-300'
               }`}
             >
-              <span className="material-symbols-outlined text-base">admin_panel_settings</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">admin_panel_settings</span>
               <span>{t('navAdmin')}</span>
               {pendingCount > 0 && (
                 <span className="px-1.5 py-0.2 bg-amber-400 text-[#073D55] text-[10px] font-black rounded-full">
@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             title={isAr ? currentRoleDef.titleAr : currentRoleDef.titleEn}
           >
-            <span className="material-symbols-outlined text-sm">{currentRoleDef.icon}</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">{currentRoleDef.icon}</span>
             <span>{isAr ? currentRoleDef.badgeAr : currentRoleDef.badgeEn}</span>
           </button>
 
@@ -240,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title={language === 'ar' ? 'Switch interface to English' : 'تحويل الواجهة إلى العربية'}
             aria-label={language === 'ar' ? 'Switch interface to English' : 'تحويل الواجهة إلى العربية'}
           >
-            <span className="material-symbols-outlined text-2xl leading-none">
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl leading-none">
               language
             </span>
           </button>
@@ -253,7 +253,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title={isAr ? 'مركز إشعارات وتصاريح الزيارة' : 'Visit Requests & Access Hub'}
             aria-label={isAr ? 'مركز إشعارات وتصاريح الزيارة' : 'Visit Requests & Access Hub'}
           >
-            <span className="material-symbols-outlined text-2xl leading-none">
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl leading-none">
               notifications
             </span>
             {totalVisitNotifications > 0 && (
@@ -330,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={isAr?'فتح قائمة التنقل':'Open navigation menu'}
             aria-expanded={isMenuOpen}
           >
-            <span className="material-symbols-outlined text-3xl leading-none">
+            <span aria-hidden="true" className="material-symbols-outlined text-3xl leading-none">
               {isMenuOpen ? 'close' : 'menu'}
             </span>
           </button>
@@ -368,7 +368,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Role info Pill in Drawer */}
               <div className="p-2 bg-[#031E2A]/60 flex items-center justify-between px-4">
                 <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm">{currentRoleDef.icon}</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">{currentRoleDef.icon}</span>
                   <span>{isAr ? 'الدور النشط' : 'Active Role'}:</span>
                 </span>
                 <span
@@ -398,7 +398,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'home' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">home</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">home</span>
                   <span>{t('navHome')}</span>
                 </button>
                 <button
@@ -410,7 +410,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'leaders' || activeTab === 'lobby' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">group</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">group</span>
                   <span>{t('navLeaders')}</span>
                 </button>
                 <button
@@ -422,7 +422,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'calendar' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">calendar_month</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">calendar_month</span>
                   <span>{t('navCalendar')}</span>
                 </button>
                 <button
@@ -434,7 +434,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'leaders-lobby' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">diversity_3</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">diversity_3</span>
                   <span>{t('navLobby')}</span>
                 </button>
                 <button
@@ -446,7 +446,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'resources' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">folder_open</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">folder_open</span>
                   <span>{t('navResources')}</span>
                 </button>
                 <button
@@ -458,7 +458,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     activeTab === 'about' ? 'bg-[#3AA5AF]/25 text-[#3AA5AF] font-bold' : 'hover:bg-[#3AA5AF]/15 text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">info</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">info</span>
                   <span>{t('navAbout')}</span>
                 </button>
               </div>
@@ -475,7 +475,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-[#3AA5AF]/20 flex items-center gap-2.5 transition-colors text-white cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">settings</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">settings</span>
                   <span>{language === 'ar' ? 'الإعدادات وتعديل الملف' : 'Settings & Edit Profile'}</span>
                 </button>
 
@@ -486,7 +486,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-[#3AA5AF]/20 flex items-center gap-2.5 transition-colors text-white"
                 >
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">help</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">help</span>
                   <span>{language === 'ar' ? 'الدعم والمساعدة' : 'Need Help'}</span>
                 </button>
               </div>
@@ -502,7 +502,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full px-4 py-2.5 text-left hover:bg-amber-500/20 text-amber-300 font-bold flex items-center justify-between transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="material-symbols-outlined text-base text-amber-400">admin_panel_settings</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-400">admin_panel_settings</span>
                       <span>{language === 'ar' ? 'لوحة تحكم المسؤول' : 'Admin Panel'}</span>
                     </div>
                     {pendingCount > 0 && (
@@ -523,7 +523,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-[#3AA5AF]/20 flex items-center gap-2.5 transition-colors text-white"
                 >
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">person_add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">person_add</span>
                   <span>{language === 'ar' ? 'تسجيل حساب جديد' : 'First-Time Sign Up'}</span>
                 </button>
 
@@ -538,7 +538,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full px-4 py-2 text-left hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base text-rose-400">logout</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-rose-400">logout</span>
                   <span>{language === 'ar' ? 'تسجيل الخروج' : 'Log Out'}</span>
                 </button>
               </div>
@@ -555,7 +555,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setShowAccountModal(false)}
               className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
 
             <div className="flex items-center gap-3.5 mb-5 pb-4 border-b border-[#073D55]/10">
@@ -607,7 +607,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex justify-between items-center text-slate-600">
                 <span className="font-semibold">{isAr ? 'حالة التوثيق:' : 'Account Status:'}</span>
                 <span className="inline-flex items-center gap-1 font-bold text-emerald-600">
-                  <span className="material-symbols-outlined text-sm">verified</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">verified</span>
                   <span>{isAr ? 'موثق ومفعل' : 'Active & Verified'}</span>
                 </span>
               </div>
@@ -631,7 +631,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="w-full py-2.5 bg-[#073D55] hover:bg-[#052B3C] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
-                <span className="material-symbols-outlined text-sm">badge</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">badge</span>
                 <span>{isAr ? 'عرض وتعديل ملفي الشخصي' : 'View My Profile'}</span>
               </button>
 
@@ -643,7 +643,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
-                  <span className="material-symbols-outlined text-sm">admin_panel_settings</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">admin_panel_settings</span>
                   <span>{isAr ? 'لوحة تحكم المسؤول (Admin Panel)' : 'Admin Dashboard'}</span>
                 </button>
               )}
@@ -659,7 +659,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
-                <span className="material-symbols-outlined text-sm">logout</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">logout</span>
                 <span>{isAr ? 'تسجيل الخروج من الحساب' : 'Log Out of Account'}</span>
               </button>
             </div>
@@ -675,12 +675,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setShowHelpModal(false)}
               className="absolute top-4 right-4 text-[#778C8E] hover:text-[#073D55] transition-colors"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
 
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-[#073D55] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">help_center</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">help_center</span>
               </div>
               <div>
                 <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55]">Need Assistance?</h3>
@@ -704,7 +704,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="bg-[#F4FAFC] p-3 rounded-xl border border-[#073D55]/10 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">mail</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">mail</span>
                 <span>Contact Administrator: <strong className="text-[#073D55]">support@leadership.sy</strong></span>
               </div>
             </div>

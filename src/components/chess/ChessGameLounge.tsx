@@ -606,7 +606,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
         <div className="bg-gradient-to-r from-[#073D55] via-[#0A4F6E] to-[#126284] text-white p-5 sm:p-6 rounded-3xl shadow-xl border border-[#3AA5AF]/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0 shadow-md">
-              <span className="material-symbols-outlined text-3xl">sports_esports</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-3xl">sports_esports</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -635,7 +635,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="material-symbols-outlined text-base">chess</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">chess</span>
               <span>{isAr ? 'رقعة اللعب' : 'Active Board'}</span>
             </button>
 
@@ -647,7 +647,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="material-symbols-outlined text-base">sports_kabaddi</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">sports_kabaddi</span>
               <span>{isAr ? 'التحديات والألغاز' : 'Challenges & Puzzles'}</span>
               {invitations.filter((i) => i.status === 'pending').length > 0 && (
                 <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping absolute -top-1 -right-1" />
@@ -662,7 +662,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="material-symbols-outlined text-base">receipt_long</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">receipt_long</span>
               <span>{isAr ? 'قائمة النتائج' : 'Match Results'}</span>
             </button>
 
@@ -674,7 +674,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="material-symbols-outlined text-base">leaderboard</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">leaderboard</span>
               <span>{isAr ? 'تصنيف القادة' : 'Leaderboard'}</span>
             </button>
 
@@ -686,7 +686,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="material-symbols-outlined text-base">smart_toy</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">smart_toy</span>
               <span>{isAr ? 'تدريب AI' : 'AI Sparring'}</span>
             </button>
 
@@ -699,7 +699,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
               title={soundMuted ? 'Unmute Chess Sounds' : 'Mute Chess Sounds'}
             >
-              <span className="material-symbols-outlined text-lg">
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">
                 {soundMuted ? 'volume_off' : 'volume_up'}
               </span>
             </button>
@@ -719,7 +719,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
         {/* LOCKED LOBBY ADMIN NOTICE BANNER */}
         <div className="bg-amber-50 border border-amber-300/80 rounded-2xl p-3.5 px-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-xs">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-amber-600 text-lg shrink-0">lock</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-amber-600 text-lg shrink-0">lock</span>
             <div>
               <span className="font-bold text-amber-950">
                 {isAr ? 'حالة بهو القادة العام: مُغلَق (قيد التطوير والتجهيز)' : 'Public Lobby Status: LOCKED (Coming Soon Preview)'}
@@ -762,7 +762,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#073D55]/20 shadow-xs bg-white">
                       {blackPlayer.isAI ? (
                         <div className="w-full h-full bg-[#073D55] text-amber-300 flex items-center justify-center">
-                          <span className="material-symbols-outlined text-2xl">smart_toy</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-2xl">smart_toy</span>
                         </div>
                       ) : (
                         <LeaderAvatar
@@ -847,7 +847,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                 {isGameOver && (
                   <div className="absolute inset-0 bg-[#073D55]/80 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center p-6 text-center animate-fade-in z-20 space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-amber-400 text-[#073D55] flex items-center justify-center shadow-lg mx-auto">
-                      <span className="material-symbols-outlined text-3xl">trophy</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-3xl">trophy</span>
                     </div>
                     <div className="space-y-1">
                       <h3 className="text-xl sm:text-2xl font-black font-['Cinzel'] text-white">
@@ -860,7 +860,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                         onClick={() => startNewGame(gameMode, aiDifficulty, timeControl)}
                         className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#073D55] font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
                       >
-                        <span className="material-symbols-outlined text-base">replay</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">replay</span>
                         <span>{isAr ? 'مباراة جديدة / إعادة' : 'Rematch / New Game'}</span>
                       </button>
                       <button
@@ -948,7 +948,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                     title="Flip Board"
                   >
-                    <span className="material-symbols-outlined text-base">swap_vert</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">swap_vert</span>
                     <span>{isAr ? 'قلب الرقعة' : 'Flip Board'}</span>
                   </button>
 
@@ -956,7 +956,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     onClick={() => startNewGame(gameMode, aiDifficulty, timeControl)}
                     className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-base">refresh</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
                     <span>{isAr ? 'إعادة اللعبة' : 'Restart'}</span>
                   </button>
                 </div>
@@ -967,7 +967,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     disabled={isGameOver}
                     className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-base">handshake</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">handshake</span>
                     <span>{isAr ? 'طلب تعادل' : 'Offer Draw'}</span>
                   </button>
 
@@ -976,7 +976,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     disabled={isGameOver}
                     className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-base">flag</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">flag</span>
                     <span>{isAr ? 'استسلام' : 'Resign'}</span>
                   </button>
                 </div>
@@ -991,7 +991,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               <div className="bg-white rounded-3xl p-5 shadow-xl border border-[#073D55]/10 space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-sm flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#3AA5AF] text-lg">history_edu</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">history_edu</span>
                     <span>{isAr ? 'سجل النقلات (PGN)' : 'Move History'}</span>
                   </h3>
                   <span className="text-[10px] font-bold px-2 py-0.5 bg-[#F4FAFC] text-[#3AA5AF] rounded-md border border-[#3AA5AF]/20">
@@ -1027,7 +1027,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               <div className="bg-white rounded-3xl p-5 shadow-xl border border-[#073D55]/10 flex flex-col h-[340px]">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-sm flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#3AA5AF] text-lg">forum</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">forum</span>
                     <span>{isAr ? 'المحادثة والتفاعل الحي' : 'Live Match Chat'}</span>
                   </h3>
                   <div className="flex items-center gap-1.5">
@@ -1108,11 +1108,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     placeholder={isAr ? 'اكتب رسالة للقائد...' : 'Message opponent...'}
                     className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
                   />
-                  <button
+                  <button aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
                     type="submit"
                     className="p-2 bg-[#073D55] text-white rounded-xl hover:bg-[#0A4F6E] transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-sm">send</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">send</span>
                   </button>
                 </form>
               </div>
@@ -1173,7 +1173,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
           <div className="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#073D55]/10 space-y-6">
             <div className="text-center space-y-2">
               <div className="w-14 h-14 rounded-2xl bg-[#073D55] text-amber-300 flex items-center justify-center mx-auto shadow-md">
-                <span className="material-symbols-outlined text-3xl">smart_toy</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-3xl">smart_toy</span>
               </div>
               <h2 className="text-2xl font-black font-['Cinzel'] text-[#073D55]">
                 {isAr ? 'تدريب الشطرنج مع الذكاء الاصطناعي' : 'AI Chess Practice Engine'}
@@ -1217,7 +1217,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${tier.color} text-white flex items-center justify-center shadow-sm`}
                     >
-                      <span className="material-symbols-outlined text-xl">{tier.icon}</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-xl">{tier.icon}</span>
                     </div>
                     <h3 className="font-bold text-[#073D55] text-sm">{tier.title}</h3>
                     <p className="text-xs text-slate-500 leading-relaxed">{tier.desc}</p>

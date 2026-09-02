@@ -90,7 +90,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
 
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/10 rounded-full text-[11px] font-bold text-[#3AA5AF] uppercase tracking-wider mb-2">
-            <span className="material-symbols-outlined text-xs">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xs">info</span>
             <span>{isAr ? 'عن البرنامج والمنصة' : 'About LEAP & Platform'}</span>
           </div>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight">
@@ -108,7 +108,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               onClick={onNavigateLobby}
               className="flex-1 md:flex-initial px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base text-[#3AA5AF]">grid_view</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">grid_view</span>
               <span>{isAr ? 'دليل القادة' : 'Meet Leaders'}</span>
             </button>
           )}
@@ -117,7 +117,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               onClick={onNavigateRegister}
               className="flex-1 md:flex-initial px-4 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">person_add</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
               <span>{isAr ? 'تسجيل ملف' : 'Register'}</span>
             </button>
           )}
@@ -154,7 +154,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-[#073D55]/10 shadow-xs flex-1 flex flex-col justify-center space-y-1">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[#E6F4F6] border border-[#3AA5AF]/30 flex items-center justify-center text-[#3AA5AF] shrink-0">
-                <span className="material-symbols-outlined text-base">rocket_launch</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">rocket_launch</span>
               </div>
               <h2 className="text-sm sm:text-base font-bold font-['Cinzel'] text-[#073D55]">
                 {about.programBriefTitle}
@@ -169,7 +169,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-[#073D55]/10 shadow-xs flex-1 flex flex-col justify-center space-y-1">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[#E6F4F6] border border-[#3AA5AF]/30 flex items-center justify-center text-[#3AA5AF] shrink-0">
-                <span className="material-symbols-outlined text-base">auto_awesome</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">auto_awesome</span>
               </div>
               <h2 className="text-sm sm:text-base font-bold font-['Cinzel'] text-[#073D55]">
                 {about.growthTitle}
@@ -184,12 +184,12 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
 
       {/* Core Philosophy Quote Banner - Sleek & Compact */}
       <div className="bg-gradient-to-r from-[#073D55] via-[#094863] to-[#073D55] text-white rounded-2xl p-4 sm:p-5 border-l-4 sm:border-l-6 border-[#3AA5AF] shadow-sm relative overflow-hidden">
-        <span className="material-symbols-outlined absolute right-4 bottom-1 text-5xl text-[#3AA5AF]/10 pointer-events-none select-none">
+        <span aria-hidden="true" className="material-symbols-outlined absolute right-4 bottom-1 text-5xl text-[#3AA5AF]/10 pointer-events-none select-none">
           format_quote
         </span>
         <div className="relative z-10 space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#3AA5AF] text-sm">psychology</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-sm">psychology</span>
             <span className="text-[10px] uppercase tracking-widest text-[#3AA5AF] font-bold">
               {isAr ? 'فلسفتنا ورؤيتنا الجوهرية' : 'Our Core Philosophy'}
             </span>
@@ -206,7 +206,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#073D55]/10 shadow-xs space-y-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#E6F4F6] border border-[#3AA5AF]/30 flex items-center justify-center text-[#3AA5AF] shrink-0">
-              <span className="material-symbols-outlined text-lg">badge</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">badge</span>
             </div>
             <h2 className="text-base font-bold font-['Cinzel'] text-[#073D55]">
               {about.platformTitle}
@@ -221,7 +221,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#073D55]/10 shadow-xs space-y-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#E6F4F6] border border-[#3AA5AF]/30 flex items-center justify-center text-[#3AA5AF] shrink-0">
-              <span className="material-symbols-outlined text-lg">center_focus_strong</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">center_focus_strong</span>
             </div>
             <h2 className="text-base font-bold font-['Cinzel'] text-[#073D55]">
               {about.objectiveTitle}
@@ -237,7 +237,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
       <div className="bg-[#F4FAFC] rounded-2xl p-4 sm:p-6 border border-[#3AA5AF]/20 shadow-xs space-y-4">
         <div className="flex items-center justify-between gap-3 border-b border-[#073D55]/10 pb-3">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#3AA5AF] text-lg">verified</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">verified</span>
             <h3 className="text-sm sm:text-base font-bold font-['Cinzel'] text-[#073D55]">
               {isAr ? 'الركائز الأساسية لبرنامج LEAP' : 'Key Pillars of LEAP'}
             </h3>
@@ -255,7 +255,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
             >
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-[#073D55] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-base">{pillar.icon || 'verified'}</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">{pillar.icon || 'verified'}</span>
                 </div>
                 <h4 className="text-xs font-bold text-[#073D55] uppercase tracking-wide truncate">
                   {pillar.title}

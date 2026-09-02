@@ -87,7 +87,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#073D55]/10 pb-4">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
-            <span className="material-symbols-outlined text-base">campaign</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">campaign</span>
             <span>{isAr ? 'نبض المجتمع والأنشطة • كن على اطلاع' : 'Stay Connected & Informed • Community Pulse'}</span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
@@ -101,7 +101,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
             className="px-4 py-2 bg-[#F4FAFC] hover:bg-[#3AA5AF] text-[#073D55] hover:text-[#073D55] font-bold text-xs rounded-xl border border-[#073D55]/15 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs group self-start sm:self-auto"
           >
             <span>{isAr ? 'عرض التقويم الكامل' : 'View Full Calendar'}</span>
-            <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform rtl:rotate-180">
+            <span aria-hidden="true" className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform rtl:rotate-180">
               arrow_forward
             </span>
           </button>
@@ -126,7 +126,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 </span>
               ) : (
                 <span className="px-3 py-1 bg-[#3AA5AF] text-[#073D55] text-[11px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm">schedule</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">schedule</span>
                   <span>{isAr ? 'الحدث القادم القريب' : 'NEXT UPCOMING'}</span>
                 </span>
               )}
@@ -143,7 +143,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                   {featuredEvent.category}
                 </span>
                 <span className="text-xs text-[#3AA5AF] font-bold flex items-center gap-1">
-                  <span className="material-symbols-outlined text-sm">location_city</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">location_city</span>
                   <span>{featuredEvent.city}</span>
                 </span>
               </div>
@@ -159,18 +159,18 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
               {/* Date, Time, Location Bar */}
               <div className="pt-2 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-200">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-[#3AA5AF]">event</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">event</span>
                   <span>{featuredEvent.date}</span>
                 </div>
                 {featuredEvent.time && (
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-[#3AA5AF]">schedule</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">schedule</span>
                     <span>{featuredEvent.time}</span>
                   </div>
                 )}
                 {featuredEvent.location && (
                   <div className="flex items-center gap-1.5 sm:col-span-2 text-slate-300">
-                    <span className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
                     <span className="truncate">{featuredEvent.location}</span>
                   </div>
                 )}
@@ -180,7 +180,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
             {/* Bottom Actions */}
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 relative z-10 text-xs">
               <span className="text-[11px] text-slate-300 flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm text-[#3AA5AF]">person</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">person</span>
                 <span>{featuredEvent.organizerName}</span>
               </span>
 
@@ -189,13 +189,13 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 className="px-3 py-1.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <span>{isAr ? 'تفاصيل الفعالية' : 'Event Details'}</span>
-                <span className="material-symbols-outlined text-sm">info</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">info</span>
               </button>
             </div>
           </div>
         ) : (
           <div className="lg:col-span-6 bg-[#F4FAFC] p-6 rounded-2xl border border-[#073D55]/10 flex flex-col items-center justify-center text-center space-y-2 text-[#778C8E]">
-            <span className="material-symbols-outlined text-3xl text-[#3AA5AF]">event_busy</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-3xl text-[#3AA5AF]">event_busy</span>
             <p className="text-xs font-bold">{isAr ? 'لا توجد فعاليات قادمة مسجلة حالياً' : 'No upcoming events currently scheduled.'}</p>
           </div>
         )}
@@ -204,7 +204,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
         <div className="lg:col-span-6 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between border-b border-[#073D55]/10 pb-2">
             <h4 className="text-xs font-bold text-[#073D55] uppercase tracking-wider flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">upcoming</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">upcoming</span>
               <span>{isAr ? 'الفعاليات القادمة قريباً' : 'Coming Soon'}</span>
             </h4>
             <span className="text-[10px] text-[#778C8E] font-mono font-bold">
@@ -269,7 +269,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 className="text-xs font-bold text-[#3AA5AF] hover:text-[#073D55] flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <span>{isAr ? 'استعراض كافة الأنشطة ورزنامة السنة' : 'Browse full calendar & annual schedule'}</span>
-                <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
               </button>
             </div>
           )}
@@ -285,7 +285,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
               onClick={() => setSelectedEventModal(null)}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-[#073D55] text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center cursor-pointer"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
             </button>
 
             <div className="space-y-1">
@@ -299,27 +299,27 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
 
             <div className="bg-[#F4FAFC] dark:bg-[#02131d] p-3 rounded-2xl space-y-2 text-xs border border-[#073D55]/10 dark:border-[#3AA5AF]/20">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">event</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">event</span>
                 <span><strong>{isAr ? 'التاريخ:' : 'Date:'}</strong> {selectedEventModal.date} ({getDaysRemaining(selectedEventModal.date)})</span>
               </div>
               {selectedEventModal.time && (
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">schedule</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">schedule</span>
                   <span><strong>{isAr ? 'الوقت:' : 'Time:'}</strong> {selectedEventModal.time}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">location_city</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_city</span>
                 <span><strong>{isAr ? 'المدينة والمركز:' : 'City & Hub:'}</strong> {selectedEventModal.city}</span>
               </div>
               {selectedEventModal.location && (
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
                   <span><strong>{isAr ? 'الموقع:' : 'Location:'}</strong> {selectedEventModal.location}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">person</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">person</span>
                 <span><strong>{isAr ? 'المنظم:' : 'Organizer:'}</strong> {selectedEventModal.organizerName}</span>
               </div>
             </div>
@@ -338,7 +338,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                   className="px-4 py-2 bg-[#3AA5AF] text-[#073D55] font-bold text-xs rounded-xl hover:bg-[#4cbcc7] cursor-pointer flex items-center gap-1.5"
                 >
                   <span>{isAr ? 'الذهاب إلى صفحة التقويم' : 'Go to Calendar Page'}</span>
-                  <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
                 </button>
               )}
 

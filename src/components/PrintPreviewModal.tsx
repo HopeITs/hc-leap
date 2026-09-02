@@ -435,7 +435,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">school</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">school</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'التعليم والمؤهلات العلمية' : 'Education & Qualifications'}
@@ -469,7 +469,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">work</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">work</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الخبرات المهنية والعملية' : 'Work Experience'}
@@ -511,7 +511,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">groups</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الأدوار والمشاريع القيادية' : 'Leadership Roles & Services'}
@@ -552,7 +552,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">workspace_premium</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">workspace_premium</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الدورات التدريبية والشهادات' : 'Training & Certifications'}
@@ -589,7 +589,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">format_quote</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">format_quote</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الآية الموجهة والفلسفة القيادية' : 'Guiding Verse & Philosophy'}
@@ -627,7 +627,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">psychology</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">psychology</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'التأمل الشخصي والسمات' : 'Personal Reflection & Traits'}
@@ -667,7 +667,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">pie_chart</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">pie_chart</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'تحليل نمط الشخصية (DISC Profile)' : 'DISC Personality Profile'}
@@ -701,7 +701,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">auto_awesome</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">auto_awesome</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'النمو والتكوين الروحي' : 'Spiritual Formation & Gifts'}
@@ -741,7 +741,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">ads_click</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">ads_click</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الجانب الاستراتيجي والأهداف' : 'Strategic Plan & SMART Goals'}
@@ -781,7 +781,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">stars</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">stars</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'الخبرات والمهارات المكتسبة' : 'Acquired Experiences & Skills'}
@@ -815,7 +815,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">diversity_3</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">diversity_3</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'أداء وقيم العمل الجماعي' : 'Team Performance & Impact'}
@@ -855,7 +855,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           >
             <div className="flex items-center gap-2 border-b pb-1.5" style={{ borderColor: '#e2e8f0' }}>
               <span className="w-5 h-5 rounded-md flex items-center justify-center font-bold text-xs" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                <span className="material-symbols-outlined text-sm">verified_user</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">verified_user</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
                 {isAr ? 'التقييم القيادي الشخصي' : 'Personal Leadership Evaluation'}
@@ -913,7 +913,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             <div className="bg-[#073D55] text-white px-5 py-3 flex items-center justify-between border-b border-[#3AA5AF]/30 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 flex items-center justify-center text-[#3AA5AF]">
-                  <span className="material-symbols-outlined text-lg">print</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">print</span>
                 </div>
                 <div>
                   <h2 id="print-preview-title" className="text-sm font-bold font-['Cinzel'] tracking-wide">
@@ -925,13 +925,13 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 </div>
               </div>
 
-              <button
+              <button aria-label={isAr ? 'إغلاق' : 'Close'}
                 type="button"
                 onClick={onClose}
                 className="w-7 h-7 rounded-full bg-[#052b3c] hover:bg-[#3AA5AF] hover:text-[#073D55] text-slate-300 transition-colors flex items-center justify-center cursor-pointer"
                 title={isAr ? 'إغلاق' : 'Close'}
               >
-                <span className="material-symbols-outlined text-base">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">close</span>
               </button>
             </div>
 
@@ -943,7 +943,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#073D55] dark:text-[#3AA5AF] flex items-center gap-1">
-                      <span className="material-symbols-outlined text-sm">tune</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
                       <span>{isAr ? 'خيارات التنسيق' : 'Layout Settings'}</span>
                     </span>
                   </div>
@@ -970,7 +970,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           : 'bg-slate-50 dark:bg-[#052b3c] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-transparent'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-sm">density_medium</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">density_medium</span>
                       <span>{isAr ? 'تنسيق مكثف' : 'Compact'}</span>
                     </button>
                     <button
@@ -982,7 +982,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           : 'bg-slate-50 dark:bg-[#052b3c] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-transparent'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-sm">density_large</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">density_large</span>
                       <span>{isAr ? 'تنسيق متوازن' : 'Comfortable'}</span>
                     </button>
                   </div>
@@ -1043,12 +1043,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   >
                     {isExportingPdf ? (
                       <>
-                        <span className="material-symbols-outlined text-base animate-spin">progress_activity</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base animate-spin">progress_activity</span>
                         <span>{isAr ? 'جارٍ تحميل PDF...' : 'Exporting PDF...'}</span>
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-base">picture_as_pdf</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">picture_as_pdf</span>
                         <span>{isAr ? 'طباعة / حفظ PDF نصي' : 'Print / Save Accessible PDF'}</span>
                       </>
                     )}
@@ -1062,12 +1062,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   >
                     {isPrinting ? (
                       <>
-                        <span className="material-symbols-outlined text-base animate-spin">progress_activity</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base animate-spin">progress_activity</span>
                         <span>{isAr ? 'جارٍ تحضير الطباعة...' : 'Preparing Print...'}</span>
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-base">print</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">print</span>
                         <span>{isAr ? 'طباعة المستند' : 'Print Document'}</span>
                       </>
                     )}
@@ -1081,7 +1081,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 {printFeedback && (
                   <div className="w-full max-w-[210mm] mb-3 p-3 bg-[#073D55] text-white rounded-xl shadow-lg border border-[#3AA5AF] flex items-center justify-between gap-3 text-xs animate-in fade-in duration-200">
                     <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[#3AA5AF] text-lg">info</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">info</span>
                       <span className="font-semibold">{printFeedback}</span>
                     </div>
                     <button
@@ -1089,7 +1089,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                       onClick={() => setPrintFeedback(null)}
                       className="text-slate-300 hover:text-white text-xs cursor-pointer p-1"
                     >
-                      <span className="material-symbols-outlined text-sm">close</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                     </button>
                   </div>
                 )}
@@ -1129,7 +1129,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                         disabled={currentPage <= 1}
                         className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#052b3c] flex items-center justify-center cursor-pointer disabled:opacity-30"
                       >
-                        <span className="material-symbols-outlined text-sm">chevron_left</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">chevron_left</span>
                       </button>
                       <span>
                         {currentPage} / {totalPages}
@@ -1140,7 +1140,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                         disabled={currentPage >= totalPages}
                         className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#052b3c] flex items-center justify-center cursor-pointer disabled:opacity-30"
                       >
-                        <span className="material-symbols-outlined text-sm">chevron_right</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">chevron_right</span>
                       </button>
                     </div>
                   )}
@@ -1242,7 +1242,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                             >
                               <div className="flex items-center justify-between border-b pb-1" style={{ borderColor: '#e2e8f0' }}>
                                 <span className="text-[10px] font-bold uppercase tracking-wide flex items-center gap-1.5" style={{ color: '#073D55' }}>
-                                  <span className="material-symbols-outlined text-xs">badge</span>
+                                  <span aria-hidden="true" className="material-symbols-outlined text-xs">badge</span>
                                   <span>{isAr ? 'البيانات الشخصية والأساسية' : 'Personal Information & Basic Details'}</span>
                                 </span>
                                 <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>

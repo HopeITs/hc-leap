@@ -97,7 +97,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#073D55]/10 text-[#073D55] flex items-center justify-center font-black">
-            <span className="material-symbols-outlined text-xl">sports_score</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">sports_score</span>
           </div>
           <div>
             <div className="text-xl font-black text-[#073D55]">{stats.total}</div>
@@ -109,7 +109,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
         <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-black">
-            <span className="material-symbols-outlined text-xl">emoji_events</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">emoji_events</span>
           </div>
           <div>
             <div className="text-xl font-black text-amber-700">
@@ -123,7 +123,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
         <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-black">
-            <span className="material-symbols-outlined text-xl">handshake</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">handshake</span>
           </div>
           <div>
             <div className="text-xl font-black text-teal-700">{stats.draws}</div>
@@ -135,7 +135,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
         <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-black">
-            <span className="material-symbols-outlined text-xl">timeline</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">timeline</span>
           </div>
           <div>
             <div className="text-xl font-black text-purple-700">{stats.avgMoves}</div>
@@ -151,7 +151,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Search box */}
           <div className="relative flex-1 min-w-[240px]">
-            <span className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+            <span aria-hidden="true" className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 text-slate-400 text-lg">
               search
             </span>
             <input
@@ -169,7 +169,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
               title={isAr ? 'إعادة تعيين السجل' : 'Reset History'}
               className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-colors text-xs flex items-center gap-1"
             >
-              <span className="material-symbols-outlined text-base">restart_alt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
               <span className="hidden sm:inline">{isAr ? 'إعادة ضبط' : 'Reset'}</span>
             </button>
           </div>
@@ -224,7 +224,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
       {/* Results List */}
       {filteredMatches.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-500">
-          <span className="material-symbols-outlined text-5xl text-slate-300 mb-2 block">
+          <span aria-hidden="true" className="material-symbols-outlined text-5xl text-slate-300 mb-2 block">
             receipt_long
           </span>
           <p className="text-xs font-semibold">
@@ -291,7 +291,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                     <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shrink-0">
                       {match.blackPlayer?.isAI ? (
                         <div className="w-full h-full flex items-center justify-center text-amber-400">
-                          <span className="material-symbols-outlined text-xl">smart_toy</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xl">smart_toy</span>
                         </div>
                       ) : (
                         <LeaderAvatar
@@ -338,7 +338,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                     onClick={() => setSelectedMatch(match)}
                     className="py-2 px-3.5 rounded-xl bg-[#073D55] hover:bg-[#063347] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm">visibility</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span>
                     <span>{isAr ? 'تفاصيل النقلات' : 'Inspect'}</span>
                   </button>
                 </div>
@@ -355,7 +355,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-xl">receipt_long</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xl">receipt_long</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-[#073D55] text-base">
@@ -371,7 +371,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                 onClick={() => setSelectedMatch(null)}
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
               >
-                <span className="material-symbols-outlined text-xl">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
               </button>
             </div>
 
@@ -438,7 +438,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
             {/* Game Reason Summary */}
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center gap-2">
-              <span className="material-symbols-outlined text-lg text-amber-600">info</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg text-amber-600">info</span>
               <span>{selectedMatch.reasonText}</span>
             </div>
 

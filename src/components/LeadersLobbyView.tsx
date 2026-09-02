@@ -113,7 +113,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
               <div key={idx} className="bg-white rounded-2xl p-6 border border-[#073D55]/10 shadow-sm space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="px-2.5 py-1 bg-[#F4FAFC] text-[#3AA5AF] font-bold rounded-full border border-[#3AA5AF]/20 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm">{item.icon}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">{item.icon}</span>
                     {item.category}
                   </span>
                   <span className="text-slate-400 font-medium">{item.time}</span>
@@ -122,7 +122,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
                   <span>{item.author}</span>
                   <span className="flex items-center gap-1 text-[#3AA5AF] font-bold">
-                    <span className="material-symbols-outlined text-sm">chat_bubble</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">chat_bubble</span>
                     {item.replies} {isAr ? 'ردود' : 'replies'}
                   </span>
                 </div>
@@ -148,7 +148,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
 
           <div className="space-y-3">
             <div className="w-16 h-16 rounded-2xl bg-[#073D55] text-amber-300 flex items-center justify-center mx-auto shadow-lg border border-[#3AA5AF]/40">
-              <span className="material-symbols-outlined text-3xl">forum</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-3xl">forum</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-['Cinzel'] text-[#073D55] leading-tight">
@@ -166,7 +166,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
           <div className="pt-2 max-w-md mx-auto">
             {submitted ? (
               <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-2xl flex items-center justify-center gap-2 text-emerald-800 text-xs font-bold shadow-xs">
-                <span className="material-symbols-outlined text-emerald-600">check_circle</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-emerald-600">check_circle</span>
                 <span>{isAr ? 'شكراً لك! سنقوم بإعلامك فور افتتاح بهو القادة.' : 'Thank you! We will notify you as soon as the Leaders Lobby opens.'}</span>
               </div>
             ) : (
@@ -184,7 +184,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
                   type="submit"
                   className="px-5 py-3 bg-gradient-to-r from-[#073D55] to-[#3AA5AF] hover:from-[#052B3C] hover:to-[#33939C] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">notifications</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">notifications</span>
                   <span>{isAr ? 'إعلامي عند الافتتاح' : 'Get Notified'}</span>
                 </button>
               </form>
@@ -197,7 +197,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
               onClick={() => setSuggestModalOpen(true)}
               className="text-[#073D55] hover:text-[#3AA5AF] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base text-[#3AA5AF]">add_comment</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_comment</span>
               <span>{isAr ? 'اقترح ميزة مجتمعية' : 'Suggest a Community Feature'}</span>
             </button>
 
@@ -223,7 +223,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#073D55]/10 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
                 <span>{isAr ? 'اقتراح ميزة مجتمعية' : 'Suggest a Community Feature'}</span>
               </h3>
               <button
@@ -236,7 +236,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
 
             {suggestSubmitted ? (
               <div className="p-6 text-center space-y-2">
-                <span className="material-symbols-outlined text-4xl text-emerald-500">task_alt</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-4xl text-emerald-500">task_alt</span>
                 <p className="text-sm font-bold text-[#073D55]">{isAr ? 'شكراً جزيلاً لاقتراحك!' : 'Thank you for your suggestion!'}</p>
                 <p className="text-xs text-[#778C8E]">{isAr ? 'سيقوم فريق التطوير بمراجعة ملاحظاتك.' : 'Our development team will review your feedback.'}</p>
               </div>

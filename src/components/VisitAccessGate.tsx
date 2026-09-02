@@ -47,7 +47,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
                 imgClassName="w-full h-full rounded-2xl object-cover"
               />
               <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 aspect-square bg-amber-400 text-[#073D55] rounded-lg shadow-sm flex items-center justify-center">
-                <span className="material-symbols-outlined text-base font-bold leading-none select-none">lock</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base font-bold leading-none select-none">lock</span>
               </div>
             </div>
 
@@ -70,7 +70,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
           {/* Policy Box */}
           <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/10 rounded-2xl space-y-3">
             <div className="flex items-center gap-2.5 text-[#073D55]">
-              <span className="material-symbols-outlined text-xl text-[#3AA5AF]">admin_panel_settings</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl text-[#3AA5AF]">admin_panel_settings</span>
               <h4 className="font-bold text-sm uppercase tracking-wide font-['Cinzel']">
                 {isAr ? 'سياسة زيارة الملفات القيادية' : 'Profile Access Policy'}
               </h4>
@@ -93,7 +93,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
           {pendingPass && pendingPass.status === 'pending' ? (
             <div className="p-5 bg-amber-50 border-2 border-amber-300 rounded-2xl text-amber-950 flex flex-col sm:flex-row items-center gap-4 animate-fade-in">
               <div className="w-12 h-12 rounded-xl bg-amber-400 text-[#073D55] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl font-bold animate-pulse">hourglass_top</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold animate-pulse">hourglass_top</span>
               </div>
               <div className="flex-1 text-center sm:text-left rtl:sm:text-right">
                 <h5 className="font-bold text-sm font-['Cinzel']">
@@ -114,7 +114,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
           ) : (
             <div className="p-6 bg-gradient-to-br from-white to-[#E6F4F6] border border-[#3AA5AF]/30 rounded-2xl text-center space-y-4">
               <div className="w-12 h-12 mx-auto rounded-2xl bg-[#073D55] text-[#3AA5AF] flex items-center justify-center shadow-sm">
-                <span className="material-symbols-outlined text-2xl">vpn_key</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">vpn_key</span>
               </div>
 
               <div>
@@ -133,7 +133,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
                 onClick={() => setIsModalOpen(true)}
                 className="px-6 py-3 bg-[#073D55] hover:bg-[#0A5676] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center gap-2 mx-auto cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
                 <span>{isAr ? 'إرسال طلب تصريح زيارة' : 'Send Visit Request'}</span>
               </button>
             </div>
@@ -146,7 +146,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
               onClick={onBackToLobby}
               className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-base">arrow_back</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_back</span>
               <span>{isAr ? 'العودة إلى دليل القادة' : 'Back to Leader Directory'}</span>
             </button>
           </div>

@@ -105,7 +105,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <div className="w-12 h-12 rounded-2xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 text-[#3AA5AF] flex items-center justify-center shrink-0 shadow-inner">
-                <span className="material-symbols-outlined text-2xl">verified_user</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">verified_user</span>
               </div>
               <div className="min-w-0">
                 <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#3AA5AF] bg-[#3AA5AF]/15 px-2.5 py-0.5 rounded-md mb-1 border border-[#3AA5AF]/30">
@@ -123,7 +123,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
               className="ms-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 transition-colors border border-white/20 shrink-0 cursor-pointer flex items-center gap-1"
               title="Switch Language / تغيير اللغة"
             >
-              <span className="material-symbols-outlined text-base">language</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">language</span>
               <span>{language === 'ar' ? 'English' : 'عربي'}</span>
             </button>
           </div>
@@ -143,7 +143,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     : 'bg-white/10 text-slate-200 hover:bg-white/15'
                 }`}
               >
-                <span className="material-symbols-outlined text-base">login</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">login</span>
                 <span>{isAr ? 'تسجيل الدخول' : 'Log In'}</span>
               </button>
 
@@ -160,7 +160,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     : 'bg-white/10 text-slate-200 hover:bg-white/15'
                 }`}
               >
-                <span className="material-symbols-outlined text-base">person_add</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
                 <span>{isAr ? 'إنشاء حساب جديد' : 'Sign Up (Create Account)'}</span>
               </button>
             </div>
@@ -175,7 +175,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
               <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-amber-950 space-y-3 shadow-sm">
                 <div className="flex items-start gap-3.5">
                   <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-700 flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-2xl">hourglass_top</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl">hourglass_top</span>
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -231,7 +231,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                   }}
                   className="w-full py-3 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">visibility</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">visibility</span>
                   <span>{isAr ? 'معاينة الملف الشخصي (وضع الانتظار)' : 'Preview Profile (Pending Mode)'}</span>
                 </button>
 
@@ -256,7 +256,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                   {isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or Email Address'}
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined text-base absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                  <span aria-hidden="true" className="material-symbols-outlined text-base absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
                     alternate_email
                   </span>
                   <input
@@ -278,7 +278,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                   {isAr ? 'كلمة المرور' : 'Password'}
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined text-base absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                  <span aria-hidden="true" className="material-symbols-outlined text-base absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
                     lock
                   </span>
                   <input
@@ -297,7 +297,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                     aria-label={showLoginPassword?(isAr?'إخفاء كلمة المرور':'Hide password'):(isAr?'إظهار كلمة المرور':'Show password')}
                   >
-                    <span className="material-symbols-outlined text-base">
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">
                       {showLoginPassword ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -307,7 +307,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
               {/* Error Message */}
               {loginError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl flex items-start gap-2 animate-shake">
-                  <span className="material-symbols-outlined text-base shrink-0">error</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base shrink-0">error</span>
                   <span>{loginError}</span>
                 </div>
               )}
@@ -318,7 +318,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                 disabled={loginLoading}
                 className="w-full py-3 bg-[#073D55] hover:bg-[#052B3C] text-amber-300 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-base">verified</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">verified</span>
                 <span>
                   {loginLoading
                     ? isAr
@@ -345,7 +345,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
             <form onSubmit={handleSignupSubmit} className="space-y-3.5 animate-fade-in">
               <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 text-xs text-[#073D55] space-y-1">
                 <div className="font-bold flex items-center gap-1.5 text-[#073D55]">
-                  <span className="material-symbols-outlined text-cyan-600 text-base">person_add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-cyan-600 text-base">person_add</span>
                   <span>{isAr ? 'تسجيل قائد أو متطوع جديد' : 'New Leader / Member Registration'}</span>
                 </div>
                 <p className="text-[11px] text-slate-600">
@@ -437,7 +437,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                       onClick={() => setShowSignupPassword(!showSignupPassword)}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-sm">
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">
                         {showSignupPassword ? 'visibility_off' : 'visibility'}
                       </span>
                     </button>
@@ -529,7 +529,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-lg" style={{ color: roleDef.color }}>
+                        <span aria-hidden="true" className="material-symbols-outlined text-lg" style={{ color: roleDef.color }}>
                           {roleDef.icon}
                         </span>
                         <span className="text-[11px] font-bold text-[#073D55]">
@@ -544,14 +544,14 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
               {/* Alerts */}
               {signupError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl flex items-start gap-2">
-                  <span className="material-symbols-outlined text-base shrink-0">error</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base shrink-0">error</span>
                   <span>{signupError}</span>
                 </div>
               )}
 
               {signupSuccess && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-xl flex items-start gap-2">
-                  <span className="material-symbols-outlined text-base shrink-0">check_circle</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base shrink-0">check_circle</span>
                   <span>{signupSuccess}</span>
                 </div>
               )}
@@ -562,7 +562,7 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                 disabled={signupLoading}
                 className="w-full py-3 bg-[#073D55] hover:bg-[#052B3C] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-base">how_to_reg</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">how_to_reg</span>
                 <span>
                   {signupLoading
                     ? isAr

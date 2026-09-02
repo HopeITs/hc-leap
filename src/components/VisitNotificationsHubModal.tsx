@@ -78,7 +78,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
         <div className="bg-[#073D55] text-white p-5 md:p-6 flex items-center justify-between border-b-2 border-[#3AA5AF] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 flex items-center justify-center text-[#3AA5AF]">
-              <span className="material-symbols-outlined text-2xl">notifications_active</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">notifications_active</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -108,16 +108,16 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               }}
               className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-[#3AA5AF] text-[#073D55] hover:bg-[#4cbcc7] rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">person_add</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
               <span>{isAr ? 'دعوة قائد' : 'Invite Leader'}</span>
             </button>
 
-            <button
+            <button aria-label={isAr ? 'إغلاق' : 'Close'}
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                 : 'border-transparent text-[#778C8E] hover:text-[#073D55]'
             }`}
           >
-            <span className="material-symbols-outlined text-base text-amber-500">mark_email_unread</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-500">mark_email_unread</span>
             <span>{isAr ? 'الطلبات الواردة' : 'Incoming Requests'}</span>
             {incomingRequests.length > 0 && (
               <span className="bg-amber-400 text-[#073D55] text-[10px] px-1.5 py-0.2 rounded-full font-black">
@@ -151,7 +151,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                 : 'border-transparent text-[#778C8E] hover:text-[#073D55]'
             }`}
           >
-            <span className="material-symbols-outlined text-base text-[#3AA5AF]">drafts</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">drafts</span>
             <span>{isAr ? 'الدعوات الموجهة لي' : 'Invitations for Me'}</span>
             {receivedInvitations.length > 0 && (
               <span className="bg-[#3AA5AF] text-[#073D55] text-[10px] px-1.5 py-0.2 rounded-full font-black">
@@ -169,7 +169,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                 : 'border-transparent text-[#778C8E] hover:text-[#073D55]'
             }`}
           >
-            <span className="material-symbols-outlined text-base text-emerald-600">verified_user</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base text-emerald-600">verified_user</span>
             <span>{isAr ? 'التصاريح الممنوحة' : 'Active Passes Given'}</span>
             <span className="text-[10px] text-slate-400">({activePassesGiven.length})</span>
           </button>
@@ -183,7 +183,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                 : 'border-transparent text-[#778C8E] hover:text-[#073D55]'
             }`}
           >
-            <span className="material-symbols-outlined text-base text-slate-500">outbox</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base text-slate-500">outbox</span>
             <span>{isAr ? 'طلباتي المرسلة' : 'My Sent Requests'}</span>
             <span className="text-[10px] text-slate-400">({mySentRequests.length})</span>
           </button>
@@ -232,7 +232,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                         </div>
 
                         <div className="text-[11px] text-[#778C8E] flex items-center gap-1 shrink-0">
-                          <span className="material-symbols-outlined text-sm">schedule</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">schedule</span>
                           <span>{new Date(pass.requestedAt).toLocaleDateString()}</span>
                         </div>
                       </div>
@@ -276,7 +276,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                             onClick={() => onApproveRequest(pass.id, currentDuration)}
                             className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#073D55] text-white hover:bg-[#0A5676] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-base text-[#3AA5AF]">check_circle</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">check_circle</span>
                             <span>{isAr ? 'قبول ومنح التصريح' : 'Approve & Grant Pass'}</span>
                           </button>
                         </div>
@@ -287,7 +287,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               ) : (
                 <div className="text-center py-12 bg-[#F4FAFC] rounded-2xl border border-dashed border-[#073D55]/20 p-8">
                   <div className="w-12 h-12 mx-auto rounded-2xl bg-white text-[#3AA5AF] flex items-center justify-center shadow-xs mb-3">
-                    <span className="material-symbols-outlined text-2xl">inbox</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl">inbox</span>
                   </div>
                   <h4 className="font-bold text-sm text-[#073D55] font-['Cinzel']">
                     {isAr ? 'لا توجد طلبات زيارة جديدة حالياً' : 'No Pending Visit Requests'}
@@ -351,7 +351,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                         }}
                         className="px-5 py-2.5 bg-[#073D55] text-white hover:bg-[#0A5676] text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
                       >
-                        <span className="material-symbols-outlined text-base text-[#3AA5AF]">visibility</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">visibility</span>
                         <span>{isAr ? 'زيارة الملف الآن' : 'Visit Profile Now'}</span>
                       </button>
                     </div>
@@ -360,7 +360,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               ) : (
                 <div className="text-center py-12 bg-[#F4FAFC] rounded-2xl border border-dashed border-[#073D55]/20 p-8">
                   <div className="w-12 h-12 mx-auto rounded-2xl bg-white text-[#3AA5AF] flex items-center justify-center shadow-xs mb-3">
-                    <span className="material-symbols-outlined text-2xl">mail</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl">mail</span>
                   </div>
                   <h4 className="font-bold text-sm text-[#073D55] font-['Cinzel']">
                     {isAr ? 'لا توجد دعوات موجهة إليك حالياً' : 'No Received Invitations'}

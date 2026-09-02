@@ -296,7 +296,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               </span>
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold tracking-wide font-['Cinzel'] text-white flex items-center gap-3">
-              <span className="material-symbols-outlined text-3xl md:text-4xl text-[#3AA5AF]">
+              <span aria-hidden="true" className="material-symbols-outlined text-3xl md:text-4xl text-[#3AA5AF]">
                 calendar_month
               </span>
               <span>{isAr ? 'التقويم الشهري والمبادرات' : 'Monthly Calendar & Initiatives'}</span>
@@ -313,7 +313,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 onClick={() => setShowAddEventModal(true)}
                 className="px-5 py-2.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
               >
-                <span className="material-symbols-outlined text-base">event_available</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">event_available</span>
                 <span>{isAr ? 'جدولة فعالية' : 'Schedule Event'}</span>
               </button>
 
@@ -321,7 +321,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 onClick={() => setShowAddInitiativeModal(true)}
                 className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
               >
-                <span className="material-symbols-outlined text-base">rocket_launch</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">rocket_launch</span>
                 <span>{isAr ? 'إطلاق مبادرة' : 'Launch Initiative'}</span>
               </button>
             </div>
@@ -333,7 +333,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {actionSuccessMsg && (
         <div className="p-4 bg-emerald-50 border-2 border-emerald-400 rounded-2xl text-emerald-900 text-xs font-bold flex items-center justify-between shadow-sm animate-fade-in">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-xl text-emerald-600">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl text-emerald-600">check_circle</span>
             <span>{actionSuccessMsg}</span>
           </div>
           <button
@@ -361,7 +361,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   : 'text-[#073D55] hover:bg-white'
               }`}
             >
-              <span className="material-symbols-outlined text-base">calendar_view_month</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">calendar_view_month</span>
               <span>{isAr ? 'عرض التقويم' : 'Calendar View'}</span>
             </button>
 
@@ -373,7 +373,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   : 'text-[#073D55] hover:bg-white'
               }`}
             >
-              <span className="material-symbols-outlined text-base">rocket_launch</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">rocket_launch</span>
               <span>{isAr ? `لوحة المبادرات (${filteredInitiatives.length})` : `Initiatives Board (${filteredInitiatives.length})`}</span>
             </button>
 
@@ -385,14 +385,14 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   : 'text-[#073D55] hover:bg-white'
               }`}
             >
-              <span className="material-symbols-outlined text-base">format_list_bulleted</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">format_list_bulleted</span>
               <span>{isAr ? `قائمة الفعاليات (${filteredEvents.length})` : `Events List (${filteredEvents.length})`}</span>
             </button>
           </div>
 
           {/* Quick Search */}
           <div className="relative flex-1 max-w-md">
-            <span className="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">
+            <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">
               search
             </span>
             <input
@@ -418,7 +418,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           {/* City Filter */}
           <div className="flex items-center gap-2">
             <span className="text-[#073D55] font-bold text-[11px] uppercase tracking-wider shrink-0 flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
               City:
             </span>
             <select
@@ -439,7 +439,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           {/* Category Filter */}
           <div className="flex items-center gap-2">
             <span className="text-[#073D55] font-bold text-[11px] uppercase tracking-wider shrink-0 flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">category</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">category</span>
               Category:
             </span>
             <select
@@ -461,7 +461,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           {/* Status Filter */}
           <div className="flex items-center gap-2">
             <span className="text-[#073D55] font-bold text-[11px] uppercase tracking-wider shrink-0 flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">timelapse</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">timelapse</span>
               Status:
             </span>
             <select
@@ -501,12 +501,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
             {/* Navigation Buttons */}
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Previous Month"
                 onClick={handlePrevMonth}
                 className="p-2 bg-[#052b3c] hover:bg-[#084a68] border border-[#3AA5AF]/30 rounded-xl text-white transition-all flex items-center justify-center"
                 title="Previous Month"
               >
-                <span className="material-symbols-outlined text-xl">chevron_left</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">chevron_left</span>
               </button>
 
               <button
@@ -516,12 +516,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 Today
               </button>
 
-              <button
+              <button aria-label="Next Month"
                 onClick={handleNextMonth}
                 className="p-2 bg-[#052b3c] hover:bg-[#084a68] border border-[#3AA5AF]/30 rounded-xl text-white transition-all flex items-center justify-center"
                 title="Next Month"
               >
-                <span className="material-symbols-outlined text-xl">chevron_right</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">chevron_right</span>
               </button>
             </div>
           </div>
@@ -623,7 +623,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-[#073D55]/10 shadow-xs">
             <div>
               <h2 className="text-xl font-extrabold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
-                <span className="material-symbols-outlined text-amber-500 text-2xl">rocket_launch</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-2xl">rocket_launch</span>
                 <span>Active Leadership Initiatives</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-0.5">
@@ -635,14 +635,14 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               onClick={() => setShowAddInitiativeModal(true)}
               className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-xs"
             >
-              <span className="material-symbols-outlined text-base">add</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
               <span>Launch New Initiative</span>
             </button>
           </div>
 
           {filteredInitiatives.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-[#073D55]/10">
-              <span className="material-symbols-outlined text-4xl text-slate-300 mb-2">inbox</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-4xl text-slate-300 mb-2">inbox</span>
               <p className="text-sm font-bold text-[#073D55]">No initiatives match your filters</p>
               <p className="text-xs text-slate-400 mt-1">Try resetting city filters or create a new initiative.</p>
             </div>
@@ -666,7 +666,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       {/* Top City & Category Badges */}
                       <div className="flex items-center justify-between gap-2">
                         <span className="px-2.5 py-1 bg-[#F4FAFC] text-[#073D55] border border-[#073D55]/20 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                          <span className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
                           {init.city}
                         </span>
 
@@ -707,7 +707,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                           <ul className="space-y-1 text-xs text-slate-700">
                             {init.keyObjectives.map((obj, i) => (
                               <li key={i} className="flex items-start gap-2">
-                                <span className="material-symbols-outlined text-xs text-emerald-600 mt-0.5">
+                                <span aria-hidden="true" className="material-symbols-outlined text-xs text-emerald-600 mt-0.5">
                                   check_circle
                                 </span>
                                 <span>{obj}</span>
@@ -721,7 +721,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       {linkedEvents.length > 0 && (
                         <div className="pt-2 border-t border-slate-100 space-y-1.5">
                           <p className="text-[10px] font-bold text-[#3AA5AF] uppercase tracking-wider flex items-center gap-1">
-                            <span className="material-symbols-outlined text-xs">calendar_month</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs">calendar_month</span>
                             Scheduled Events ({linkedEvents.length})
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -777,7 +777,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
         <div className="bg-white rounded-3xl border border-[#073D55]/10 p-6 shadow-lg space-y-4">
           <div className="flex justify-between items-center border-b border-slate-100 pb-4">
             <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
               <span>All Scheduled Events ({filteredEvents.length})</span>
             </h2>
 
@@ -788,7 +788,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
           {filteredEvents.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
-              <span className="material-symbols-outlined text-4xl mb-2">event_busy</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-4xl mb-2">event_busy</span>
               <p className="text-sm font-bold text-[#073D55]">No events found</p>
             </div>
           ) : (
@@ -826,16 +826,16 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
                       <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs text-[#3AA5AF]">pin_drop</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">pin_drop</span>
                         {evt.location}
                       </span>
                       <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs text-[#3AA5AF]">person</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">person</span>
                         {evt.organizerName}
                       </span>
                       {evt.rsvps && (
                         <span className="flex items-center gap-1 text-emerald-700 font-bold">
-                          <span className="material-symbols-outlined text-xs">group</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">group</span>
                           {evt.rsvps.length} Attending
                         </span>
                       )}
@@ -880,7 +880,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
-              <span className="material-symbols-outlined text-2xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
             </button>
 
             {/* Category & Status */}
@@ -900,7 +900,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               </h2>
               {selectedEvent.initiativeTitle && (
                 <p className="text-xs text-[#3AA5AF] font-bold mt-1 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-sm">rocket_launch</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">rocket_launch</span>
                   Part of Initiative: {selectedEvent.initiativeTitle}
                 </p>
               )}
@@ -909,23 +909,23 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             {/* Event Details Grid */}
             <div className="bg-[#F4FAFC] p-4 rounded-2xl border border-[#073D55]/10 space-y-2.5 text-xs text-[#073D55]">
               <div className="flex items-center gap-2 font-semibold">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">calendar_today</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">calendar_today</span>
                 <span>Date & Time: {selectedEvent.date} ({selectedEvent.time || 'All Day'}) — {selectedEvent.timeZone || PROGRAM_TIME_ZONE}</span>
               </div>
 
               <div className="flex items-center gap-2 font-semibold">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_on</span>
                 <span>Location: {selectedEvent.location} ({selectedEvent.city})</span>
               </div>
 
               <div className="flex items-center gap-2 font-semibold">
-                <span className="material-symbols-outlined text-base text-[#3AA5AF]">person</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">person</span>
                 <span>Organizer / Leader: {selectedEvent.organizerName}</span>
               </div>
 
               {selectedEvent.targetAudience && (
                 <div className="flex items-start gap-2 font-medium text-slate-600">
-                  <span className="material-symbols-outlined text-base text-[#3AA5AF] mt-0.5">groups</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] mt-0.5">groups</span>
                   <span>Target Audience: {selectedEvent.targetAudience}</span>
                 </div>
               )}
@@ -973,7 +973,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 onClick={() => handleDownloadIcs(selectedEvent)}
                 className="w-full sm:w-auto px-4 py-2 border border-[#073D55]/20 hover:bg-slate-50 text-[#073D55] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-sm">download</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">download</span>
                 <span>Export Calendar (.ics)</span>
               </button>
 
@@ -987,7 +987,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       : 'bg-emerald-600 text-white hover:bg-emerald-700'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base">how_to_reg</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">how_to_reg</span>
                   <span>
                     {selectedEvent.rsvps?.includes(currentUserId)
                       ? 'Cancel RSVP'
@@ -1011,12 +1011,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
-              <span className="material-symbols-outlined text-2xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
             </button>
 
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <div className="w-10 h-10 rounded-xl bg-[#3AA5AF] text-[#073D55] flex items-center justify-center font-bold">
-                <span className="material-symbols-outlined text-xl">event</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">event</span>
               </div>
               <div>
                 <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">Schedule New Event</h2>
@@ -1176,12 +1176,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               aria-label={isAr?'إغلاق':'Close'}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
-              <span className="material-symbols-outlined text-2xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
             </button>
 
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <div className="w-10 h-10 rounded-xl bg-amber-400 text-[#073D55] flex items-center justify-center font-bold">
-                <span className="material-symbols-outlined text-xl">rocket_launch</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">rocket_launch</span>
               </div>
               <div>
                 <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">Launch New Initiative</h2>

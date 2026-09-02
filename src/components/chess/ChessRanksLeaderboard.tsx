@@ -203,7 +203,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
       <div className="bg-white p-4 rounded-2xl border border-[#073D55]/15 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px]">
-            <span className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+            <span aria-hidden="true" className="material-symbols-outlined absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 text-slate-400 text-lg">
               search
             </span>
             <input
@@ -251,13 +251,13 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
           <table className="w-full text-xs text-left rtl:text-right border-collapse">
             <thead>
               <tr className="bg-[#F4FAFC] text-[#073D55] font-black border-b border-[#073D55]/15 text-[11px] uppercase tracking-wider">
-                <th className="py-3 px-4 text-center w-12">{isAr ? 'الترتيب' : 'Rank'}</th>
-                <th className="py-3 px-4">{isAr ? 'القائد' : 'Leader'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'نقاط التدريب' : 'Practice points'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'الرتبة' : 'Tier'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'السجل (ف/خ/ت)' : 'Record (W/L/D)'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'معدل الفوز' : 'Win %'}</th>
-                <th className="py-3 px-4 text-center">{isAr ? 'التحدي' : 'Action'}</th>
+                <th scope="col" className="py-3 px-4 text-center w-12">{isAr ? 'الترتيب' : 'Rank'}</th>
+                <th scope="col" className="py-3 px-4">{isAr ? 'القائد' : 'Leader'}</th>
+                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'نقاط التدريب' : 'Practice points'}</th>
+                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'الرتبة' : 'Tier'}</th>
+                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'السجل (ف/خ/ت)' : 'Record (W/L/D)'}</th>
+                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'معدل الفوز' : 'Win %'}</th>
+                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'التحدي' : 'Action'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -372,7 +372,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
                           onClick={() => onChallengePlayer && onChallengePlayer(profile)}
                           className="py-1.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs transition-colors"
                         >
-                          <span className="material-symbols-outlined text-sm">sports_kabaddi</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">sports_kabaddi</span>
                           <span>{isAr ? 'تحدي' : 'Challenge'}</span>
                         </button>
                       ) : (

@@ -293,7 +293,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#073D55]/10 pb-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
-                <span className="material-symbols-outlined text-base">photo_library</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">photo_library</span>
                 <span>{isAr ? 'معرض الصور والمحطات البارزة' : 'Photo Gallery & Highlights'}</span>
               </div>
               <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel']">
@@ -318,7 +318,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                   title="Previous Photo"
                   aria-label="Previous Photo"
                 >
-                  <span className="material-symbols-outlined text-lg rtl:rotate-180">chevron_left</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg rtl:rotate-180">chevron_left</span>
                 </button>
                 <button
                   onClick={handleNextPhoto}
@@ -326,7 +326,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                   title="Next Photo"
                   aria-label="Next Photo"
                 >
-                  <span className="material-symbols-outlined text-lg rtl:rotate-180">chevron_right</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg rtl:rotate-180">chevron_right</span>
                 </button>
               </div>
             )}
@@ -344,11 +344,12 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                 />
 
                 <button
+                  aria-label={isAr ? 'عرض الصورة بملء الشاشة' : 'Expand photo to fullscreen'}
                   onClick={() => setLightboxPhotoUrl(photos[safePhotoIndex].url)}
                   className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80 cursor-pointer"
                   title="Expand Fullscreen"
                 >
-                  <span className="material-symbols-outlined text-lg">fullscreen</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">fullscreen</span>
                 </button>
 
                 {/* Overlay Caption */}
@@ -415,7 +416,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#073D55]/10 pb-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
-                  <span className="material-symbols-outlined text-base">workspace_premium</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
                   <span>{isAr ? 'قادة هذا الشهر في المحافظات' : 'Current Leaders of the Month'}</span>
                 </div>
                 <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel']">
@@ -455,11 +456,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {/* Top Bar: Governorate Name & Current Month Badge */}
                       <div className="flex items-center justify-between gap-2 border-b border-[#073D55]/8 pb-2.5">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#E6F4F6] text-[#073D55] text-xs font-bold rounded-lg border border-[#3AA5AF]/30">
-                          <span className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">location_on</span>
                           <span>{getGovernorateLabel(item.city)}</span>
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-md text-[10px] font-bold font-mono">
-                          <span className="material-symbols-outlined text-xs text-amber-600">workspace_premium</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs text-amber-600">workspace_premium</span>
                           <span>{item.monthYear}</span>
                         </span>
                       </div>
@@ -506,7 +507,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {/* Action Footer */}
                       <div className="pt-2 border-t border-[#073D55]/8 flex items-center justify-between text-xs font-bold text-[#3AA5AF] group-hover:text-[#073D55] transition-colors">
                         <span>{t('viewFullProfile')}</span>
-                        <span className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform rtl:group-hover:-translate-x-1 rtl:rotate-180">
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform rtl:group-hover:-translate-x-1 rtl:rotate-180">
                           arrow_forward
                         </span>
                       </div>
@@ -522,7 +523,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4 h-full">
                 <div className="bg-[#F4FAFC] p-3.5 sm:p-4 rounded-2xl border border-[#073D55]/10 shadow-2xs flex items-center gap-3">
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E6F4F6] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl sm:text-2xl">groups</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl sm:text-2xl">groups</span>
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">
@@ -536,7 +537,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
                 <div className="bg-[#F4FAFC] p-3.5 sm:p-4 rounded-2xl border border-[#073D55]/10 shadow-2xs flex items-center gap-3">
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E6F4F6] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl sm:text-2xl">location_city</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl sm:text-2xl">location_city</span>
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">
@@ -550,7 +551,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
                 <div className="bg-[#F4FAFC] p-3.5 sm:p-4 rounded-2xl border border-[#073D55]/10 shadow-2xs flex items-center gap-3">
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E6F4F6] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl sm:text-2xl">auto_awesome</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl sm:text-2xl">auto_awesome</span>
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">100%</span>
@@ -562,7 +563,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
                 <div className="bg-[#F4FAFC] p-3.5 sm:p-4 rounded-2xl border border-[#073D55]/10 shadow-2xs flex items-center gap-3">
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E6F4F6] text-[#3AA5AF] flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl sm:text-2xl">workspace_premium</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl sm:text-2xl">workspace_premium</span>
                   </div>
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">
@@ -596,7 +597,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               onClick={() => setLightboxPhotoUrl(null)}
               className="absolute -top-12 right-0 text-white hover:text-amber-400 text-sm font-bold flex items-center gap-1 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-2xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
               <span>{isAr ? 'إغلاق' : 'Close'}</span>
             </button>
             <ResilientImage

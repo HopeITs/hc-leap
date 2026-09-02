@@ -114,7 +114,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <span className="text-[11px] font-semibold text-[#3AA5AF]">Across all cohorts</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-[#F4FAFC] border border-[#3AA5AF]/30 flex items-center justify-center text-[#073D55]">
-            <span className="material-symbols-outlined text-2xl">group</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">group</span>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             </span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
-            <span className="material-symbols-outlined text-2xl">verified</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">verified</span>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <span className="text-[11px] font-semibold text-amber-700">Requires review</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-            <span className="material-symbols-outlined text-2xl">pending_actions</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">pending_actions</span>
           </div>
         </div>
 
@@ -155,7 +155,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <span className="text-[11px] font-semibold text-[#3AA5AF]">Organized cohorts</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-[#F4FAFC] border border-[#3AA5AF]/30 flex items-center justify-center text-[#073D55]">
-            <span className="material-symbols-outlined text-2xl">hub</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">hub</span>
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#073D55]/10">
             <div>
               <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">bar_chart</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">bar_chart</span>
                 <span>Leaders Count by Group & Status</span>
               </h3>
               <p className="text-xs text-[#778C8E]">
@@ -236,7 +236,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white rounded-2xl border border-[#073D55]/15 p-6 shadow-sm space-y-4">
           <div className="pb-3 border-b border-[#073D55]/10">
             <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#3AA5AF]">pie_chart</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">pie_chart</span>
               <span>Overall Status Roster</span>
             </h3>
             <p className="text-xs text-[#778C8E]">
@@ -291,7 +291,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <div className="pb-3 border-b border-[#073D55]/10 flex items-center justify-between">
             <div>
               <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">location_city</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">location_city</span>
                 <span>Leaders per City Roster</span>
               </h3>
               <p className="text-xs text-[#778C8E]">Geographic representation of registered leaders.</p>
@@ -335,7 +335,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <div className="pb-3 border-b border-[#073D55]/10 flex items-center justify-between">
             <div>
               <h3 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#3AA5AF]">school</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">school</span>
                 <span>Cohort Distribution</span>
               </h3>
               <p className="text-xs text-[#778C8E]">Leaders grouped by training program cohorts.</p>
@@ -374,7 +374,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#073D55]/10">
           <div>
             <h3 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
               <span>
                 Roster Roster Detail ({selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
               </span>
@@ -393,12 +393,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="bg-[#073D55] text-white text-[11px] font-bold uppercase tracking-wider">
-                <th className="p-3 pl-4">Leader Name</th>
-                <th className="p-3">City</th>
-                <th className="p-3">Cohort</th>
-                <th className="p-3">Assigned Group</th>
-                <th className="p-3">Completeness</th>
-                <th className="p-3 pr-4">Current Status</th>
+                <th scope="col" className="p-3 pl-4">Leader Name</th>
+                <th scope="col" className="p-3">City</th>
+                <th scope="col" className="p-3">Cohort</th>
+                <th scope="col" className="p-3">Assigned Group</th>
+                <th scope="col" className="p-3">Completeness</th>
+                <th scope="col" className="p-3 pr-4">Current Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#073D55]/10 text-xs text-[#073D55]">

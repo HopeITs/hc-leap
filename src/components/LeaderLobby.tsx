@@ -127,7 +127,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
           <div className="bg-amber-50 border-2 border-amber-400 p-4 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm text-amber-950">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-amber-400 text-[#073D55] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl font-bold">admin_panel_settings</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl font-bold">admin_panel_settings</span>
               </div>
               <div>
                 <h4 className="font-bold text-sm font-['Cinzel']">
@@ -145,7 +145,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                 className="w-full sm:w-auto px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-xs transition-colors shrink-0 flex items-center justify-center gap-1.5"
               >
                 <span>{language === 'ar' ? 'مراجعة الطلبات' : 'Review Applications'}</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_forward</span>
               </button>
             )}
           </div>
@@ -156,7 +156,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
           <div className="bg-amber-50 border-2 border-amber-400 p-4 rounded-xl mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm text-amber-950 animate-pulse">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-amber-400 text-[#073D55] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl font-bold">notifications_active</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl font-bold">notifications_active</span>
               </div>
               <div>
                 <h4 className="font-bold text-sm font-['Cinzel']">
@@ -175,7 +175,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               onClick={onOpenVisitHub}
               className="w-full sm:w-auto px-4 py-2 bg-[#073D55] hover:bg-[#0A5676] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-xs transition-colors shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">mark_email_unread</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">mark_email_unread</span>
               <span>{isAr ? 'إدارة واعتماد الطلبات' : 'Review & Approve'}</span>
             </button>
           </div>
@@ -189,7 +189,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#073D55]/10">
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-base md:text-lg text-[#073D55] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#3AA5AF] text-lg">badge</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">badge</span>
                   <span>{isAr ? 'سجل ودليل القادة' : 'Leaders Roster'}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
@@ -210,7 +210,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                     }}
                     className="px-2.5 py-1 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 font-bold transition-colors flex items-center gap-1"
                   >
-                    <span className="material-symbols-outlined text-sm">close</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                     <span>{isAr ? 'إعادة ضبط' : 'Reset Filters'}</span>
                   </button>
                 )}
@@ -224,7 +224,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3">
               {/* Search by Text */}
               <div className="relative sm:col-span-1">
-                <span className="material-symbols-outlined absolute top-2.5 left-3 text-[#778C8E] text-base pointer-events-none">
+                <span aria-hidden="true" className="material-symbols-outlined absolute top-2.5 left-3 text-[#778C8E] text-base pointer-events-none">
                   search
                 </span>
                 <input
@@ -369,7 +369,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                         <div className="flex flex-wrap items-center gap-2 mb-2.5">
                           {/* Group */}
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 border border-[#3AA5AF]/40 text-[#073D55] text-[10px] sm:text-[11px] font-bold uppercase rounded-md bg-[#E6F4F6] font-mono shadow-2xs">
-                            <span className="material-symbols-outlined text-xs text-[#3AA5AF]">groups</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">groups</span>
                             <span>
                               {p.group
                                 ? isAr
@@ -383,7 +383,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
 
                           {/* City */}
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#F4FAFC] text-[#073D55] text-[10px] sm:text-[11px] font-bold rounded-md border border-[#073D55]/15 shadow-2xs">
-                            <span className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">location_on</span>
                             <span>{isAr ? govMapAr[leaderGov] || leaderGov : leaderGov}</span>
                           </span>
 
@@ -401,19 +401,19 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                           )}
                           {isApprovedForVisitor && (
                             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1">
-                              <span className="material-symbols-outlined text-xs text-emerald-600">verified_user</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs text-emerald-600">verified_user</span>
                               <span>{isAr ? 'تصريح ساري' : 'Pass Active'}</span>
                             </span>
                           )}
                           {isPendingForVisitor && (
                             <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1">
-                              <span className="material-symbols-outlined text-xs text-amber-600">hourglass_top</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs text-amber-600">hourglass_top</span>
                               <span>{isAr ? 'قيد الموافقة' : 'Pending Approval'}</span>
                             </span>
                           )}
                           {isLockedForVisitor && (
                             <span className="px-2 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold rounded-md flex items-center gap-1" title={isAr ? 'يتطلب موافقة القائد لزيارة الملف' : 'Requires leader approval to visit'}>
-                              <span className="material-symbols-outlined text-xs text-slate-500">lock</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs text-slate-500">lock</span>
                               <span>{isAr ? 'يتطلب موافقة' : 'Approval Req.'}</span>
                             </span>
                           )}
@@ -431,7 +431,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                         {/* Executive Biography */}
                         <div className="p-3 bg-[#F8FCFD] border-s-2 border-[#3AA5AF] rounded-e-xl shadow-2xs group-hover:bg-[#F0F8FA] transition-colors">
                           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#3AA5AF] mb-1">
-                            <span className="material-symbols-outlined text-xs">history_edu</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs">history_edu</span>
                             <span>{isAr ? 'السيرة التنفيذية' : 'Executive Biography'}</span>
                           </div>
                           <p className="text-xs text-[#073D55] leading-relaxed line-clamp-3 font-normal text-justify">

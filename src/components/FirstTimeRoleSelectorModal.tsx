@@ -61,7 +61,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
           <div className="flex items-center justify-between gap-4 relative z-10">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-[#3AA5AF]/20 border border-[#3AA5AF]/40 text-[#3AA5AF] flex items-center justify-center shrink-0 shadow-inner">
-                <span className="material-symbols-outlined text-2xl">badge</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">badge</span>
               </div>
               <div>
                 <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#3AA5AF] bg-[#3AA5AF]/10 px-2 py-0.5 rounded-md mb-1">
@@ -86,12 +86,12 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
               </button>
 
               {!isFirstTime && onClose && (
-                <button
+                <button aria-label={isAr ? 'إغلاق' : 'Close'}
                   type="button"
                   onClick={onClose}
                   className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-colors"
                 >
-                  <span className="material-symbols-outlined text-lg">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
                 </button>
               )}
             </div>
@@ -114,7 +114,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                 {isAr ? '1. اختر الدور المطلوب (يتطلب اعتماد الإدارة):' : '1. Select Desired Role (Subject to Admin Approval):'}
               </label>
               <span className="text-[10px] font-bold text-[#073D55] bg-[#E6F4F6] border border-[#3AA5AF]/40 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <span className="material-symbols-outlined text-xs text-[#3AA5AF]">verified_user</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">verified_user</span>
                 <span>{isAr ? 'اعتماد إداري مطلوب' : 'Approval Required'}</span>
               </span>
             </div>
@@ -136,7 +136,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                   >
                     {isSelected && (
                       <div className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#073D55] text-[#3AA5AF] flex items-center justify-center shadow-xs">
-                        <span className="material-symbols-outlined text-xs font-bold">check</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs font-bold">check</span>
                       </div>
                     )}
 
@@ -146,7 +146,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                           className="w-8 h-8 rounded-lg flex items-center justify-center font-bold shrink-0 shadow-2xs border border-[#3AA5AF]/30"
                           style={{ backgroundColor: rDef.bgColor, color: rDef.color }}
                         >
-                          <span className="material-symbols-outlined text-lg">{rDef.icon}</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-lg">{rDef.icon}</span>
                         </div>
                         <span
                           className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border truncate tracking-wide"
@@ -196,7 +196,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
         {/* Modal Footer Controls */}
         <div className="p-4 md:p-6 bg-[#F4FAFC] border-t border-[#073D55]/10 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#778C8E]">
-            <span className="material-symbols-outlined text-sm text-[#3AA5AF]">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">info</span>
             <span>
               {isAr
                 ? 'كافة الحسابات تخضع للموافقة والاعتماد الإداري.'
@@ -221,7 +221,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
               className="flex-1 sm:flex-none px-6 py-2.5 bg-[#073D55] hover:bg-[#0A5676] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer border border-[#3AA5AF]/30"
             >
               <span>{isAr ? 'تأكيد الدخول بهذا الدور' : 'Confirm & Enter Portal'}</span>
-              <span className="material-symbols-outlined text-sm text-[#3AA5AF]">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">arrow_forward</span>
             </button>
           </div>
         </div>

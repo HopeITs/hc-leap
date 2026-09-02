@@ -121,7 +121,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
         <div className="flex items-center justify-between px-6 py-4 bg-[#08101A] border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <span className="material-symbols-outlined text-xl">terminal</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">terminal</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -142,7 +142,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700"
               title="Copy JSON to Clipboard"
             >
-              <span className="material-symbols-outlined text-sm">content_copy</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">content_copy</span>
               <span>{copiedNotification ? 'Copied!' : 'Copy JSON'}</span>
             </button>
 
@@ -151,7 +151,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700"
               title="Download Logs as JSON File"
             >
-              <span className="material-symbols-outlined text-sm">download</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">download</span>
               <span>Download</span>
             </button>
 
@@ -164,16 +164,16 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer border border-rose-800/40"
               title="Clear Local Storage Logs"
             >
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
               <span>Clear</span>
             </button>
 
-            <button
+            <button aria-label="Close (Esc)"
               onClick={onClose}
               className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-slate-700/60 ml-2"
               title="Close (Esc)"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         </div>
@@ -215,7 +215,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
 
             {/* Search Input */}
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">
                 search
               </span>
               <input
@@ -258,7 +258,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {filteredLogs.length === 0 ? (
             <div className="py-16 text-center text-slate-400">
-              <span className="material-symbols-outlined text-4xl text-slate-600 mb-2 block">
+              <span aria-hidden="true" className="material-symbols-outlined text-4xl text-slate-600 mb-2 block">
                 check_circle
               </span>
               <p className="text-sm font-semibold text-slate-300">No error logs found</p>
@@ -331,7 +331,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="material-symbols-outlined text-slate-500 text-base">
+                      <span aria-hidden="true" className="material-symbols-outlined text-slate-500 text-base">
                         {isExpanded ? 'expand_less' : 'expand_more'}
                       </span>
                     </div>
@@ -389,7 +389,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                           }}
                           className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                         >
-                          <span className="material-symbols-outlined text-xs">content_copy</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">content_copy</span>
                           Copy this log
                         </button>
                       </div>
