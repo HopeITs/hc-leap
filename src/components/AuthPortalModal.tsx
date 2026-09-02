@@ -420,11 +420,15 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
               {/* Password & Confirm */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                  <label htmlFor="signup-password" className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
                     {isAr ? 'كلمة المرور' : 'Password'} *
                   </label>
                   <div className="relative">
                     <input
+                      id="signup-password"
+                      aria-describedby="signup-password-rule"
+                      autoComplete="new-password"
+                      minLength={15}
                       type={showSignupPassword ? 'text' : 'password'}
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
@@ -442,6 +446,14 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                       </span>
                     </button>
                   </div>
+                  {/* The server requires fifteen characters and the form already checks
+                      for them, but only on submit — so someone chose a password, was
+                      refused, and had to guess what would satisfy it. Say it first. */}
+                  <p id="signup-password-rule" className="mt-1 text-[11px] text-slate-500 leading-snug">
+                    {isAr
+                      ? 'استخدم 15 حرفاً على الأقل. عبارة من عدة كلمات أسهل في التذكر وأقوى.'
+                      : 'Use at least 15 characters. A short phrase of a few words is easier to remember and harder to guess.'}
+                  </p>
                 </div>
 
                 <div>
