@@ -12,6 +12,7 @@ import { JSDOM } from 'jsdom';
  * framework. The globals are installed once per process and torn down with `cleanupDom`.
  */
 export function installDom(url = 'http://localhost:3000/'): () => void {
+  const pendingFrames = new Set<NodeJS.Timeout>();
   const dom = new JSDOM('<!doctype html><html lang="en"><body></body></html>', {
     url, pretendToBeVisual: true,
   });
@@ -34,8 +35,18 @@ export function installDom(url = 'http://localhost:3000/'): () => void {
     // need storage before they render.
     localStorage: win.localStorage,
     sessionStorage: win.sessionStorage,
-    requestAnimationFrame: (callback: FrameRequestCallback) => setTimeout(() => callback(Date.now()), 0) as unknown as number,
-    cancelAnimationFrame: (handle: number) => clearTimeout(handle),
+    requestAnimationFrame: (callback: FrameRequestCallback) => {
+      // Tracked so teardown can cancel them. An animation frame that fires after the DOM
+      // globals are removed throws "window is not defined" from inside a library, which
+      // Node reports as an uncaught exception and fails the whole file rather than a test.
+      const handle = setTimeout(() => { pendingFrames.delete(handle); callback(Date.now()); }, 0);
+      pendingFrames.add(handle);
+      return handle as unknown as number;
+    },
+    cancelAnimationFrame: (handle: number) => {
+      pendingFrames.delete(handle as unknown as NodeJS.Timeout);
+      clearTimeout(handle);
+    },
   };
 
   // Some of these — `navigator` above all — are getter-only on globalThis in Node 24, so
@@ -57,18 +68,47 @@ export function installDom(url = 'http://localhost:3000/'): () => void {
     (win as unknown as Record<string, unknown>).ResizeObserver = ResizeObserverStub;
     define('ResizeObserver', ResizeObserverStub);
   }
-  if (!('matchMedia' in win)) {
-    const matchMedia = (query: string) => ({
-      matches: false, media: query, onchange: null,
-      addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
-      dispatchEvent: () => false,
-    });
-    (win as unknown as Record<string, unknown>).matchMedia = matchMedia;
+  // Always defined, and always reduced-motion. jsdom has no animation frames worth the
+  // name, and `motion` keeps AnimatePresence children out of the DOM until an animation
+  // settles — so without this the wizard's sections never mount and a test sees an empty
+  // form rather than the markup it is meant to check.
+  const matchMedia = (query: string) => ({
+    matches: /prefers-reduced-motion/.test(query),
+    media: query, onchange: null,
+    addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
+    dispatchEvent: () => false,
+  });
+  (win as unknown as Record<string, unknown>).matchMedia = matchMedia;
+  define('matchMedia', matchMedia);
+  // jsdom ships HTMLDialogElement without showModal/close, so any component using a
+  // native <dialog> throws on mount. The unsaved-changes guard uses one.
+  const dialog = win.HTMLDialogElement?.prototype as unknown as Record<string, unknown> | undefined;
+  if (dialog && typeof dialog.showModal !== 'function') {
+    dialog.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); };
+    dialog.show = function show(this: HTMLDialogElement) { this.setAttribute('open', ''); };
+    dialog.close = function close(this: HTMLDialogElement, returnValue?: string) {
+      this.removeAttribute('open');
+      if (returnValue !== undefined) (this as unknown as { returnValue: string }).returnValue = returnValue;
+      this.dispatchEvent(new win.Event('close'));
+    };
   }
+
+  // jsdom has no layout, so these are absent rather than no-ops; components that scroll
+  // a focused element into view would otherwise throw on mount.
+  const element = win.Element.prototype as unknown as Record<string, unknown>;
+  if (typeof element.scrollIntoView !== 'function') element.scrollIntoView = () => {};
+  if (typeof element.scrollTo !== 'function') element.scrollTo = () => {};
+  // window.scrollTo exists in jsdom but throws "Not implemented"; the wizard calls it on
+  // every step change. Replace it rather than let an unhandled error fail the file.
+  Object.defineProperty(win, 'scrollTo', { value: () => {}, writable: true, configurable: true });
+  define('scrollTo', () => {});
+
   // React 19 checks this to decide whether act() warnings apply.
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
   return () => {
+    for (const handle of pendingFrames) clearTimeout(handle);
+    pendingFrames.clear();
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else delete (globalThis as Record<string, unknown>)[key];
