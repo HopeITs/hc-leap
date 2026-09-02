@@ -3,17 +3,19 @@ import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import type { Database } from './database';
 import type { BlobStore } from './blobStore';
+import { requestLogging, type Logger } from './logging';
 import { createSession, findSession, registerAccount, sessionFor, type AccountRow } from './accounts';
 import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
 import { profileRoutes } from './profiles';
 import { programRoutes } from './program';
 
-export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore }) {
+export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore; logger?: Logger }) {
   const api = express.Router();
   const cookieOptions = { httpOnly: true, secure: options.production, sameSite: 'strict' as const, path: '/', maxAge: 8 * 60 * 60 * 1000 };
   const setCookie = (res: Response, token: string) => res.cookie(cookieName(options.production), token, cookieOptions);
   const run = (operation: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => { void operation(req, res).catch(next); };
 
+  api.use(requestLogging(options.logger));
   api.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
   api.use((req, _res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
@@ -59,13 +61,19 @@ export function createApi(db: Database, options: { production: boolean; origin: 
     message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production, options.storage));
   api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
-  api.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid request.', fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) });
-    if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
+  api.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const requestId = req.requestId;
+    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid request.', requestId, fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) });
+    if (error instanceof HttpError) return res.status(error.status).json({ error: error.message, requestId });
     const status = (error as { status?: number })?.status;
-    if (status === 413 || status === 400) return res.status(status).json({ error: status === 413 ? 'Request is too large.' : 'Invalid JSON.' });
-    console.error('API operation failed', { name: error instanceof Error ? error.name : 'UnknownError' });
-    res.status(500).json({ error: 'The operation could not be completed. Your changes were not saved.' });
+    if (status === 413 || status === 400) return res.status(status).json({ error: status === 413 ? 'Request is too large.' : 'Invalid JSON.', requestId });
+    // The name only: messages can quote user input, and this data is sensitive. The
+    // request id is what makes the line findable without logging any of it.
+    (options.logger ?? (entry => console.error(JSON.stringify(entry))))({
+      event: 'request.error', requestId: requestId ?? 'unknown', method: req.method,
+      path: req.path, errorName: error instanceof Error ? error.name : 'UnknownError',
+    });
+    res.status(500).json({ error: 'The operation could not be completed. Your changes were not saved.', requestId });
   });
   return api;
 }
