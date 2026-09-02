@@ -36,6 +36,27 @@ that run in CI.
 | S18 Oversized components | Medium | Closed | `AdminApprovalView` 3,072 → 1,777 lines (Pages & Content tab extracted). `ProfileWizard` 2,711 → 1,166 lines, its sixteen sections grouped by subject into three files of 550–640 lines, each declaring only the handlers it uses. Both splits are covered by render tests, and between them they turned up 29 unnamed form controls, all fixed. |
 | S24 The profile wizard was stuck on section 1 | **Critical** | Closed | `AnimatePresence mode="wait"` held the incoming section until the outgoing one finished an exit animation that never completed. Pressing Next advanced the header to "Section 2 of 16" while the form below still showed section 1, and "Show All 16 Sections" changed nothing. **No participant could reach sections 2 to 16 to complete their profile** — the core purpose of the application. Present in shipped code; confirmed against the previous commit before any refactoring. |
 | S25 Every profile section tab was inert | High | Closed | The same pattern in `ProfileDisplay`: selecting "3. Education" left the previous view on screen. Found by checking whether the wizard's defect appeared anywhere else. |
+| S26 The password rule was never stated | Medium | Closed | Registration enforced a fifteen-character minimum on submit and nowhere told anyone about it, so a participant chose a password, was refused, and had to guess. Stated under the field, with the label association and `minLength` it also lacked. |
+
+### Render coverage, and what it is for
+
+Component tests now cover the navigation bar, the leaders roster, the calendar, the
+administration suite and its content panel, the profile wizard, the profile view and the
+authentication form — 251 tests in total. They are aimed at the faults this codebase has
+actually produced rather than at coverage for its own sake:
+
+- Every multi-panel surface is asserted to *change what is on screen* when a tab is
+  pressed. That shape was inert twice, in the wizard and the profile view, and both
+  looked like they worked.
+- Anywhere an id could reach the screen instead of a name, the test fails on the id.
+  The calendar is deliberately given an attendee who is absent from the loaded page.
+- Anywhere a count could be taken from the loaded page instead of the programme, the
+  test supplies six profiles and a summary saying five are pending, and requires five.
+- Every control in every covered view must have an accessible name.
+
+The complete new-participant journey was also verified against an empty database in a
+real browser: register, reach the wizard, step through sections, save, and read the
+value back from the server.
 | S23 No component test coverage | High | Closed | Nothing in the project could render a component, which is why the two large-component findings had no safe path. jsdom and Testing Library now run under the existing Node test runner; the suite collects `.tsx`, which it previously did not. |
 | S19 Arabic via inline conditionals | Medium | **Closed — won't fix** | Raised on the reasoning that the two languages could drift. On inspection that is backwards: an inline conditional puts both languages on the same line, where a mismatch is visible in review. A key catalogue splits them into two objects edited separately, which is where drift actually happens, and trades readable call sites for opaque keys. The real arguments for a catalogue are a third language and letting a translator work without touching TSX; neither applies here, and the second would call for putting copy in the database beside the site settings rather than in a TypeScript file. Reconsider if a third language is scheduled. |
 | S20 Restore never performed | High | Closed | The runbook described backup and restore; neither had been run end to end. Now a drill in CI: seed, dump, drop every table, restore, compare a fingerprint of the actual column values. Both refusal paths (bad checksum, missing confirmation) covered. |
