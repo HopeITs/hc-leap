@@ -22,7 +22,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
   onNext,
   onClose,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
 
   const [game, setGame] = useState<Chess>(() => new Chess(puzzle.fen));
@@ -44,9 +44,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
     setStatus('solving');
     setShowHint(false);
     setFeedbackText(
-      isAr
-        ? `اللون المطلوب: ${puzzle.playerColor === 'w' ? 'الأبيض' : 'الأسود'} - ابحث عن النقلة التكتيكية الأفضل!`
-        : `Playing as: ${puzzle.playerColor === 'w' ? 'White' : 'Black'} - Find the best tactical move!`
+      t('chessPuzzleSolver.playingAsPlayercolorwwhiteblackFindTheBest', { playerColorwالأبيضالأسود: puzzle.playerColor === 'w' ? 'الأبيض' : 'الأسود', colour: puzzle.playerColor === 'w' ? 'White' : 'Black' })
     );
     return () => pendingAction.current.cancel();
   }, [puzzle, isAr]);
@@ -65,7 +63,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
     if (!expected) return false;
     if (from !== expected.from || to !== expected.to || (expected.promotion && promotion !== expected.promotion)) {
       setStatus('wrong');
-      setFeedbackText(isAr ? 'نقلة غير صحيحة؛ حاول مجددًا.' : 'Incorrect move; try again.');
+      setFeedbackText(t('chessPuzzleSolver.incorrectMoveTryAgain'));
       return false;
     }
     try {
@@ -81,10 +79,10 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
         if(nextStep < puzzle.solutionMoves.length) {
           setCurrentStep(nextStep);
           setStatus('solving');
-          setFeedbackText(isAr ? 'ابحث عن النقلة التالية.' : 'Find the next move.');
+          setFeedbackText(t('chessPuzzleSolver.findTheNextMove'));
         } else if(puzzle.category.startsWith('mate_in_') && !replied.isCheckmate()) {
           setStatus('wrong');
-          setFeedbackText(isAr ? 'تعذر التحقق من هدف اللغز.' : 'The puzzle objective could not be verified.');
+          setFeedbackText(t('chessPuzzleSolver.thePuzzleObjectiveCouldNotBe'));
         } else markPuzzleSolved();
       };
       pendingAction.current.cancel();
@@ -93,13 +91,13 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
       if(move.captured) chessAudio.playCapture(); else chessAudio.playMove();
       if(expected.expectedReply) {
         setStatus('correct_step');
-        setFeedbackText(isAr ? 'نقلة صحيحة؛ ينتظر رد الخصم.' : 'Correct move; opponent replies.');
+        setFeedbackText(t('chessPuzzleSolver.correctMoveOpponentReplies'));
         pendingAction.current.schedule(finish,600);
       } else finish();
       return true;
     } catch {
       setStatus('wrong');
-      setFeedbackText(isAr ? 'نقلة أو رد غير صالح؛ أعد ضبط اللغز.' : 'Invalid move or reply; reset this puzzle.');
+      setFeedbackText(t('chessPuzzleSolver.invalidMoveOrReplyResetThis'));
       return false;
     }
   };
@@ -110,9 +108,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
     saveSolvedPuzzleId(puzzle.id);
     confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
     setFeedbackText(
-      isAr
-        ? `🎉 أحسنت! تم حل التحدي بنجاح (+${puzzle.ratingPoints} نقطة تصنيف)`
-        : `🎉 Excellent! Puzzle Solved (+${puzzle.ratingPoints} rating pts)`
+      t('chessPuzzleSolver.excellentPuzzleSolvedRatingpointsRatingPts', { ratingPoints: puzzle.ratingPoints })
     );
     if (onSolved) {
       onSolved(puzzle.id, puzzle.ratingPoints);
@@ -126,7 +122,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
     setCurrentStep(0);
     setLastMove(null);
     setStatus('solving');
-    setFeedbackText(isAr ? 'تمت إعادة تعيين الوضعية.' : 'Position reset.');
+    setFeedbackText(t('chessPuzzleSolver.positionReset'));
   };
 
   const getDifficultyBadge = (diff: string) => {
@@ -170,10 +166,10 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-400/10 border border-amber-400/30 rounded-xl text-amber-700 text-xs font-black">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-500">military_tech</span>
-            <span>+{puzzle.ratingPoints} {isAr ? 'نقطة' : 'pts'}</span>
+            <span>+{puzzle.ratingPoints} {t('chessPuzzleSolver.pts')}</span>
           </div>
           {onClose && (
-            <button aria-label={isAr ? 'إغلاق' : 'Close'}
+            <button aria-label={t('chessPuzzleSolver.close')}
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             >
@@ -220,7 +216,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
                   ? 'cancel'
                   : 'lightbulb'}
               </span>
-              <span>{isAr ? 'حالة التحدي' : 'Challenge Status'}</span>
+              <span>{t('chessPuzzleSolver.challengeStatus')}</span>
             </div>
             <p className="text-xs font-medium leading-relaxed">{feedbackText}</p>
           </div>
@@ -228,26 +224,26 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
           {/* Turn / Move Instructions */}
           <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 space-y-2 text-xs">
             <div className="flex justify-between items-center text-slate-600">
-              <span className="font-semibold">{isAr ? 'دور اللعب:' : 'Turn:'}</span>
+              <span className="font-semibold">{t('chessPuzzleSolver.turn')}</span>
               <span className="font-bold text-[#073D55] flex items-center gap-1.5">
                 <span
                   className={`w-3 h-3 rounded-full border ${
                     puzzle.playerColor === 'w' ? 'bg-white border-slate-400' : 'bg-slate-900 border-slate-900'
                   }`}
                 />
-                {puzzle.playerColor === 'w' ? (isAr ? 'الأبيض' : 'White') : (isAr ? 'الأسود' : 'Black')}
+                {puzzle.playerColor === 'w' ? (t('chessPuzzleSolver.white')) : (t('chessPuzzleSolver.black'))}
               </span>
             </div>
 
             <div className="flex justify-between items-center text-slate-600">
-              <span className="font-semibold">{isAr ? 'المرحلة:' : 'Step:'}</span>
+              <span className="font-semibold">{t('chessPuzzleSolver.step')}</span>
               <span className="font-bold text-[#073D55]">
                 {currentStep + 1} / {puzzle.solutionMoves.length}
               </span>
             </div>
 
             <div className="flex justify-between items-center text-slate-600">
-              <span className="font-semibold">{isAr ? 'التصنيف التكتيكي:' : 'Category:'}</span>
+              <span className="font-semibold">{t('chessPuzzleSolver.category')}</span>
               <span className="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-700 uppercase text-[10px]">
                 {puzzle.category.replace('_', ' ')}
               </span>
@@ -259,7 +255,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2 animate-fade-in">
               <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-600 shrink-0">tips_and_updates</span>
               <div>
-                <span className="font-bold block mb-0.5">{isAr ? 'تلميح تكتيكي:' : 'Tactical Hint:'}</span>
+                <span className="font-bold block mb-0.5">{t('chessPuzzleSolver.tacticalHint')}</span>
                 <span>{isAr ? puzzle.hintAr : puzzle.hintEn}</span>
               </div>
             </div>
@@ -272,7 +268,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               className="py-2.5 px-3 rounded-xl border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">tips_and_updates</span>
-              <span>{showHint ? (isAr ? 'إخفاء التلميح' : 'Hide Hint') : (isAr ? 'تلميح' : 'Hint')}</span>
+              <span>{showHint ? (t('chessPuzzleSolver.hideHint')) : (t('chessPuzzleSolver.hint'))}</span>
             </button>
 
             <button
@@ -280,7 +276,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               className="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
-              <span>{isAr ? 'إعادة المحاولة' : 'Reset'}</span>
+              <span>{t('chessPuzzleSolver.reset')}</span>
             </button>
           </div>
 
@@ -289,7 +285,7 @@ export const ChessPuzzleSolver: React.FC<ChessPuzzleSolverProps> = ({
               onClick={onNext}
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all animate-bounce"
             >
-              <span>{isAr ? 'التحدي التالي' : 'Next Challenge'}</span>
+              <span>{t('chessPuzzleSolver.nextChallenge')}</span>
               <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
           )}

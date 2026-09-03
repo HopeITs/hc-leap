@@ -41,8 +41,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
   handleRemoveWork,
   handleWorkChange,
 }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  const { t } = useLanguage();
   return (
     <>
           {(viewMode === 'all' || currentStep === 0) && (
@@ -50,7 +49,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">account_circle</span>
-                1. Personal Credentials
+                {t('wizardSectionsIdentity.1PersonalCredentials')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 1%
@@ -64,7 +63,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                   {formData.photo && formData.photo.trim() !== '' ? (
                     <img
                       src={formData.photo}
-                      alt="Leader Profile"
+                      alt={t('wizardSectionsIdentity.leaderProfile')}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -74,7 +73,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                   {/* Hover Actions Bar */}
                   <div className="absolute inset-0 bg-[#073D55]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 backdrop-blur-xs">
                     <label
-                      title={isAr ? "تحميل صورة جديدة" : "Upload Photo"}
+                      title={t('wizardSectionsIdentity.uploadPhoto')}
                       className="cursor-pointer bg-[#3AA5AF] hover:bg-[#2e8891] text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110 border-2 border-white"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-lg font-bold">photo_camera</span>
@@ -86,10 +85,10 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                       />
                     </label>
                     {formData.photo && formData.photo.trim() !== '' && (
-                      <button aria-label={isAr ? "حذف الصورة والعودة للرمز التلقائي" : "Delete photo (revert to ghost avatar)"}
+                      <button aria-label={t('wizardSectionsIdentity.deletePhotoRevertToGhostAvatar')}
                         type="button"
                         onClick={handleDeletePhoto}
-                        title={isAr ? "حذف الصورة والعودة للرمز التلقائي" : "Delete photo (revert to ghost avatar)"}
+                        title={t('wizardSectionsIdentity.deletePhotoRevertToGhostAvatar')}
                         className="cursor-pointer bg-red-600 hover:bg-red-700 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110 border-2 border-white"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-lg">delete</span>
@@ -100,7 +99,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                   {/* Non-hover indicator buttons */}
                   <div className="absolute bottom-2 right-2 flex items-center gap-1 group-hover:hidden">
                     <label
-                      title="Upload Photo"
+                      title={t('wizardSectionsIdentity.uploadPhoto')}
                       className="cursor-pointer bg-[#3AA5AF] text-[#073D55] w-7 h-7 rounded-full flex items-center justify-center shadow-md border border-white"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-sm font-bold">
@@ -114,10 +113,10 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                       />
                     </label>
                     {formData.photo && formData.photo.trim() !== '' && (
-                      <button aria-label="Remove photo"
+                      <button aria-label={t('wizardSectionsIdentity.removePhoto')}
                         type="button"
                         onClick={handleDeletePhoto}
-                        title="Remove photo"
+                        title={t('wizardSectionsIdentity.removePhoto')}
                         className="cursor-pointer bg-red-500 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md border border-white"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-xs">delete</span>
@@ -128,8 +127,8 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                 <div className="mt-1.5 text-center">
                   <span className="text-[10px] font-semibold text-[#778C8E]">
                     {formData.photo && formData.photo.trim() !== ''
-                      ? (isAr ? 'صورة شخصية مخصصة' : 'Custom Photo Uploaded')
-                      : (isAr ? `رمز افتراضي (${formData.gender === 'Female' ? 'أنثى' : 'ذكر'})` : `Default ${formData.gender || 'Male'} Ghost`)}
+                      ? (t('wizardSectionsIdentity.customPhotoUploaded'))
+                      : (t('wizardSectionsIdentity.defaultGendermaleGhost', { genderFemaleأنثىذكر: formData.gender === 'Female' ? 'أنثى' : 'ذكر', gender: formData.gender || 'Male' }))}
                   </span>
                 </div>
               </div>
@@ -138,7 +137,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                    * Name (First Name)
+                    {t('wizardSectionsIdentity.nameFirstName')}
                   </label>
                   <input
                     type="text"
@@ -153,7 +152,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                    * Surname (Last Name)
+                    {t('wizardSectionsIdentity.surnameLastName')}
                   </label>
                   <input
                     type="text"
@@ -168,7 +167,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                    * Father Name
+                    {t('wizardSectionsIdentity.fatherName')}
                   </label>
                   <input
                     type="text"
@@ -183,7 +182,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                    * Mother Name
+                    {t('wizardSectionsIdentity.motherName')}
                   </label>
                   <input
                     type="text"
@@ -214,7 +213,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                    * National ID
+                    {t('wizardSectionsIdentity.nationalId')}
                   </label>
                   <input
                     type="text"
@@ -232,7 +231,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#073D55]/10">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  * Birth Location
+                  {t('wizardSectionsIdentity.birthLocation')}
                 </label>
                 <input
                   type="text"
@@ -246,7 +245,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
               <div>
                 <label htmlFor="wizard-birth-date" className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  * Birth Date
+                  {t('wizardSectionsIdentity.birthDate')}
                 </label>
                 <input
                   id="wizard-birth-date"
@@ -277,14 +276,14 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  * Email Address
+                  {t('wizardSectionsIdentity.emailAddress')}
                 </label>
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   readOnly
-                  title="Account email is managed separately from profile details."
+                  title={t('wizardSectionsIdentity.accountEmailIsManagedSeparatelyFrom')}
                   onChange={handleInputChange}
                   placeholder="e.g. elias.haddad@example.com"
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
@@ -307,14 +306,14 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  Residential Address
+                  {t('wizardSectionsIdentity.residentialAddress')}
                 </label>
                 <input
                   type="text"
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
-                  placeholder="e.g. Al-Aziziyah District"
+                  placeholder={t('wizardSectionsIdentity.eGAlAziziyahDistrict')}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -340,34 +339,34 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1">
-                  Guiding Leadership Quote or Verse
+                  {t('wizardSectionsIdentity.guidingLeadershipQuoteOrVerse')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium mb-2">
-                  A verse or quote that guides your leadership journey.
+                  {t('wizardSectionsIdentity.aVerseOrQuoteThatGuides')}
                 </p>
                 <textarea
                   name="leadershipQuote"
                   rows={4}
                   value={formData.leadershipQuote || ''}
                   onChange={handleInputChange}
-                  placeholder="e.g. 'The greatest among you shall be your servant.' — Matthew 23:11"
+                  placeholder={t('wizardSectionsIdentity.eGTheGreatestAmongYou')}
                   className="w-full p-3 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1">
-                  Leadership Role Model
+                  {t('wizardSectionsIdentity.leadershipRoleModel')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium mb-2">
-                  A leadership role model you look up to.
+                  {t('wizardSectionsIdentity.aLeadershipRoleModelYouLook')}
                 </p>
                 <textarea
                   name="leadershipRoleModel"
                   rows={4}
                   value={formData.leadershipRoleModel || ''}
                   onChange={handleInputChange}
-                  placeholder="e.g. Dr. Paul Brand, Nehemiah, Mother Teresa — Resilient and visionary community leadership..."
+                  placeholder={t('wizardSectionsIdentity.eGDrPaulBrandNehemiah')}
                   className="w-full p-3 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -393,7 +392,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label htmlFor="wizard-academic-qualification" className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  Academic Qualification (Degree)
+                  {t('wizardSectionsIdentity.academicQualificationDegree')}
                 </label>
                 <select
                   id="wizard-academic-qualification"
@@ -402,39 +401,39 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                   onChange={handleEducationChange}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-bold focus:outline-none focus:border-[#3AA5AF]"
                 >
-                  <option value="High School Diploma">High School Diploma</option>
-                  <option value="Associate Degree / Diploma">Associate Degree / Diploma</option>
+                  <option value="High School Diploma">{t('wizardSectionsIdentity.highSchoolDiploma')}</option>
+                  <option value="Associate Degree / Diploma">{t('wizardSectionsIdentity.associateDegreeDiploma')}</option>
                   <option value="Bachelor's Degree">Bachelor's Degree</option>
                   <option value="Master's Degree">Master's Degree</option>
                   <option value="PhD / Doctorate">PhD / Doctorate</option>
-                  <option value="Professional Certification">Professional Certification</option>
+                  <option value="Professional Certification">{t('wizardSectionsIdentity.professionalCertification')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  Field of Study / Major
+                  {t('wizardSectionsIdentity.fieldOfStudyMajor')}
                 </label>
                 <input
                   type="text"
                   name="fieldOfStudy"
                   value={formData.education?.fieldOfStudy || ''}
                   onChange={handleEducationChange}
-                  placeholder="e.g. Civil Engineering"
+                  placeholder={t('wizardSectionsIdentity.eGCivilEngineering')}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-                  Academic Year / University
+                  {t('wizardSectionsIdentity.academicYearUniversity')}
                 </label>
                 <input
                   type="text"
                   name="academicYear"
                   value={formData.education?.academicYear || ''}
                   onChange={handleEducationChange}
-                  placeholder="e.g. 2022 (Aleppo University)"
+                  placeholder={t('wizardSectionsIdentity.eG2022AleppoUniversity')}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -450,7 +449,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">work</span>
-                4. Work Experience
+                {t('wizardSectionsIdentity.4WorkExperience')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 5%
@@ -468,7 +467,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                       <span className="w-5 h-5 rounded-full bg-[#3AA5AF] text-[#073D55] text-[10px] font-extrabold flex items-center justify-center">
                         {idx + 1}
                       </span>
-                      Work Experience Record
+                      {t('wizardSectionsIdentity.workExperienceRecord')}
                     </span>
                     <button
                       type="button"
@@ -483,13 +482,13 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Job Title
+                        {t('wizardSectionsIdentity.jobTitle')}
                       </label>
                       <input
                         type="text"
                         value={work.jobTitle}
                         onChange={(e) => handleWorkChange(work.id, 'jobTitle', e.target.value)}
-                        placeholder="e.g. Senior Project Manager"
+                        placeholder={t('wizardSectionsIdentity.eGSeniorProjectManager')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
@@ -501,13 +500,13 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                         type="text"
                         value={work.workplace}
                         onChange={(e) => handleWorkChange(work.id, 'workplace', e.target.value)}
-                        placeholder="e.g. Aleppo Relief & Development"
+                        placeholder={t('wizardSectionsIdentity.eGAleppoReliefDevelopment')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Start Date / Period
+                        {t('wizardSectionsIdentity.startDatePeriod')}
                       </label>
                       <input
                         type="text"
@@ -519,13 +518,13 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                     </div>
                     <div className="sm:col-span-3">
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Job Description
+                        {t('wizardSectionsIdentity.jobDescription')}
                       </label>
                       <textarea
                         rows={2}
                         value={work.jobDescription}
                         onChange={(e) => handleWorkChange(work.id, 'jobDescription', e.target.value)}
-                        placeholder="Key responsibilities and daily accomplishments..."
+                        placeholder={t('wizardSectionsIdentity.keyResponsibilitiesAndDailyAccomplishments')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
@@ -539,7 +538,7 @@ export const WizardSectionsIdentity: React.FC<WizardSectionsIdentityProps> = ({
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
-                <span>+ Add Work Experience Entry</span>
+                <span>{t('wizardSectionsIdentity.addWorkExperienceEntry')}</span>
               </button>
             </div>
           </div>

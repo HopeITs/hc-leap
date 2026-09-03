@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 import type { LeaderProfile } from '../src/types';
 
 let teardown: () => void;
@@ -12,6 +12,7 @@ let LanguageProvider: typeof import('../src/context/LanguageContext')['LanguageP
 let ProfileDisplay: typeof import('../src/components/ProfileDisplay')['ProfileDisplay'];
 
 before(async () => {
+  await preloadTranslations();
   teardown = installDom();
   React = await import('react');
   ({ render, cleanup, act } = await import('@testing-library/react'));

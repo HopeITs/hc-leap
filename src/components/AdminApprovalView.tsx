@@ -64,7 +64,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   onBackToLobby,
   userRole = 'master_admin',
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const currentRoleDef = getRoleDefinition(userRole);
   
@@ -88,7 +88,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       setPasswordReset({ name: participantName, state: { status: 'issued', token: issued.token, expiresInMinutes: issued.expiresInMinutes } });
     } catch (error) {
       setPasswordReset({ name: participantName, state: { status: 'failed',
-        message: error instanceof Error ? error.message : (isAr ? 'تعذر إصدار رمز الاستعادة.' : 'The recovery token could not be issued.') } });
+        message: error instanceof Error ? error.message : (t('adminApprovalView.theRecoveryTokenCouldNotBe')) } });
     }
   };
 
@@ -147,9 +147,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
     const roleTitle = isAr ? roleDef.titleAr : roleDef.titleEn;
     setRoleUpdateNotice(
-      isAr
-        ? `تم تحديث وتعيين دور "${targetName}" بنجاح إلى: [${roleTitle}]`
-        : `Successfully updated ${targetName}'s role to [${roleTitle}]`
+      t('adminApprovalView.successfullyUpdatedTargetnameSRoleTo', { targetName, roleTitle })
     );
     setTimeout(() => setRoleUpdateNotice(null), 4500);
   };
@@ -212,9 +210,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     if (!normalized) return;
 
     if (groups.includes(normalized)) {
-      const msg = isAr
-        ? `المجموعة "${normalized}" موجودة مسبقاً (تمت مطابقة الصيغة المعيارية G00).`
-        : `Group "${normalized}" already exists (standardized to G00 format).`;
+      const msg = t('adminApprovalView.groupNormalizedAlreadyExistsStandardizedTo', { normalized });
       setGroupFeedbackNotice(msg);
       setTimeout(() => setGroupFeedbackNotice(null), 4000);
       return;
@@ -224,9 +220,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
     setGroups(updated);
     onUpdateSiteSettings({...siteSettings,leadershipGroups:updated});
     setNewGroupName('');
-    const successMsg = isAr
-      ? `تم إنشاء المجموعة المعيارية "${normalized}" بنجاح!`
-      : `Created standardized group "${normalized}" successfully!`;
+    const successMsg = t('adminApprovalView.createdStandardizedGroupNormalizedSuccessfully', { normalized });
     setGroupFeedbackNotice(successMsg);
     setTimeout(() => setGroupFeedbackNotice(null), 3500);
   };
@@ -351,11 +345,11 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           className="text-xs uppercase font-bold text-[#3AA5AF] hover:underline flex items-center gap-1"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
-          <span>Back to Leader Directory</span>
+          <span>{t('adminApprovalView.backToLeaderDirectory')}</span>
         </button>
         <span className="text-xs bg-[#073D55] text-amber-300 px-3 py-1 rounded-full font-bold uppercase tracking-wider flex items-center gap-1.5 border border-amber-400/30">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span>Admin Access Active</span>
+          <span>{t('adminApprovalView.adminAccessActive')}</span>
         </span>
       </div>
 
@@ -370,14 +364,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
               <span aria-hidden="true" className="material-symbols-outlined text-xs">verified</span>
-              <span>{isAr ? 'الصلاحيات مُدارة من الخادم' : 'Permissions are managed by the server'}</span>
+              <span>{t('adminApprovalView.permissionsAreManagedByTheServer')}</span>
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight flex items-center gap-2">
-            <span>Admin Management Suite</span>
+            <span>{t('adminApprovalView.adminManagementSuite')}</span>
           </h1>
           <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium mt-2">
-            Centralized hub to manage leader approvals, group assignments, active user roles, homepage video embeds, visual analytics dashboard, and About Us platform details.
+            {t('adminApprovalView.centralizedHubToManageLeaderApprovals')}
           </p>
         </div>
 
@@ -386,7 +380,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="text-[10px] font-bold uppercase text-amber-300 tracking-wider flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-400">admin_panel_settings</span>
-              <span>{isAr ? 'الدور الإداري النشط:' : 'Active Role (Permissions):'}</span>
+              <span>{t('adminApprovalView.activeRolePermissions')}</span>
             </div>
             <span
               className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded border"
@@ -447,9 +441,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
         >
           <span aria-hidden="true" className="material-symbols-outlined text-2xl text-[#3AA5AF]">query_stats</span>
           <div className="text-left rtl:text-right">
-            <div className="font-black text-[13px]">{isAr ? 'الإحصائيات والتحليلات' : 'Statistics & Insights'}</div>
+            <div className="font-black text-[13px]">{t('adminApprovalView.statisticsInsights')}</div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'statistics' ? 'text-teal-200' : 'text-slate-500'}`}>
-              {isAr ? 'لوحة البيانات والمؤشرات' : 'Visual metrics & analytics'}
+              {t('adminApprovalView.visualMetricsAnalytics')}
             </div>
           </div>
         </button>
@@ -467,7 +461,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <span aria-hidden="true" className="material-symbols-outlined text-2xl text-amber-400">admin_panel_settings</span>
           <div className="text-left rtl:text-right flex-1">
             <div className="font-black text-[13px] flex items-center gap-1.5">
-              <span>{isAr ? 'الاعتمادات والأدوار' : 'Approvals & Roles'}</span>
+              <span>{t('adminApprovalView.approvalsRoles')}</span>
               {directoryPage.summary.statusCounts.pending > 0 && (
                 <span className="bg-amber-400 text-[#073D55] text-[10px] px-2 py-0.2 rounded-full font-black animate-pulse">
                   {directoryPage.summary.statusCounts.pending}
@@ -475,7 +469,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               )}
             </div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'leaders-mgmt' ? 'text-teal-200' : 'text-slate-500'}`}>
-              {isAr ? 'اعتمادات القادة والمجموعات' : 'Approvals & Cohort Groups'}
+              {t('adminApprovalView.approvalsCohortGroups')}
             </div>
           </div>
         </button>
@@ -492,9 +486,9 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
         >
           <span aria-hidden="true" className="material-symbols-outlined text-2xl text-teal-300">auto_stories</span>
           <div className="text-left rtl:text-right">
-            <div className="font-black text-[13px]">{isAr ? 'محتوى الصفحات' : 'Pages Content'}</div>
+            <div className="font-black text-[13px]">{t('adminApprovalView.pagesContent')}</div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'pages-content' ? 'text-teal-200' : 'text-slate-500'}`}>
-              {isAr ? 'الرئيسية، الأقوال والفيديو' : 'Home, Quotes, Video & About'}
+              {t('adminApprovalView.homeQuotesVideoAbout')}
             </div>
           </div>
         </button>
@@ -512,13 +506,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <span aria-hidden="true" className="material-symbols-outlined text-2xl text-amber-400">sports_esports</span>
           <div className="text-left rtl:text-right">
             <div className="font-black text-[13px] flex items-center gap-1.5">
-              <span>{isAr ? 'بهو الشطرنج (اختبار)' : 'Chess Lounge (Test)'}</span>
+              <span>{t('adminApprovalView.chessLoungeTest')}</span>
               <span className="px-1.5 py-0.2 bg-amber-400 text-[#073D55] text-[9px] font-black rounded uppercase">
-                {isAr ? 'حي' : 'Live'}
+                {t('adminApprovalView.live')}
               </span>
             </div>
             <div className={`text-[10px] font-medium normal-case ${mainTab === 'chess-arena' ? 'text-teal-200' : 'text-amber-800'}`}>
-              {isAr ? 'رقعة الشطرنج والتحديات' : 'Interactive Arena Sandbox'}
+              {t('adminApprovalView.interactiveArenaSandbox')}
             </div>
           </div>
         </button>
@@ -528,7 +522,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       {mainTab === 'leaders-mgmt' && (
         <div className="flex flex-wrap items-center gap-2 mb-3 bg-white p-2 rounded-xl border border-[#073D55]/15 shadow-2xs animate-fade-in">
           <span className="text-[11px] font-black text-[#073D55]/70 px-3 uppercase tracking-wider">
-            {isAr ? 'القسم الإداري:' : 'Section:'}
+            {t('adminApprovalView.section')}
           </span>
           <button
             type="button"
@@ -540,7 +534,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">how_to_reg</span>
-            <span>{isAr ? 'اعتمادات القادة' : 'Leader Approvals'}</span>
+            <span>{t('adminApprovalView.leaderApprovals')}</span>
             {directoryPage.summary.statusCounts.pending > 0 && (
               <span className="bg-amber-400 text-[#073D55] text-[10px] px-2 py-0.2 rounded-full font-black">
                 {directoryPage.summary.statusCounts.pending}
@@ -558,7 +552,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">admin_panel_settings</span>
-            <span>{isAr ? 'الأدوار والصلاحيات (RBAC)' : 'Role & Access (RBAC)'}</span>
+            <span>{t('adminApprovalView.roleAccessRbac')}</span>
           </button>
 
           <button
@@ -571,7 +565,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
-            <span>{isAr ? `المجموعات (${groups.length})` : `Groups (${groups.length})`}</span>
+            <span>{t('adminApprovalView.groupsLength', { length: groups.length })}</span>
           </button>
         </div>
       )}
@@ -584,7 +578,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             loading={directoryLoading}
             error={directoryError}
             isArabic={isAr}
-            ariaLabel={isAr ? 'صفحات إدارة القادة' : 'Leader management pages'}
+            ariaLabel={t('adminApprovalView.leaderManagementPages')}
             onChange={(offset) => void loadDirectoryOffset(offset)}
           />
         </div>
@@ -594,7 +588,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       {mainTab === 'pages-content' && (
         <div className="flex flex-wrap items-center gap-2 mb-6 bg-white p-2 rounded-xl border border-[#073D55]/15 shadow-2xs animate-fade-in">
           <span className="text-[11px] font-black text-[#073D55]/70 px-3 uppercase tracking-wider">
-            {isAr ? 'الصفحة / المحتوى:' : 'Page / Content:'}
+            {t('adminApprovalView.pageContent')}
           </span>
           <button
             type="button"
@@ -606,7 +600,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
-            <span>{isAr ? 'محتوى الرئيسية' : 'Home Content'}</span>
+            <span>{t('adminApprovalView.homeContent')}</span>
           </button>
 
           <button
@@ -619,7 +613,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">format_quote</span>
-            <span>{isAr ? `مكتبة الأقوال (${quotesList.length})` : `Quotes Library (${quotesList.length})`}</span>
+            <span>{t('adminApprovalView.quotesLibraryLength', { length: quotesList.length })}</span>
           </button>
 
           <button
@@ -632,7 +626,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">movie</span>
-            <span>{isAr ? 'فيديو البرنامج' : 'Embedded Video'}</span>
+            <span>{t('adminApprovalView.embeddedVideo')}</span>
           </button>
 
           <button
@@ -645,7 +639,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">edit_note</span>
-            <span>{isAr ? 'عن البرنامج' : 'About Us Page'}</span>
+            <span>{t('adminApprovalView.aboutUsPage')}</span>
           </button>
 
           <button
@@ -658,7 +652,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">contact_support</span>
-            <span>{isAr ? 'اتصل بنا والروابط' : 'Contact Us & Links'}</span>
+            <span>{t('adminApprovalView.contactUsLinks')}</span>
           </button>
 
           <button
@@ -671,7 +665,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">face</span>
-            <span>{isAr ? 'خيارات الرمز الافتراضي' : 'Default Avatar Options'}</span>
+            <span>{t('adminApprovalView.defaultAvatarOptions')}</span>
           </button>
         </div>
       )}
@@ -684,17 +678,15 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-2xl">admin_panel_settings</span>
-                  <span>{isAr ? 'نظام الصلاحيات وتوزيع الأدوار (6 مستويات)' : '6-Tier Role-Based Access Control (RBAC)'}</span>
+                  <span>{t('adminApprovalView.6TierRoleBasedAccessControl')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-1">
-                  {isAr
-                    ? 'اختر الدور النشط لاختبار صلاحيات الوصول الخاصة بكل رتبة وظيفية ومعاينة الشاشات كما يراها المستخدم'
-                    : 'Select your active role to preview access rights, confidential notes, attendance controls, and profile completeness rules.'}
+                  {t('adminApprovalView.selectYourActiveRoleToPreview')}
                 </p>
               </div>
 
               <div className="px-4 py-2 bg-slate-100 rounded-xl border border-slate-200 text-xs font-bold text-[#073D55] flex items-center gap-2 self-start md:self-auto shadow-2xs">
-                <span>{isAr ? 'الدور الفعال حالياً:' : 'Active Role:'}</span>
+                <span>{t('adminApprovalView.activeRole')}</span>
                 <span
                   className="uppercase px-2.5 py-0.5 rounded font-black text-[11px] border"
                   style={{
@@ -758,7 +750,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             {rDef.canAdjustAttendance ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canAdjustAttendance ? '' : 'text-slate-400 line-through'}>
-                            {isAr ? 'تعديل الحضور والغياب' : 'Adjust Attendance'}
+                            {t('adminApprovalView.adjustAttendance')}
                           </span>
                         </div>
 
@@ -767,7 +759,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             {rDef.canEditAdminNotes ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canEditAdminNotes ? '' : 'text-slate-400 line-through'}>
-                            {isAr ? 'الملاحظات السرية للإدارة' : 'Confidential Admin Notes'}
+                            {t('adminApprovalView.confidentialAdminNotes')}
                           </span>
                         </div>
 
@@ -776,7 +768,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             {rDef.canSeeTrainerNotes ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canSeeTrainerNotes ? '' : 'text-slate-400 line-through'}>
-                            {isAr ? 'ملاحظات المدربين والمرافقين' : 'Trainer Notes'}
+                            {t('adminApprovalView.trainerNotes')}
                           </span>
                         </div>
 
@@ -785,7 +777,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             {rDef.canApproveAccounts ? 'check_circle' : 'cancel'}
                           </span>
                           <span className={rDef.canApproveAccounts ? '' : 'text-slate-400 line-through'}>
-                            {isAr ? 'اعتماد الحسابات وقبول القادة' : 'Approve Accounts'}
+                            {t('adminApprovalView.approveAccounts')}
                           </span>
                         </div>
 
@@ -795,8 +787,8 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           </span>
                           <span className={rDef.requiresFullProfile ? 'text-[#073D55] font-bold' : 'text-slate-500'}>
                             {rDef.requiresFullProfile
-                              ? (isAr ? 'الملف الكامل (16 قسماً + % الإنجاز)' : 'Full 16 Sections + Completion %')
-                              : (isAr ? 'المعلومات الشخصية فقط (بدون نسبة)' : 'Personal Info Only (No %)')}
+                              ? (t('adminApprovalView.full16SectionsCompletion'))
+                              : (t('adminApprovalView.personalInfoOnlyNo'))}
                           </span>
                         </div>
                       </div>
@@ -815,8 +807,8 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                       }`}
                     >
                       {isSelected
-                        ? (isAr ? '✓ الدور المفعّل حالياً' : '✓ Active Role')
-                        : (isAr ? `تفعيل دور ${rDef.shortTitleAr}` : `Role: ${rDef.shortTitleEn}`)}
+                        ? (t('adminApprovalView.activeRole2'))
+                        : (t('adminApprovalView.roleShorttitleen', { shortTitleAr: rDef.shortTitleAr, role: rDef.shortTitleEn }))}
                     </button>
                   </div>
                 );
@@ -833,20 +825,18 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     <span aria-hidden="true" className="material-symbols-outlined text-xl">workspace_premium</span>
                   </span>
                   <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55]">
-                    {isAr ? 'لوحة ترقية وتعيين مدراء النظام (Super Admin Promotion)' : 'Super Admin Role & Admin Promotion Console'}
+                    {t('adminApprovalView.superAdminRoleAdminPromotionConsole')}
                   </h2>
                 </div>
                 <p className="text-xs text-[#778C8E] mt-1">
-                  {isAr
-                    ? 'يحق للمسؤول العام (Super Admin) ترقية أي مستخدم أو قائد إلى رتبة مسؤول نظام أو مسؤول فرع وتعيين الصلاحيات الإدارية الكاملة.'
-                    : 'Super Admins can promote users to System Admin / Center Admin, assign specific leadership roles, and manage access levels.'}
+                  {t('adminApprovalView.superAdminsCanPromoteUsersTo')}
                 </p>
               </div>
 
               {!isSuperAdmin && (
                 <div className="px-3.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs font-bold flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">lock</span>
-                  <span>{isAr ? 'متاح فقط للمسؤول العام' : 'Super Admin Only'}</span>
+                  <span>{t('adminApprovalView.superAdminOnly')}</span>
                 </div>
               )}
             </div>
@@ -885,35 +875,35 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   <>
                     <div className="p-3 bg-amber-50/60 border border-amber-200 rounded-xl">
                       <div className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">
-                        {isAr ? 'المسؤول العام' : 'Super Admins'}
+                        {t('adminApprovalView.superAdmins')}
                       </div>
                       <div className="text-xl font-black text-amber-900 mt-0.5">{superAdminsCount}</div>
                     </div>
 
                     <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-xl">
                       <div className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">
-                        {isAr ? 'مدراء المراكز' : 'Center Admins'}
+                        {t('adminApprovalView.centerAdmins')}
                       </div>
                       <div className="text-xl font-black text-blue-900 mt-0.5">{centerAdminsCount}</div>
                     </div>
 
                     <div className="p-3 bg-teal-50/60 border border-teal-200 rounded-xl">
                       <div className="text-[10px] font-bold text-teal-800 uppercase tracking-wider">
-                        {isAr ? 'المدربون' : 'Trainers'}
+                        {t('adminApprovalView.trainers')}
                       </div>
                       <div className="text-xl font-black text-teal-900 mt-0.5">{trainersCount}</div>
                     </div>
 
                     <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
                       <div className="text-[10px] font-bold text-[#073D55] uppercase tracking-wider">
-                        {isAr ? 'القادة' : 'Leaders'}
+                        {t('adminApprovalView.leaders')}
                       </div>
                       <div className="text-xl font-black text-[#073D55] mt-0.5">{leadersCount}</div>
                     </div>
 
                     <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl col-span-2 sm:col-span-1">
                       <div className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider">
-                        {isAr ? 'متطوعون وزوار' : 'Volunteers / Guests'}
+                        {t('adminApprovalView.volunteersGuests')}
                       </div>
                       <div className="text-xl font-black text-[#778C8E] mt-0.5">{othersCount}</div>
                     </div>
@@ -928,11 +918,11 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 {(['all', 'admins', 'leaders', 'trainers', 'volunteers'] as const).map((tabKey) => {
                   const isActive = roleFilterTab === tabKey;
                   const labels = {
-                    all: isAr ? 'الكل' : 'All Users',
-                    admins: isAr ? 'المدراء' : 'Admins',
-                    leaders: isAr ? 'القادة' : 'Leaders',
-                    trainers: isAr ? 'المدربون' : 'Trainers',
-                    volunteers: isAr ? 'المتطوعون' : 'Volunteers',
+                    all: t('adminApprovalView.allUsers'),
+                    admins: t('adminApprovalView.admins'),
+                    leaders: t('adminApprovalView.leaders'),
+                    trainers: t('adminApprovalView.trainers'),
+                    volunteers: t('adminApprovalView.volunteers'),
                   };
 
                   return (
@@ -960,7 +950,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   type="text"
                   value={roleSearchTerm}
                   onChange={(e) => setRoleSearchTerm(e.target.value)}
-                  placeholder={isAr ? 'بحث بالاسم أو البريد أو المدينة...' : 'Search by name, email, city...'}
+                  placeholder={t('adminApprovalView.searchByNameEmailCity')}
                   className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -1002,7 +992,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 if (filtered.length === 0) {
                   return (
                     <div className="p-8 text-center text-slate-400 text-xs font-semibold">
-                      {isAr ? 'لا يوجد مستخدمون مطابقون لمعايير البحث' : 'No users match the search criteria.'}
+                      {t('adminApprovalView.noUsersMatchTheSearchCriteria')}
                     </div>
                   );
                 }
@@ -1036,7 +1026,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             <span className="font-bold text-sm text-[#073D55] truncate">{fullName}</span>
                             {isOwner && (
                               <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded text-[9px] font-black uppercase flex items-center gap-1 shrink-0">
-                                👑 {isAr ? 'المالك الرئيسي' : 'System Owner'}
+                                👑 {t('adminApprovalView.systemOwner')}
                               </span>
                             )}
                           </div>
@@ -1078,12 +1068,12 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               onChange={(e) => handlePromoteUser(p.id, e.target.value as UserRole)}
                               className="text-xs font-bold text-[#073D55] bg-slate-50 border border-[#073D55]/20 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#3AA5AF] cursor-pointer"
                             >
-                              <option value="master_admin">⭐ {isAr ? 'المسؤول العام (Super Admin)' : 'Master Admin (Super Admin)'}</option>
-                              <option value="system_admin">🛡️ {isAr ? 'مدير نظام / مركز (Admin)' : 'System Admin (Center Admin)'}</option>
-                              <option value="trainer">🎓 {isAr ? 'مدرب ومرافق (Trainer)' : 'Trainer / Facilitator'}</option>
-                              <option value="leader">🎖️ {isAr ? 'قائد معتمد (Leader)' : 'Leader'}</option>
-                              <option value="volunteer">🤝 {isAr ? 'متطوع (Volunteer)' : 'Volunteer'}</option>
-                              <option value="guest">👤 {isAr ? 'زائر (Guest)' : 'Guest'}</option>
+                              <option value="master_admin">⭐ {t('adminApprovalView.masterAdminSuperAdmin')}</option>
+                              <option value="system_admin">🛡️ {t('adminApprovalView.systemAdminCenterAdmin')}</option>
+                              <option value="trainer">🎓 {t('adminApprovalView.trainerFacilitator')}</option>
+                              <option value="leader">🎖️ {t('adminApprovalView.leader')}</option>
+                              <option value="volunteer">🤝 {t('adminApprovalView.volunteer')}</option>
+                              <option value="guest">👤 {t('adminApprovalView.guest')}</option>
                             </select>
 
                             {/* Quick Action Button */}
@@ -1092,26 +1082,26 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 type="button"
                                 onClick={() => handlePromoteUser(p.id, 'system_admin')}
                                 className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs font-black uppercase rounded-lg shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
-                                title={isAr ? 'ترقية مباشرة إلى مسؤول نظام' : 'Promote to Admin'}
+                                title={t('adminApprovalView.promoteToAdmin')}
                               >
                                 <span aria-hidden="true" className="material-symbols-outlined text-sm">upgrade</span>
-                                <span>{isAr ? 'ترقية لمدير' : 'Promote to Admin'}</span>
+                                <span>{t('adminApprovalView.promoteToAdmin2')}</span>
                               </button>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => handlePromoteUser(p.id, 'leader')}
                                 className="px-2.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold rounded-lg border border-slate-200 hover:border-rose-300 flex items-center gap-1 transition-all cursor-pointer"
-                                title={isAr ? 'تخفيض إلى قائد' : 'Demote to Leader'}
+                                title={t('adminApprovalView.demoteToLeader')}
                               >
                                 <span aria-hidden="true" className="material-symbols-outlined text-sm">remove_moderator</span>
-                                <span>{isAr ? 'إلغاء الإدارة' : 'Demote'}</span>
+                                <span>{t('adminApprovalView.demote')}</span>
                               </button>
                             )}
                           </div>
                         ) : isOwner ? (
                           <div className="text-[11px] text-slate-400 font-semibold px-2 py-1 bg-slate-50 rounded-lg border border-slate-200">
-                            {isAr ? 'حساب محمي وغير قابل للتعديل' : 'Protected Account'}
+                            {t('adminApprovalView.protectedAccount')}
                           </div>
                         ) : null}
                       </div>
@@ -1137,7 +1127,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       )}
 
       {mainTab === 'statistics' && (
-        <React.Suspense fallback={<p role="status">{isAr ? 'جارٍ تحميل الإحصائيات…' : 'Loading statistics…'}</p>}>
+        <React.Suspense fallback={<p role="status">{t('adminApprovalView.loadingStatistics')}</p>}>
           <AdminDashboard profiles={profiles} groups={groups} summary={directoryPage.summary} />
         </React.Suspense>
       )}
@@ -1149,7 +1139,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white p-4 rounded-xl border border-amber-300 bg-amber-50/30 flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-extrabold text-amber-700 tracking-wider">Awaiting Approval</span>
+                <span className="text-[10px] uppercase font-extrabold text-amber-700 tracking-wider">{t('adminApprovalView.awaitingApproval')}</span>
                 <p className="text-2xl font-black text-amber-900">{directoryPage.summary.statusCounts.pending}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-3xl">pending_actions</span>
@@ -1157,7 +1147,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
             <div className="bg-white p-4 rounded-xl border border-emerald-300 bg-emerald-50/30 flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-extrabold text-emerald-700 tracking-wider">Approved Leaders</span>
+                <span className="text-[10px] uppercase font-extrabold text-emerald-700 tracking-wider">{t('adminApprovalView.approvedLeaders')}</span>
                 <p className="text-2xl font-black text-emerald-900">{directoryPage.summary.statusCounts.approved}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-3xl">verified</span>
@@ -1165,7 +1155,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
             <div className="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/30 flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-extrabold text-rose-700 tracking-wider">Rejected Submissions</span>
+                <span className="text-[10px] uppercase font-extrabold text-rose-700 tracking-wider">{t('adminApprovalView.rejectedSubmissions')}</span>
                 <p className="text-2xl font-black text-rose-900">{directoryPage.summary.statusCounts.rejected}</p>
               </div>
               <span aria-hidden="true" className="material-symbols-outlined text-rose-400 text-3xl">cancel</span>
@@ -1176,7 +1166,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           <div className="space-y-6">
             <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-amber-500">rate_review</span>
-              <span>Pending Registrations ({directoryPage.summary.statusCounts.pending})</span>
+              <span>{t('adminApprovalView.pendingRegistrations')}{directoryPage.summary.statusCounts.pending})</span>
             </h2>
 
             {pendingProfiles.length > 0 ? (
@@ -1259,13 +1249,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                             <span className="font-semibold text-[#073D55] block">{p.city || 'N/A'}</span>
                           </div>
                           <div>
-                            <span className="text-[10px] uppercase text-[#778C8E] font-bold block mb-0.5">Assign Group</span>
+                            <span className="text-[10px] uppercase text-[#778C8E] font-bold block mb-0.5">{t('adminApprovalView.assignGroup')}</span>
                             <select
                               value={p.group || ''}
                               onChange={(e) => onUpdateProfileGroup(p.id, e.target.value)}
                               className="w-full text-xs font-bold text-[#073D55] bg-white border border-[#073D55]/20 rounded-md px-1.5 py-0.5 font-mono focus:outline-none focus:border-[#3AA5AF]"
                             >
-                              <option value="">No Group</option>
+                              <option value="">{t('adminApprovalView.noGroup')}</option>
                               {groups.map((g) => (
                                 <option key={g} value={g}>{g}</option>
                               ))}
@@ -1280,7 +1270,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           onClick={() => onSelectProfile(p.id)}
                           className="text-xs font-bold text-[#073D55] hover:text-[#3AA5AF] underline uppercase tracking-wider"
                         >
-                          View Full Details
+                          {t('adminApprovalView.viewFullDetails')}
                         </button>
 
                         <div className="flex items-center gap-2">
@@ -1306,8 +1296,8 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
             ) : (
               <div className="bg-white p-8 rounded-2xl border border-[#073D55]/15 text-center">
                 <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-4xl mb-2">task_alt</span>
-                <h3 className="font-bold text-base text-[#073D55] font-['Cinzel']">All Submissions Reviewed</h3>
-                <p className="text-xs text-[#778C8E] mt-1">There are currently no leader sign-up applications pending admin approval.</p>
+                <h3 className="font-bold text-base text-[#073D55] font-['Cinzel']">{t('adminApprovalView.allSubmissionsReviewed')}</h3>
+                <p className="text-xs text-[#778C8E] mt-1">{t('adminApprovalView.thereAreCurrentlyNoLeaderSign')}</p>
               </div>
             )}
           </div>
@@ -1318,15 +1308,15 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">table_chart</span>
-                  <span>Master Leaders Credentials Directory</span>
+                  <span>{t('adminApprovalView.masterLeadersCredentialsDirectory')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  Restricted administrator sheet containing identity records, group assignments, and Leader of the Month designations.
+                  {t('adminApprovalView.restrictedAdministratorSheetContainingIdentityRecords')}
                 </p>
               </div>
 
               <span className="text-xs bg-[#073D55] text-white px-3 py-1.5 rounded-lg font-bold font-mono self-start sm:self-auto">
-                Total Records: {profiles.length}
+                {t('adminApprovalView.totalRecords')} {profiles.length}
               </span>
             </div>
 
@@ -1337,17 +1327,17 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                   <LeaderBadgeIcon className="w-5 h-8 shrink-0" />
                   <div>
                     <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55]">
-                      Leader of the Month Quick Selector
+                      {t('adminApprovalView.leaderOfTheMonthQuickSelector')}
                     </h3>
                     <p className="text-[11px] text-[#778C8E]">
-                      Designate leaders directly using the drop list below or click the toggle switches in the directory table rows.
+                      {t('adminApprovalView.designateLeadersDirectlyUsingTheDrop')}
                     </p>
                   </div>
                 </div>
                 {lotmSavedNotice && (
                   <span className="px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-lg flex items-center gap-1 animate-fade-in">
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">workspace_premium</span>
-                    <span>Leader of the Month Updated!</span>
+                    <span>{t('adminApprovalView.leaderOfTheMonthUpdated')}</span>
                   </span>
                 )}
               </div>
@@ -1355,14 +1345,14 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-[#F4FAFC] p-3 rounded-xl border border-[#073D55]/10">
                 <div className="sm:col-span-5">
                   <label className="block text-[10px] font-bold uppercase text-[#073D55] mb-1">
-                    Select Leader from Table List
+                    {t('adminApprovalView.selectLeaderFromTableList')}
                   </label>
                   <select
                     value={selectedLotmLeaderId}
                     onChange={(e) => setSelectedLotmLeaderId(e.target.value)}
                     className="w-full text-xs font-bold text-[#073D55] bg-white border border-[#073D55]/20 rounded-lg p-2 focus:border-[#3AA5AF] focus:outline-none cursor-pointer"
                   >
-                    <option value="">-- Choose Leader from Directory --</option>
+                    <option value="">{t('adminApprovalView.chooseLeaderFromDirectory')}</option>
                     {profiles.map((p) => {
                       const isLotm = Boolean(
                         p.isCurrentLeaderOfTheMonth ||
@@ -1382,7 +1372,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
 
                 <div className="sm:col-span-4">
                   <label className="block text-[10px] font-bold uppercase text-[#073D55] mb-1">
-                    Month / Period Drop List
+                    {t('adminApprovalView.monthPeriodDropList')}
                   </label>
                   <select
                     value={lotmMonthYear}
@@ -1435,7 +1425,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     })()
                   ) : (
                     <div className="w-full text-[11px] text-[#778C8E] italic text-center py-2 bg-white rounded-lg border border-[#073D55]/10">
-                      Select a leader above
+                      {t('adminApprovalView.selectALeaderAbove')}
                     </div>
                   )}
                 </div>
@@ -1447,17 +1437,17 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                 <table className="w-full text-left border-collapse min-w-[1200px]">
                   <thead>
                     <tr className="bg-[#073D55] text-white text-[11px] font-bold uppercase tracking-wider">
-                      <th scope="col" className="p-3.5 pl-5">Leader Name</th>
+                      <th scope="col" className="p-3.5 pl-5">{t('adminApprovalView.leaderName')}</th>
                       <th scope="col" className="p-3.5">Parents</th>
-                      <th scope="col" className="p-3.5">Birth Details</th>
+                      <th scope="col" className="p-3.5">{t('adminApprovalView.birthDetails')}</th>
                       <th scope="col" className="p-3.5">Gender</th>
-                      <th scope="col" className="p-3.5">National ID</th>
-                      <th scope="col" className="p-3.5">Contact Info</th>
+                      <th scope="col" className="p-3.5">{t('adminApprovalView.nationalId')}</th>
+                      <th scope="col" className="p-3.5">{t('adminApprovalView.contactInfo')}</th>
                       <th scope="col" className="p-3.5">City</th>
-                      <th scope="col" className="p-3.5">Group Assignment</th>
-                      <th scope="col" className="p-3.5 min-w-[140px]">Role / Admin Status</th>
+                      <th scope="col" className="p-3.5">{t('adminApprovalView.groupAssignment')}</th>
+                      <th scope="col" className="p-3.5 min-w-[140px]">{t('adminApprovalView.roleAdminStatus')}</th>
                       <th scope="col" className="p-3.5">Status</th>
-                      <th scope="col" className="p-3.5 text-center min-w-[150px]">Leader of Month</th>
+                      <th scope="col" className="p-3.5 text-center min-w-[150px]">{t('adminApprovalView.leaderOfMonth')}</th>
                       <th scope="col" className="p-3.5 pr-5 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -1538,7 +1528,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               onChange={(e) => onUpdateProfileGroup(p.id, e.target.value)}
                               className="text-xs font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2 py-1 font-mono focus:outline-none focus:border-[#3AA5AF]"
                             >
-                              <option value="">No Group</option>
+                              <option value="">{t('adminApprovalView.noGroup')}</option>
                               {groups.map((g) => (
                                 <option key={g} value={g}>{g}</option>
                               ))}
@@ -1549,7 +1539,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           <td className="p-3.5">
                             {p.id === 'lead-owner-hcct' ? (
                               <span className="px-2 py-1 bg-amber-100 text-amber-900 border border-amber-300 rounded-md text-[10px] font-black uppercase inline-flex items-center gap-1">
-                                👑 {isAr ? 'المالك الرئيسي' : 'System Owner'}
+                                👑 {t('adminApprovalView.systemOwner')}
                               </span>
                             ) : isSuperAdmin ? (
                               <select
@@ -1557,12 +1547,12 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 onChange={(e) => handlePromoteUser(p.id, e.target.value as UserRole)}
                                 className="text-[11px] font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2 py-1 focus:outline-none focus:border-[#3AA5AF] cursor-pointer"
                               >
-                                <option value="master_admin">⭐ {isAr ? 'المسؤول العام' : 'Super Admin'}</option>
-                                <option value="system_admin">🛡️ {isAr ? 'مدير نظام' : 'System Admin'}</option>
-                                <option value="trainer">🎓 {isAr ? 'مدرب ومرافق' : 'Trainer'}</option>
-                                <option value="leader">🎖️ {isAr ? 'قائد معتمد' : 'Leader'}</option>
-                                <option value="volunteer">🤝 {isAr ? 'متطوع' : 'Volunteer'}</option>
-                                <option value="guest">👤 {isAr ? 'زائر' : 'Guest'}</option>
+                                <option value="master_admin">⭐ {t('adminApprovalView.superAdmin')}</option>
+                                <option value="system_admin">🛡️ {t('adminApprovalView.systemAdmin')}</option>
+                                <option value="trainer">🎓 {t('adminApprovalView.trainer')}</option>
+                                <option value="leader">🎖️ {t('adminApprovalView.leader2')}</option>
+                                <option value="volunteer">🤝 {t('adminApprovalView.volunteer2')}</option>
+                                <option value="guest">👤 {t('adminApprovalView.guest2')}</option>
                               </select>
                             ) : (
                               (() => {
@@ -1655,7 +1645,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               <button
                                 onClick={() => onSelectProfile(p.id)}
                                 className="p-1.5 text-[#073D55] hover:text-[#3AA5AF] hover:bg-white rounded-lg border border-[#073D55]/15 transition-colors"
-                                title="View Profile Card"
+                                title={t('adminApprovalView.viewProfileCard')}
                               >
                                 <span aria-hidden="true" className="material-symbols-outlined text-base">visibility</span>
                               </button>
@@ -1666,8 +1656,8 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               <button
                                 onClick={() => handleIssuePasswordReset(p.id, p.fullName || `${p.name} ${p.surname}`)}
                                 className="p-1.5 text-amber-700 bg-amber-50 hover:bg-amber-600 hover:text-white rounded-lg border border-amber-300 transition-colors"
-                                title={isAr ? 'إصدار رمز استعادة كلمة المرور' : 'Issue password recovery token'}
-                                aria-label={isAr ? 'إصدار رمز استعادة كلمة المرور' : 'Issue password recovery token'}
+                                title={t('adminApprovalView.issuePasswordRecoveryToken')}
+                                aria-label={t('adminApprovalView.issuePasswordRecoveryToken')}
                               >
                                 <span aria-hidden="true" className="material-symbols-outlined text-base">key</span>
                               </button>
@@ -1711,12 +1701,10 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">groups</span>
-                  <span>{isAr ? 'إدارة وإنشاء المجموعات القيادية' : 'Group Creation & Cohort Assignment'}</span>
+                  <span>{t('adminApprovalView.groupCreationCohortAssignment')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  {isAr
-                    ? 'صيغة المجموعات معيارية دائماً بتنسيق G00 (مثال: G00، G01، G02). سيتم دمج أي اسم مثل G1 تلقائياً مع G01.'
-                    : 'Group names strictly follow the standardized G00 format (e.g., G00, G01, G02). Names like G1 are automatically merged with G01.'}
+                  {t('adminApprovalView.groupNamesStrictlyFollowTheStandardized')}
                 </p>
               </div>
 
@@ -1734,7 +1722,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     className="px-4 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
-                    <span>{isAr ? 'إنشاء مجموعة' : 'Create Group'}</span>
+                    <span>{t('adminApprovalView.createGroup')}</span>
                   </button>
                 </form>
                 {groupFeedbackNotice && (
@@ -1767,7 +1755,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                     </div>
 
                     <p className="text-xs text-[#778C8E] mb-3 font-semibold">
-                      {assignedLeaders.length} {isAr ? 'قائد معين' : `Leader${assignedLeaders.length !== 1 ? 's' : ''} Assigned`}
+                      {assignedLeaders.length} {t('adminApprovalView.leaderLength1sAssigned', { count: assignedLeaders.length !== 1 ? 's' : '' })}
                     </p>
 
                     <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
@@ -1779,7 +1767,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                           </div>
                         ))
                       ) : (
-                        <p className="text-[11px] text-[#778C8E]">{isAr ? 'لا يوجد قادة في هذه المجموعة بعد.' : 'No leaders in this group.'}</p>
+                        <p className="text-[11px] text-[#778C8E]">{t('adminApprovalView.noLeadersInThisGroup')}</p>
                       )}
                     </div>
                   </div>
@@ -1794,7 +1782,7 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
       {/* CHESS ARENA & MATCHMAKING TEST BENCH (ADMIN SANDBOX) */}
       {mainTab === 'chess-arena' && (
         <div className="space-y-6 animate-fade-in">
-          <React.Suspense fallback={<p role="status">{isAr ? 'جارٍ تحميل الشطرنج…' : 'Loading chess…'}</p>}>
+          <React.Suspense fallback={<p role="status">{t('adminApprovalView.loadingChess')}</p>}>
           <ChessGameLounge
             profiles={profiles}
             currentUserId={currentUserId}

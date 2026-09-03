@@ -83,7 +83,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
   onRevokeVisitPass,
   onOpenVisitHub,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const [copied, setCopied] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
@@ -289,27 +289,27 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
 
   // Compute Executive Biography synthesis from all profile sections
   const generatedBiography = useMemo(() => {
-    return getExecutiveBiography(profile, isAr ? 'ar' : 'en');
+    return getExecutiveBiography(profile, (isAr ? 'ar' : 'en'));
   }, [profile, isAr]);
 
   const SECTIONS = useMemo(() => [
-    { id: 'all', label: isAr ? 'عرض الملف الكامل' : 'Full Overview', percentage: null, icon: 'article' },
-    { id: 'credentials', label: isAr ? '١. البيانات الشخصية' : '1. Personal Credentials', percentage: '1%', icon: 'account_circle' },
-    { id: 'philosophy', label: isAr ? '٢. الفلسفة والقدوة' : '2. Philosophy & Model', percentage: '4%', icon: 'format_quote' },
-    { id: 'education', label: isAr ? '٣. المؤهل العلمي' : '3. Education', percentage: '5%', icon: 'school' },
-    { id: 'work', label: isAr ? '٤. الخبرات المهنية' : '4. Work Experience', percentage: '5%', icon: 'work' },
-    { id: 'training', label: isAr ? '٥. التدريب والشهادات' : '5. Training and Certs', percentage: '5%', icon: 'workspace_premium' },
-    { id: 'leadership', label: isAr ? '٦. الأدوار القيادية' : '6. Leadership Roles', percentage: '5%', icon: 'groups' },
-    { id: 'identity', label: isAr ? '٧. الهوية الشخصية' : '7. Personal Identity', percentage: '15%', icon: 'badge' },
-    { id: 'spiritual', label: isAr ? '٨. النمو الروحي' : '8. Spiritual Growth', percentage: '15%', icon: 'auto_awesome' },
-    { id: 'team', label: isAr ? '٩. أداء الفريق' : '9. Team Performance', percentage: '15%', icon: 'diversity_3' },
-    { id: 'strategic', label: isAr ? '١٠. الجانب الاستراتيجي' : '10. The Strategic Aspect', percentage: '15%', icon: 'ads_click' },
-    { id: 'acquired', label: isAr ? '١١. الخبرات المكتسبة' : '11. Acquired Experiences', percentage: '10%', icon: 'stars' },
-    ...(canSeePrivateSections ? [{ id: 'reflection', label: isAr ? '١٢. التأمل الشخصي (مغلق)' : '12. Personal Reflection (closed)', percentage: '5%', isPrivate: true, icon: 'psychology' }] : []),
-    { id: 'assessments', label: isAr ? '١٣. اكتشاف الذات والتقييمات' : '13. Self-Discovery & Assessments', percentage: null, icon: 'analytics' },
-    ...(canSeePerformanceMetrics ? [{ id: 'performance', label: isAr ? '١٤. الحضور والأداء (مغلق)' : '14. Attendance & Performance (closed)', percentage: null, icon: 'fact_check', isPrivate: true }] : []),
-    ...(canSeePrivateSections ? [{ id: 'evaluation', label: isAr ? '١٥. التقييم القيادي الشخصي (مغلق)' : '15. Personal Leadership Evaluation (closed)', percentage: null, icon: 'verified_user', isPrivate: true }] : []),
-    ...(canSeeTrainerNotes ? [{ id: 'admin-notes', label: isAr ? '١٦. ملاحظات الإدارة السرية (مغلق)' : '16. Private Admin Notes (closed)', percentage: null, icon: 'lock_person', isPrivate: true }] : []),
+    { id: 'all', label: t('profileDisplay.fullOverview'), percentage: null, icon: 'article' },
+    { id: 'credentials', label: t('profileDisplay.1PersonalCredentials'), percentage: '1%', icon: 'account_circle' },
+    { id: 'philosophy', label: t('profileDisplay.2PhilosophyModel'), percentage: '4%', icon: 'format_quote' },
+    { id: 'education', label: t('profileDisplay.3Education'), percentage: '5%', icon: 'school' },
+    { id: 'work', label: t('profileDisplay.4WorkExperience'), percentage: '5%', icon: 'work' },
+    { id: 'training', label: t('profileDisplay.5TrainingAndCerts'), percentage: '5%', icon: 'workspace_premium' },
+    { id: 'leadership', label: t('profileDisplay.6LeadershipRoles'), percentage: '5%', icon: 'groups' },
+    { id: 'identity', label: t('profileDisplay.7PersonalIdentity'), percentage: '15%', icon: 'badge' },
+    { id: 'spiritual', label: t('profileDisplay.8SpiritualGrowth'), percentage: '15%', icon: 'auto_awesome' },
+    { id: 'team', label: t('profileDisplay.9TeamPerformance'), percentage: '15%', icon: 'diversity_3' },
+    { id: 'strategic', label: t('profileDisplay.10TheStrategicAspect'), percentage: '15%', icon: 'ads_click' },
+    { id: 'acquired', label: t('profileDisplay.11AcquiredExperiences'), percentage: '10%', icon: 'stars' },
+    ...(canSeePrivateSections ? [{ id: 'reflection', label: t('profileDisplay.12PersonalReflectionClosed'), percentage: '5%', isPrivate: true, icon: 'psychology' }] : []),
+    { id: 'assessments', label: t('profileDisplay.13SelfDiscoveryAssessments'), percentage: null, icon: 'analytics' },
+    ...(canSeePerformanceMetrics ? [{ id: 'performance', label: t('profileDisplay.14AttendancePerformanceClosed'), percentage: null, icon: 'fact_check', isPrivate: true }] : []),
+    ...(canSeePrivateSections ? [{ id: 'evaluation', label: t('profileDisplay.15PersonalLeadershipEvaluationClosed'), percentage: null, icon: 'verified_user', isPrivate: true }] : []),
+    ...(canSeeTrainerNotes ? [{ id: 'admin-notes', label: t('profileDisplay.16PrivateAdminNotesClosed'), percentage: null, icon: 'lock_person', isPrivate: true }] : []),
   ], [isAr, canSeePrivateSections, canSeePerformanceMetrics, canSeeTrainerNotes]);
 
   // Reset active tab if current tab is restricted
@@ -372,7 +372,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
             className="text-xs font-bold text-[#C0C0C0] hover:text-[#3AA5AF] transition-colors flex items-center gap-1 uppercase tracking-wider"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
-            <span>{isAr ? 'الدليل' : 'Directory'}</span>
+            <span>{t('profileDisplay.directory')}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -383,10 +383,10 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   type="button"
                   onClick={() => setIsInviteModalOpen(true)}
                   className="px-3 py-1.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-black text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-                  title={isAr ? 'دعوة قادة ومسؤولين لزيارة ملفي' : 'Invite leaders & admins to visit my profile'}
+                  title={t('profileDisplay.inviteLeadersAdminsToVisitMy')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
-                  <span className="hidden sm:inline">{isAr ? 'دعوة لزيارة ملفي' : 'Invite to Visit'}</span>
+                  <span className="hidden sm:inline">{t('profileDisplay.inviteToVisit')}</span>
                 </button>
 
                 {pendingVisitRequestsCount > 0 && onOpenVisitHub && (
@@ -394,10 +394,10 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     type="button"
                     onClick={onOpenVisitHub}
                     className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-black text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer animate-pulse"
-                    title={isAr ? 'طلبات زيارة واردة بانتظار موافقتك' : 'Pending visit requests awaiting your approval'}
+                    title={t('profileDisplay.pendingVisitRequestsAwaitingYourApproval')}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">mark_email_unread</span>
-                    <span>{pendingVisitRequestsCount} {isAr ? 'طلب زيارة' : 'Requests'}</span>
+                    <span>{pendingVisitRequestsCount} {t('profileDisplay.requests')}</span>
                   </button>
                 )}
               </>
@@ -417,10 +417,10 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               </span>
             </button>
 
-            <button aria-label={isAr ? 'تصدير وطباعة الملف' : 'Export & Print Profile'}
+            <button aria-label={t('profileDisplay.exportPrintProfile')}
               onClick={handlePrint}
               className="w-9 h-9 bg-[#052b3c] text-[#3AA5AF] border border-[#3AA5AF]/35 hover:bg-[#3AA5AF] hover:text-[#073D55] rounded-lg transition-colors flex items-center justify-center shadow-xs cursor-pointer"
-              title={isAr ? 'تصدير وطباعة الملف' : 'Export & Print Profile'}
+              title={t('profileDisplay.exportPrintProfile')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-lg">ios_share</span>
             </button>
@@ -441,16 +441,14 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-sm text-emerald-950 font-['Cinzel'] uppercase">
-                    {isAr ? 'تصريح زيارة معتمد وساري' : 'Active Approved Visit Pass'}
+                    {t('profileDisplay.activeApprovedVisitPass')}
                   </h4>
                   <span className="px-2 py-0.5 bg-emerald-200 text-emerald-900 text-[10px] font-black rounded uppercase tracking-wider">
                     {formatRemainingTime(activePass?.expiresAt, isAr)}
                   </span>
                 </div>
                 <p className="text-xs text-emerald-800 mt-0.5">
-                  {isAr
-                    ? `تم منحك تصريح تصفح هذا الملف القيادي من قِبل القائد ${fullName}.`
-                    : `You were granted access to view this leadership profile by ${fullName}.`}
+                  {t('profileDisplay.youWereGrantedAccessToView', { fullName })}
                 </p>
               </div>
             </div>
@@ -465,16 +463,14 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-sm text-amber-950 font-['Cinzel'] uppercase">
-                    {isAr ? 'التسجيل بانتظار موافقة المسؤول' : 'Registration Pending Admin Approval'}
+                    {t('profileDisplay.registrationPendingAdminApproval')}
                   </h4>
                   <span className="px-2 py-0.5 bg-amber-200 text-amber-900 text-[10px] font-black rounded uppercase tracking-wider">
-                    {isAr ? 'قيد المراجعة' : 'Awaiting Review'}
+                    {t('profileDisplay.awaitingReview')}
                   </span>
                 </div>
                 <p className="text-xs text-amber-800 mt-0.5">
-                  {isAr
-                    ? 'تم تقديم التسجيل بنجاح. يجب على المسؤول اعتماد الحساب قبل نشر هذا الملف الشخصي في الدليل العام للقادة.'
-                    : 'Your registration has been submitted successfully. An administrator must approve your account credentials before this leader profile is published to the public directory.'}
+                  {t('profileDisplay.yourRegistrationHasBeenSubmittedSuccessfully')}
                 </p>
               </div>
             </div>
@@ -484,7 +480,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 className="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-sm transition-colors shrink-0 flex items-center justify-center gap-1.5"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
-                <span>{isAr ? 'موافقة وتفعيل القائد' : 'Approve Leader'}</span>
+                <span>{t('profileDisplay.approveLeader')}</span>
               </button>
             )}
           </div>
@@ -528,7 +524,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                       />
                     </div>
                     {isCurrentLeaderOfTheMonth && (
-                      <div className="absolute -bottom-1 -right-1 bg-amber-400 text-[#073D55] w-7 h-7 rounded-full shadow-md border-2 border-white flex items-center justify-center font-black" title="Leader of the Month">
+                      <div className="absolute -bottom-1 -right-1 bg-amber-400 text-[#073D55] w-7 h-7 rounded-full shadow-md border-2 border-white flex items-center justify-center font-black" title={t('profileDisplay.leaderOfTheMonth')}>
                         ⭐
                       </div>
                     )}
@@ -571,7 +567,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                       <div className="pt-1 flex justify-center">
                         <span className="px-3 py-1 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-[#073D55] text-[10px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1.5 border border-amber-500">
                           <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#073D55]">workspace_premium</span>
-                          <span>{isAr ? `قائد الشهر (${activeBadgeMonth})` : `Leader of the Month (${activeBadgeMonth})`}</span>
+                          <span>{t('profileDisplay.leaderOfTheMonthActivebadgemonth', { activeBadgeMonth })}</span>
                         </span>
                       </div>
                     )}
@@ -582,7 +578,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 <div className="space-y-4">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">badge</span>
-                    <span>Personal Credentials</span>
+                    <span>{t('profileDisplay.personalCredentials')}</span>
                   </h2>
 
                   <div className="space-y-3.5 text-xs text-[#073D55]">
@@ -592,7 +588,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                         <span aria-hidden="true" className="material-symbols-outlined text-base">person</span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Full Name & Surname</span>
+                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplay.fullNameSurname')}</span>
                         <span className="font-bold text-[#073D55]">{fullName}</span>
                       </div>
                     </div>
@@ -616,7 +612,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                         <span aria-hidden="true" className="material-symbols-outlined text-base">cake</span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Birth Date</span>
+                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplay.birthDate')}</span>
                         <span className="font-bold text-[#073D55]">{profile.birthDate || 'N/A'}</span>
                       </div>
                     </div>
@@ -627,7 +623,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                         <span aria-hidden="true" className="material-symbols-outlined text-base">mail</span>
                       </div>
                       <div className="min-w-0 break-all">
-                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Email Address</span>
+                        <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplay.emailAddress')}</span>
                         <span className="font-bold text-[#073D55]">{profile.email || 'N/A'}</span>
                       </div>
                     </div>
@@ -665,14 +661,14 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                         className="w-full px-4 py-2.5 bg-[#073D55] hover:bg-[#0A5676] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">edit</span>
-                        <span>{isAr ? 'تعديل الملف الشخصي' : 'Edit Profile'}</span>
+                        <span>{t('profileDisplay.editProfile')}</span>
                       </button>
                     </div>
                   ) : (
                     <div className="pt-3 border-t border-[#073D55]/10">
                       <div className="px-3 py-2 bg-[#F4FAFC] rounded-xl border border-[#073D55]/10 flex items-center justify-center gap-2 text-xs text-[#778C8E]">
                         <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#778C8E]">lock</span>
-                        <span>{isAr ? 'الملف للعرض فقط' : 'Read-Only Profile'}</span>
+                        <span>{t('profileDisplay.readOnlyProfile')}</span>
                       </div>
                     </div>
                   )}
@@ -697,16 +693,16 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   </div>
                   <div>
                     <h2 className="text-xs font-bold uppercase tracking-widest text-[#073D55] font-['Cinzel']">
-                      Executive Biography
+                      {t('profileDisplay.executiveBiography')}
                     </h2>
                     <p className="text-[10px] text-[#778C8E] font-medium">
-                      Synthesized conclusion across all profile sections
+                      {t('profileDisplay.synthesizedConclusionAcrossAllProfileSections')}
                     </p>
                   </div>
                 </div>
                 <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#3AA5AF]/10 text-[#073D55] border border-[#3AA5AF]/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#3AA5AF] animate-pulse" />
-                  <span>Profile Overview</span>
+                  <span>{t('profileDisplay.profileOverview')}</span>
                 </span>
               </div>
 
@@ -737,7 +733,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
                     <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">work</span>
                     <div className="min-w-0">
-                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Current Role</span>
+                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">{t('profileDisplay.currentRole')}</span>
                       <span className="font-bold text-[#073D55] truncate block">
                         {[(profile.workExperiences || profile.workExperience)?.[0]?.jobTitle, (profile.workExperiences || profile.workExperience)?.[0]?.workplace].filter(Boolean).join(' @ ')}
                       </span>
@@ -750,7 +746,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
                     <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">psychology</span>
                     <div className="min-w-0">
-                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Core Strengths & Values</span>
+                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">{t('profileDisplay.coreStrengthsValues')}</span>
                       <span className="font-bold text-[#073D55] truncate block">
                         {profile.leadershipPhilosophy?.coreValues || profile.spiritualGrowth?.spiritualGifts || profile.personalReflection?.keyLeadershipStrengths}
                       </span>
@@ -763,7 +759,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   <div className="p-2.5 bg-white/80 rounded-xl border border-[#073D55]/10 flex items-center gap-2 text-xs">
                     <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] shrink-0">rocket_launch</span>
                     <div className="min-w-0">
-                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">Active Initiative</span>
+                      <span className="text-[9px] font-bold text-[#778C8E] uppercase block">{t('profileDisplay.activeInitiative')}</span>
                       <span className="font-bold text-[#073D55] truncate block">
                         {profile.teamPerformance?.initiativeNameAndDescription || profile.teamPerformance?.roleInInitiative}
                       </span>
@@ -778,7 +774,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#073D55]/10">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#778C8E] flex items-center gap-1.5 font-['Cinzel']">
                   <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">menu_book</span>
-                  <span>Profile Sections</span>
+                  <span>{t('profileDisplay.profileSections')}</span>
                 </span>
 
                 {/* Profile Completeness Progress */}
@@ -831,7 +827,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                       </span>
                       <span>{sec.label}</span>
                       {sec.isPrivate && (
-                        <span aria-hidden="true" className={`material-symbols-outlined text-xs ml-0.5 ${isActive ? 'text-amber-300' : 'text-amber-600'}`} title="Private Section">
+                        <span aria-hidden="true" className={`material-symbols-outlined text-xs ml-0.5 ${isActive ? 'text-amber-300' : 'text-amber-600'}`} title={t('profileDisplay.privateSection')}>
                           lock
                         </span>
                       )}
@@ -953,7 +949,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-lg text-[#3AA5AF]">person_search</span>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#073D55] font-['Cinzel']">
-                    Other Leaders
+                    {t('profileDisplay.otherLeaders')}
                   </h3>
                 </div>
                 <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
@@ -999,7 +995,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                             {isOtherLotm && (
                               <span
                                 className="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 text-amber-950 rounded-full flex items-center justify-center text-[9px] font-black shadow-xs"
-                                title="Leader of the Month"
+                                title={t('profileDisplay.leaderOfTheMonth')}
                               >
                                 ★
                               </span>
@@ -1056,7 +1052,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                     );
                   })
                 ) : (
-                  <p className="text-xs text-[#778C8E] text-center py-4">No other leader profiles found.</p>
+                  <p className="text-xs text-[#778C8E] text-center py-4">{t('profileDisplay.noOtherLeaderProfilesFound')}</p>
                 )}
               </div>
 
@@ -1067,7 +1063,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
                   className="w-full py-2 px-3 bg-[#F4FAFC] hover:bg-[#E6F4F6] text-[#073D55] hover:text-[#3AA5AF] border border-[#073D55]/15 hover:border-[#3AA5AF]/40 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
-                  <span>View Other Leaders</span>
+                  <span>{t('profileDisplay.viewOtherLeaders')}</span>
                 </button>
               </div>
             </div>

@@ -91,7 +91,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/10 rounded-full text-[11px] font-bold text-[#3AA5AF] uppercase tracking-wider mb-2">
             <span aria-hidden="true" className="material-symbols-outlined text-xs">info</span>
-            <span>{isAr ? 'عن البرنامج والمنصة' : 'About LEAP & Platform'}</span>
+            <span>{t('aboutUsView.aboutLeapPlatform')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight">
             {about.heroTitle}
@@ -109,7 +109,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               className="flex-1 md:flex-initial px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">grid_view</span>
-              <span>{isAr ? 'دليل القادة' : 'Meet Leaders'}</span>
+              <span>{t('aboutUsView.meetLeaders')}</span>
             </button>
           )}
           {onNavigateRegister && (
@@ -118,7 +118,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               className="flex-1 md:flex-initial px-4 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
-              <span>{isAr ? 'تسجيل ملف' : 'Register'}</span>
+              <span>{t('aboutUsView.register')}</span>
             </button>
           )}
         </div>
@@ -131,7 +131,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="w-full aspect-video rounded-2xl overflow-hidden border border-[#073D55]/15 shadow-sm bg-black">
             {loadedVideo === videoSrc ? <iframe
               src={videoSrc}
-              title="LEAP Leadership Presentation Video"
+              title={t('aboutUsView.leapLeadershipPresentationVideo')}
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               className="w-full h-full border-0 block"
@@ -139,12 +139,12 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               allowFullScreen
             /> : <button type="button" onClick={() => setLoadedVideo(videoSrc)}
               className="w-full h-full p-6 text-white flex flex-col items-center justify-center gap-3 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#3AA5AF]">
-              <span className="text-lg font-bold">{isAr ? 'تحميل فيديو التعريف ببرنامج LEAP' : 'Load LEAP introduction video'}</span>
-              <span className="text-sm">{isAr ? 'سيتم الاتصال بخدمة YouTube الخارجية.' : 'Connects to the external YouTube service.'}</span>
+              <span className="text-lg font-bold">{t('aboutUsView.loadLeapIntroductionVideo')}</span>
+              <span className="text-sm">{t('aboutUsView.connectsToTheExternalYoutubeService')}</span>
             </button>}
           </div>
           <a href={videoSrc} target="_blank" rel="noopener noreferrer" className="text-sm underline p-2 text-[#073D55]">
-            {isAr ? 'إذا تعذر تشغيل الفيديو، افتحه في نافذة جديدة' : 'Video unavailable? Open it in a new tab'}
+            {t('aboutUsView.videoUnavailableOpenItInA')}
           </a>
         </div>
 
@@ -191,7 +191,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-sm">psychology</span>
             <span className="text-[10px] uppercase tracking-widest text-[#3AA5AF] font-bold">
-              {isAr ? 'فلسفتنا ورؤيتنا الجوهرية' : 'Our Core Philosophy'}
+              {t('aboutUsView.ourCorePhilosophy')}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-100 italic leading-relaxed">
@@ -239,11 +239,11 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">verified</span>
             <h3 className="text-sm sm:text-base font-bold font-['Cinzel'] text-[#073D55]">
-              {isAr ? 'الركائز الأساسية لبرنامج LEAP' : 'Key Pillars of LEAP'}
+              {t('aboutUsView.keyPillarsOfLeap')}
             </h3>
           </div>
           <span className="text-[11px] font-bold text-[#778C8E] bg-white px-2.5 py-0.5 rounded-full border border-[#073D55]/10">
-            {about.pillars.length} {isAr ? 'ركائز' : 'Pillars'}
+            {about.pillars.length} {t('aboutUsView.pillars')}
           </span>
         </div>
 

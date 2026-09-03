@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 
 let teardown: () => void;
 let React: typeof import('react');
@@ -12,6 +12,7 @@ let LeaderBadgeIcon: typeof import('../src/components/LeaderBadgeIcon')['LeaderB
 let LeaderAvatar: typeof import('../src/components/GhostAvatar')['LeaderAvatar'];
 
 before(async () => {
+  await preloadTranslations();
   // The DOM must exist before React or Testing Library are imported: both read globals
   // at module scope.
   teardown = installDom();

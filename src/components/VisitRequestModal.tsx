@@ -21,7 +21,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
   requesterRole,
   onRequestSubmitted,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,11 +42,11 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
   const targetName = targetProfile.fullName || `${targetProfile.name} ${targetProfile.surname}`;
   const requesterName = requesterProfile
     ? requesterProfile.fullName || `${requesterProfile.name} ${requesterProfile.surname}`
-    : (requesterRole === 'guest' ? (isAr ? 'زائر' : 'Guest') : (isAr ? 'قائد' : 'Leader'));
+    : (requesterRole === 'guest' ? (t('visitRequestModal.guest')) : (t('visitRequestModal.leader')));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'طلب زيارة':'Request profile visit'} tabIndex={-1}
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('visitRequestModal.requestProfileVisit')} tabIndex={-1}
         className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -58,14 +58,14 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-base font-['Cinzel'] tracking-wide">
-                {isAr ? 'طلب تصريح زيارة للملف الشخصي' : 'Request Profile Visit Pass'}
+                {t('visitRequestModal.requestProfileVisitPass')}
               </h3>
               <p className="text-xs text-slate-300">
-                {isAr ? 'إرسال إشعار وطلب للموافقة للقائد' : 'Send an approval request to the leader'}
+                {t('visitRequestModal.sendAnApprovalRequestToThe')}
               </p>
             </div>
           </div>
-          <button aria-label={isAr ? 'إغلاق' : 'Close'}
+          <button aria-label={t('visitRequestModal.close')}
             onClick={onClose}
             className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
@@ -87,7 +87,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
             />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#3AA5AF]">
-                {isAr ? 'الملف المطلوب زيارته' : 'Target Profile'}
+                {t('visitRequestModal.targetProfile')}
               </div>
               <div className="text-sm font-bold text-[#073D55] truncate font-['Cinzel']">
                 {targetName}
@@ -108,7 +108,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
                 </>
               ) : (
                 <>
-                  By privacy policy, admins, trainers/companions, and volunteers have direct access. Leaders and guests require an <strong>approved visit pass from the leader</strong> who will choose the pass duration (1 day, 1 week, 1 month, etc.).
+                  {t('visitRequestModal.byPrivacyPolicyAdminsTrainersCompanions')} <strong>{t('visitRequestModal.approvedVisitPassFromTheLeader')}</strong> {t('visitRequestModal.whoWillChooseThePassDuration')}
                 </>
               )}
             </div>
@@ -117,16 +117,14 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
           {/* Optional Message Field */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-              {isAr ? 'رسالة أو سبب الزيارة (اختياري)' : 'Message or reason for visit (optional)'}
+              {t('visitRequestModal.messageOrReasonForVisitOptional')}
             </label>
             <textarea
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={
-                isAr
-                  ? 'مرحباً، أود الاطلاع على رؤيتك ومبادراتك القيادية لتبادل الخبرات...'
-                  : 'Hello, I would like to explore your leadership initiatives and spiritual mission for collaboration...'
+                t('visitRequestModal.helloIWouldLikeToExplore')
               }
               className="w-full text-xs p-3 bg-white border border-[#073D55]/20 rounded-xl focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] outline-none text-[#073D55] transition-all resize-none"
             />
@@ -139,7 +137,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-[#073D55] hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              {isAr ? 'إلغاء' : 'Cancel'}
+              {t('visitRequestModal.cancel')}
             </button>
             <button
               type="submit"
@@ -147,7 +145,7 @@ export const VisitRequestModal: React.FC<VisitRequestModalProps> = ({
               className="px-5 py-2.5 rounded-xl bg-[#073D55] text-white hover:bg-[#0A5676] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
-              <span>{isAr ? 'إرسال طلب الزيارة' : 'Send Visit Request'}</span>
+              <span>{t('visitRequestModal.sendVisitRequest')}</span>
             </button>
           </div>
         </form>

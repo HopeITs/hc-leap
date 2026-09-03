@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 /**
  * Charts load on their own (finding L-07).
  *
@@ -15,11 +16,14 @@ const CityChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({
 const CohortChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({ default: m.CohortChart })));
 
 /** Holds the chart's space while its module loads, so the card does not jump. */
-const ChartFallback: React.FC = () => (
-  <div className="h-full w-full flex items-center justify-center text-xs text-[#778C8E]" role="status">
-    Loading chart…
-  </div>
-);
+const ChartFallback: React.FC = () => {
+  const { t } = useLanguage();
+  return (
+    <div className="h-full w-full flex items-center justify-center text-xs text-[#778C8E]" role="status">
+      {t('adminDashboard.loadingChart')}
+    </div>
+  );
+};
 import { LeaderProfile } from '../types';
 import { calculateProfileCompleteness } from '../utils/completeness';
 import { LeaderAvatar } from './GhostAvatar';
@@ -33,6 +37,7 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups, summary }) => {
+  const { t } = useLanguage();
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>('All');
 
   const normalizedGroups = sortGroupNames(Array.from(new Set(groups.map(normalizeGroupName).filter(Boolean))));
@@ -114,10 +119,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white p-5 rounded-2xl border border-[#073D55]/15 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-bold text-[#778C8E] tracking-wider block">
-              Total Roster Leaders
+              {t('adminDashboard.totalRosterLeaders')}
             </span>
             <p className="text-3xl font-black text-[#073D55] mt-1 font-mono">{totalProfiles}</p>
-            <span className="text-[11px] font-semibold text-[#3AA5AF]">Across all cohorts</span>
+            <span className="text-[11px] font-semibold text-[#3AA5AF]">{t('adminDashboard.acrossAllCohorts')}</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-[#F4FAFC] border border-[#3AA5AF]/30 flex items-center justify-center text-[#073D55]">
             <span aria-hidden="true" className="material-symbols-outlined text-2xl">group</span>
@@ -127,11 +132,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white p-5 rounded-2xl border border-emerald-300 bg-emerald-50/20 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-bold text-emerald-800 tracking-wider block">
-              Approved Leaders
+              {t('adminDashboard.approvedLeaders')}
             </span>
             <p className="text-3xl font-black text-emerald-900 mt-1 font-mono">{approvedCount}</p>
             <span className="text-[11px] font-semibold text-emerald-700">
-              {totalProfiles > 0 ? Math.round((approvedCount / totalProfiles) * 100) : 0}% of total roster
+              {totalProfiles > 0 ? Math.round((approvedCount / totalProfiles) * 100) : 0}{t('adminDashboard.ofTotalRoster')}
             </span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
@@ -142,10 +147,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white p-5 rounded-2xl border border-amber-300 bg-amber-50/20 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-bold text-amber-800 tracking-wider block">
-              Pending Applications
+              {t('adminDashboard.pendingApplications')}
             </span>
             <p className="text-3xl font-black text-amber-900 mt-1 font-mono">{pendingCount}</p>
-            <span className="text-[11px] font-semibold text-amber-700">Requires review</span>
+            <span className="text-[11px] font-semibold text-amber-700">{t('adminDashboard.requiresReview')}</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
             <span aria-hidden="true" className="material-symbols-outlined text-2xl">pending_actions</span>
@@ -155,10 +160,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
         <div className="bg-white p-5 rounded-2xl border border-[#073D55]/15 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-bold text-[#778C8E] tracking-wider block">
-              Active Roster Groups
+              {t('adminDashboard.activeRosterGroups')}
             </span>
             <p className="text-3xl font-black text-[#073D55] mt-1 font-mono">{groups.length}</p>
-            <span className="text-[11px] font-semibold text-[#3AA5AF]">Organized cohorts</span>
+            <span className="text-[11px] font-semibold text-[#3AA5AF]">{t('adminDashboard.organizedCohorts')}</span>
           </div>
           <div className="w-12 h-12 rounded-xl bg-[#F4FAFC] border border-[#3AA5AF]/30 flex items-center justify-center text-[#073D55]">
             <span aria-hidden="true" className="material-symbols-outlined text-2xl">hub</span>
@@ -174,21 +179,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">bar_chart</span>
-                <span>Participants by Group &amp; Status</span>
+                <span>{t('adminDashboard.participantsByGroupAmpStatus')}</span>
               </h2>
               <p className="text-xs text-[#778C8E]">
-                Every participant in the programme, counted on the server — the same population as the totals above.
+                {t('adminDashboard.everyParticipantInTheProgrammeCounted')}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-[#778C8E] uppercase">Filter Group:</span>
+              <span className="text-[10px] font-bold text-[#778C8E] uppercase">{t('adminDashboard.filterGroup')}</span>
               <select
-                aria-label="Filter the chart and roster by group"
+                aria-label={t('adminDashboard.filterTheChartAndRosterBy')}
                 value={selectedGroupFilter}
                 onChange={(e) => setSelectedGroupFilter(e.target.value)}
                 className="text-xs font-bold text-[#073D55] bg-[#F4FAFC] border border-[#073D55]/20 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#3AA5AF]"
               >
-                <option value="All">All Groups</option>
+                <option value="All">{t('adminDashboard.allGroups')}</option>
                 {normalizedGroups.map((g) => (
                   <option key={g} value={g}>
                     {g}
@@ -214,10 +219,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <div className="pb-3 border-b border-[#073D55]/10">
             <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">pie_chart</span>
-              <span>Overall Status Roster</span>
+              <span>{t('adminDashboard.overallStatusRoster')}</span>
             </h2>
             <p className="text-xs text-[#778C8E]">
-              Total ratio of verified vs pending Applications.
+              {t('adminDashboard.totalRatioOfVerifiedVsPending')}
             </p>
           </div>
 
@@ -227,7 +232,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                 <StatusPieChart data={statusPieData} />
               </React.Suspense>
             ) : (
-              <p className="text-xs text-[#778C8E]">No status data available.</p>
+              <p className="text-xs text-[#778C8E]">{t('adminDashboard.noStatusDataAvailable')}</p>
             )}
           </div>
         </div>
@@ -241,9 +246,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h2 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">location_city</span>
-                <span>Current Page by City</span>
+                <span>{t('adminDashboard.currentPageByCity')}</span>
               </h2>
-              <p className="text-xs text-[#778C8E]">Geographic representation of registered leaders.</p>
+              <p className="text-xs text-[#778C8E]">{t('adminDashboard.geographicRepresentationOfRegisteredLeaders')}</p>
             </div>
             <span className="text-xs font-mono font-bold text-[#3AA5AF] bg-[#F4FAFC] px-2.5 py-1 rounded-lg border border-[#073D55]/10">
               {cityChartData.length} Cities
@@ -263,9 +268,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <div>
               <h2 className="font-['Cinzel'] font-bold text-base text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">school</span>
-                <span>Current Page by Cohort</span>
+                <span>{t('adminDashboard.currentPageByCohort')}</span>
               </h2>
-              <p className="text-xs text-[#778C8E]">Leaders grouped by training program cohorts.</p>
+              <p className="text-xs text-[#778C8E]">{t('adminDashboard.leadersGroupedByTrainingProgramCohorts')}</p>
             </div>
             <span className="text-xs font-mono font-bold text-[#073D55] bg-[#F4FAFC] px-2.5 py-1 rounded-lg border border-[#073D55]/10">
               {cohortChartData.length} Cohort{cohortChartData.length !== 1 ? 's' : ''}
@@ -287,7 +292,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
             <h2 className="font-['Cinzel'] font-bold text-lg text-[#073D55] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
               <span>
-                Current Page Detail ({selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
+                {t('adminDashboard.currentPageDetail')}{selectedGroupFilter === 'All' ? 'All Groups' : selectedGroupFilter})
               </span>
             </h2>
             <p className="text-xs text-[#778C8E]">
@@ -296,13 +301,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
                   a chart reading 900 invited the reader to believe the roster was 24. */}
               Showing {filteredProfiles.length} of {selectedGroupFilter === 'All'
                 ? summary.statusCounts.pending + summary.statusCounts.approved + summary.statusCounts.rejected
-                : countsFor(selectedGroupFilter).total} leader profile{filteredProfiles.length !== 1 ? 's' : ''}
-              {selectedGroupFilter === 'All' ? '' : ` in ${selectedGroupFilter}`}. Use the Leaders tab to search the full roster.
+                : countsFor(selectedGroupFilter).total} {t('adminDashboard.leaderProfile')}{filteredProfiles.length !== 1 ? 's' : ''}
+              {selectedGroupFilter === 'All' ? '' : ` in ${selectedGroupFilter}`}{t('adminDashboard.useTheLeadersTabToSearch')}
             </p>
           </div>
 
           <span className="text-xs font-bold font-mono text-[#073D55] bg-[#F4FAFC] px-3 py-1.5 rounded-lg border border-[#073D55]/15">
-            Group Filter: {selectedGroupFilter}
+            {t('adminDashboard.groupFilter')} {selectedGroupFilter}
           </span>
         </div>
 
@@ -310,12 +315,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="bg-[#073D55] text-white text-[11px] font-bold uppercase tracking-wider">
-                <th scope="col" className="p-3 pl-4">Leader Name</th>
+                <th scope="col" className="p-3 pl-4">{t('adminDashboard.leaderName')}</th>
                 <th scope="col" className="p-3">City</th>
                 <th scope="col" className="p-3">Cohort</th>
-                <th scope="col" className="p-3">Assigned Group</th>
+                <th scope="col" className="p-3">{t('adminDashboard.assignedGroup')}</th>
                 <th scope="col" className="p-3">Completeness</th>
-                <th scope="col" className="p-3 pr-4">Current Status</th>
+                <th scope="col" className="p-3 pr-4">{t('adminDashboard.currentStatus')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#073D55]/10 text-xs text-[#073D55]">

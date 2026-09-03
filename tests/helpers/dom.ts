@@ -116,3 +116,16 @@ export function installDom(url = 'http://localhost:3000/'): () => void {
     dom.window.close();
   };
 }
+
+/**
+ * Loads both dictionaries before any component renders.
+ *
+ * The copy is split into a chunk per language and fetched through `import()`, so the app
+ * awaits it in `main.tsx` before mounting. A test that renders without doing the same
+ * would assert against raw key names for one frame.
+ */
+export async function preloadTranslations(): Promise<void> {
+  const { loadLanguage } = await import('../../src/utils/translations');
+  await loadLanguage('ar');
+  await loadLanguage('en');
+}

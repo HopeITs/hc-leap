@@ -1,5 +1,21 @@
 import React, { ErrorInfo, ReactNode } from 'react';
 import { captureError } from '../utils/errorTracker';
+import { getTranslation, type Language, type TranslationKey } from '../utils/translations';
+
+/**
+ * The boundary is a class component, and it renders precisely when the tree above it has
+ * failed — so it reads the chosen language from storage rather than through React context,
+ * which may be part of what broke. Storage can throw in a locked-down browser; Arabic is
+ * the default the app itself starts from.
+ */
+const t = (key: TranslationKey): string => {
+  let language: Language = 'ar';
+  try {
+    const saved = localStorage.getItem('leap_language');
+    if (saved === 'en' || saved === 'ar') language = saved;
+  } catch { /* storage unavailable */ }
+  return getTranslation(language, key);
+};
 
 interface Props {
   children: ReactNode;
@@ -61,15 +77,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
             </div>
 
             <h2 className="text-2xl font-bold text-[#073D55] font-['Cinzel'] tracking-tight mb-2">
-              {this.props.fallbackTitle || 'Something went wrong / حدث خطأ غير متوقع'}
+              {this.props.fallbackTitle || t('errorBoundary.somethingWentWrong')}
             </h2>
 
             <p className="text-sm text-[#778C8E] mb-6 leading-relaxed">
-              We encountered an issue rendering this section. Your personal drafts and profiles remain safely stored.
-              <br />
-              <span className="text-xs opacity-90 mt-1 block">
-                حدث خطأ أثناء عرض هذا القسم. تم حفظ بياناتك وتدوين الخطأ في سجل التشخيص.
-              </span>
+              {t('errorBoundary.weEncounteredAnIssueRenderingThis')}
             </p>
 
             {/* Action Buttons */}
@@ -80,7 +92,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 className="px-5 py-2.5 bg-[#073D55] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#0A5676] transition-colors shadow-sm cursor-pointer flex items-center gap-2"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
-                Try Again / إعادة المحاولة
+                {t('errorBoundary.tryAgainإعادةالمحاولة')}
               </button>
 
               <button
@@ -89,7 +101,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 className="px-5 py-2.5 bg-slate-100 text-[#073D55] text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-200 transition-colors cursor-pointer flex items-center gap-2"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">home</span>
-                Home / الرئيسية
+                {t('errorBoundary.home')}
               </button>
 
               {this.props.onOpenDebugModal && (
@@ -99,7 +111,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                   className="px-4 py-2.5 border border-slate-300 text-slate-700 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-50 transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-600">terminal</span>
-                  Debug Logs
+                  {t('errorBoundary.debugLogs')}
                 </button>
               )}
             </div>

@@ -172,12 +172,10 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               </div>
               <div>
                 <h4 className="font-bold text-sm font-['Cinzel']">
-                  {incomingVisitRequests.length} {isAr ? 'طلب زيارة لملفك بانتظار موافقتك' : 'Visit Request(s) Awaiting Your Approval'}
+                  {incomingVisitRequests.length} {t('leaderLobby.visitRequestSAwaitingYourApproval')}
                 </h4>
                 <p className="text-xs text-amber-800">
-                  {isAr
-                    ? 'طلب قادة أو مشاركون تصريحاً لتصفح ملفك القيادي. حدد مدة الصلاحية واعتمد الزيارة.'
-                    : 'Leaders or participants have requested access to view your profile. Review and set duration.'}
+                  {t('leaderLobby.leadersOrParticipantsHaveRequestedAccess')}
                 </p>
               </div>
             </div>
@@ -188,7 +186,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               className="w-full sm:w-auto px-4 py-2 bg-[#073D55] hover:bg-[#0A5676] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-xs transition-colors shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">mark_email_unread</span>
-              <span>{isAr ? 'إدارة واعتماد الطلبات' : 'Review & Approve'}</span>
+              <span>{t('leaderLobby.reviewApprove')}</span>
             </button>
           </div>
         )}
@@ -202,12 +200,10 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-base md:text-lg text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">badge</span>
-                  <span>{isAr ? 'سجل ودليل القادة' : 'Leaders Roster'}</span>
+                  <span>{t('leaderLobby.leadersRoster')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  {isAr
-                    ? `عرض ${filteredProfiles.length} من إجمالي ${directoryPage.total} قائد مطابق`
-                    : `Showing ${filteredProfiles.length} of ${directoryPage.total} matching leaders`}
+                  {t('leaderLobby.showingLengthOfTotalMatchingLeaders', { length: filteredProfiles.length, total: directoryPage.total })}
                 </p>
               </div>
 
@@ -223,11 +219,11 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                     className="px-2.5 py-1 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 font-bold transition-colors flex items-center gap-1"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
-                    <span>{isAr ? 'إعادة ضبط' : 'Reset Filters'}</span>
+                    <span>{t('leaderLobby.resetFilters')}</span>
                   </button>
                 )}
                 <span className="px-3 py-1 bg-[#E6F4F6] text-[#073D55] font-bold text-xs rounded-lg border border-[#3AA5AF]/30">
-                  {directoryPage.total} {isAr ? 'قائد' : 'Leaders'}
+                  {directoryPage.total} {t('leaderLobby.leaders')}
                 </span>
               </div>
             </div>
@@ -243,8 +239,8 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={isAr ? 'ابحث في سجل القادة' : 'Search the leaders roster'}
-                  placeholder={isAr ? 'ابحث بالاسم، البريد، أو التخصص...' : 'Search by name, email, or skill...'}
+                  aria-label={t('leaderLobby.searchTheLeadersRoster')}
+                  placeholder={t('leaderLobby.searchByNameEmailOrSkill')}
                   className="w-full pl-9 pr-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-medium"
                 />
               </div>
@@ -252,12 +248,12 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               {/* Filter by Governorate */}
               <div className="relative">
                 <select
-                  aria-label={isAr ? 'تصفية حسب المحافظة' : 'Filter by governorate'}
+                  aria-label={t('leaderLobby.filterByGovernorate')}
                   value={selectedGovernorate}
                   onChange={(e) => setSelectedGovernorate(e.target.value)}
                   className="w-full px-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-semibold cursor-pointer"
                 >
-                  <option value="all">{isAr ? 'جميع المحافظات السورية' : 'All Governorates'}</option>
+                  <option value="all">{t('leaderLobby.allGovernorates')}</option>
                   {availableGovernorates.map((gov) => (
                     <option key={gov} value={gov}>
                       {isAr ? govMapAr[gov] || gov : gov}
@@ -269,12 +265,12 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               {/* Filter by Group */}
               <div className="relative">
                 <select
-                  aria-label={isAr ? 'تصفية حسب المجموعة القيادية' : 'Filter by leadership group'}
+                  aria-label={t('leaderLobby.filterByLeadershipGroup')}
                   value={selectedGroup}
                   onChange={(e) => setSelectedGroup(e.target.value)}
                   className="w-full px-3 py-2 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] focus:outline-none text-[#073D55] font-semibold cursor-pointer"
                 >
-                  <option value="all">{isAr ? 'جميع المجموعات القيادية' : 'All Leadership Groups'}</option>
+                  <option value="all">{t('leaderLobby.allLeadershipGroups')}</option>
                   {availableGroups.map((grp) => (
                     <option key={grp} value={grp}>
                       {grp}
@@ -293,7 +289,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
 
           {directoryLoading && (
             <p role="status" className="rounded-xl border border-[#3AA5AF]/30 bg-white px-4 py-3 text-center text-xs font-bold text-[#073D55]">
-              {isAr ? 'جارٍ تحميل صفحة الدليل…' : 'Loading directory page…'}
+              {t('leaderLobby.loadingDirectoryPage')}
             </p>
           )}
 
@@ -311,7 +307,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                 const isPendingForVisitor = !isDirectVisitor && currentUserId !== p.id && passForUser?.status === 'pending';
                 const isLockedForVisitor = !hasVisitAccess;
                 const leaderGov = p.city && p.city !== 'Syria' ? p.city : 'Aleppo';
-                const execBiography = getExecutiveBiography(p, isAr ? 'ar' : 'en');
+                const execBiography = getExecutiveBiography(p, (isAr ? 'ar' : 'en'));
 
                 return (
                   <article
@@ -384,10 +380,10 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                           {(p.isCurrentLeaderOfTheMonth || (p.leaderOfTheMonthBadges && p.leaderOfTheMonthBadges.length > 0)) && (
                             <span
                               className="px-2 py-0.5 bg-gradient-to-r from-[#073D55] to-[#3AA5AF] text-white text-[9px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1 shrink-0"
-                              title="Leader of the Month Awardee"
+                              title={t('leaderLobby.leaderOfTheMonthAwardee')}
                             >
                               <LeaderBadgeIcon className="w-2.5 h-5 shrink-0" />
-                              <span>{isAr ? 'قائد الشهر' : 'Leader of Month'}</span>
+                              <span>{t('leaderLobby.leaderOfMonth')}</span>
                             </span>
                           )}
                         </div>
@@ -402,9 +398,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                                 ? isAr
                                   ? `المجموعة ${normalizeGroupName(p.group)}`
                                   : normalizeGroupName(p.group)
-                                : isAr
-                                ? 'بدون مجموعة'
-                                : 'NO GROUP'}
+                                : t('leaderLobby.noGroup')}
                             </span>
                           </span>
 
@@ -418,7 +412,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                           {p.status === 'Pending Approval' && (
                             <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                              <span>Pending Approval</span>
+                              <span>{t('leaderLobby.pendingApproval')}</span>
                             </span>
                           )}
                           {p.status === 'Rejected' && (
@@ -429,19 +423,19 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                           {isApprovedForVisitor && (
                             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1">
                               <span aria-hidden="true" className="material-symbols-outlined text-xs text-emerald-600">verified_user</span>
-                              <span>{isAr ? 'تصريح ساري' : 'Pass Active'}</span>
+                              <span>{t('leaderLobby.passActive')}</span>
                             </span>
                           )}
                           {isPendingForVisitor && (
                             <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1">
                               <span aria-hidden="true" className="material-symbols-outlined text-xs text-amber-600">hourglass_top</span>
-                              <span>{isAr ? 'قيد الموافقة' : 'Pending Approval'}</span>
+                              <span>{t('leaderLobby.pendingApproval')}</span>
                             </span>
                           )}
                           {isLockedForVisitor && (
-                            <span className="px-2 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold rounded-md flex items-center gap-1" title={isAr ? 'يتطلب موافقة القائد لزيارة الملف' : 'Requires leader approval to visit'}>
+                            <span className="px-2 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold rounded-md flex items-center gap-1" title={t('leaderLobby.requiresLeaderApprovalToVisit')}>
                               <span aria-hidden="true" className="material-symbols-outlined text-xs text-slate-500">lock</span>
-                              <span>{isAr ? 'يتطلب موافقة' : 'Approval Req.'}</span>
+                              <span>{t('leaderLobby.approvalReq')}</span>
                             </span>
                           )}
 
@@ -459,7 +453,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                         <div className="p-3 bg-[#F8FCFD] border-s-2 border-[#3AA5AF] rounded-e-xl shadow-2xs group-hover:bg-[#F0F8FA] transition-colors">
                           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#3AA5AF] mb-1">
                             <span aria-hidden="true" className="material-symbols-outlined text-xs">history_edu</span>
-                            <span>{isAr ? 'السيرة التنفيذية' : 'Executive Biography'}</span>
+                            <span>{t('leaderLobby.executiveBiography')}</span>
                           </div>
                           <p className="text-xs text-[#073D55] leading-relaxed line-clamp-3 font-normal text-justify">
                             {execBiography}
@@ -472,24 +466,24 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
               })
             ) : (
               <div className="col-span-2 bg-white p-8 text-center border border-[#073D55]/15 rounded-2xl">
-                <p className="text-sm font-bold text-[#073D55] uppercase">No leaders found matching filter.</p>
-                <p className="text-xs text-[#778C8E] mt-1">Try adjusting search parameters or add a new leader.</p>
+                <p className="text-sm font-bold text-[#073D55] uppercase">{t('leaderLobby.noLeadersFoundMatchingFilter')}</p>
+                <p className="text-xs text-[#778C8E] mt-1">{t('leaderLobby.tryAdjustingSearchParametersOrAdd')}</p>
               </div>
             )}
           </div>
 
           {directoryPage.total > directoryPage.limit && (
-            <nav aria-label={isAr ? 'صفحات دليل القادة' : 'Leader directory pages'} className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#073D55]/15 bg-white p-3">
+            <nav aria-label={t('leaderLobby.leaderDirectoryPages')} className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#073D55]/15 bg-white p-3">
               <button
                 type="button"
                 disabled={directoryPage.offset === 0 || directoryLoading}
                 onClick={() => void loadOffset(Math.max(0, directoryPage.offset - directoryPage.limit))}
                 className="min-h-11 rounded-xl border border-[#073D55]/20 px-4 text-xs font-bold text-[#073D55] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {isAr ? 'السابق' : 'Previous'}
+                {t('leaderLobby.previous')}
               </button>
               <span className="text-xs font-bold text-[#778C8E]">
-                {isAr ? `الصفحة ${currentPage} من ${pageCount}` : `Page ${currentPage} of ${pageCount}`}
+                {t('leaderLobby.pageCurrentpageOfPagecount', { currentPage, pageCount })}
               </span>
               <button
                 type="button"
@@ -497,7 +491,7 @@ export const LeaderLobby: React.FC<LeaderLobbyProps> = ({
                 onClick={() => void loadOffset(directoryPage.nextOffset ?? directoryPage.offset)}
                 className="min-h-11 rounded-xl bg-[#073D55] px-4 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {isAr ? 'التالي' : 'Next'}
+                {t('leaderLobby.next')}
               </button>
             </nav>
           )}

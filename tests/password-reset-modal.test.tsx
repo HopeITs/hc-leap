@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 
 /**
  * The administrator's half of account recovery (finding L-02).
@@ -21,6 +21,7 @@ let LanguageProvider: typeof import('../src/context/LanguageContext')['LanguageP
 let PasswordResetModal: typeof import('../src/components/PasswordResetModal')['PasswordResetModal'];
 
 before(async () => {
+  await preloadTranslations();
   teardown = installDom();
   React = await import('react');
   ({ render, screen, cleanup } = await import('@testing-library/react'));

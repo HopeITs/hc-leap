@@ -13,8 +13,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenContactUs,
   siteSettings,
 }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  const { t } = useLanguage();
 
   const chcUrl = siteSettings?.contactUs?.chcWebsiteUrl || 'https://www.hcsyria.org';
   const leapUrl = siteSettings?.contactUs?.leapPublicUrl || 'https://www.hcsyria.org/projects/leap';
@@ -26,10 +25,10 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col items-center md:items-start">
           <div className="font-['Cinzel'] font-bold text-base tracking-wider text-white flex items-center gap-2">
             <LeapLogoSvg className="w-4 h-4 text-[#3AA5AF]" fill="#3AA5AF" />
-            <span>{isAr ? 'برنامج تمكين القادة (LEAP)' : 'LEAP Platform'}</span>
+            <span>{t('footer.leapPlatform')}</span>
           </div>
           <p className="text-[11px] text-[#C0C0C0]/80 mt-0.5">
-            {isAr ? 'تمكين القادة وتطوير المهارات • مركز رجاء المسيحي' : 'Leadership Empowerment & Development • Christian Hope Center'}
+            {t('footer.leadershipEmpowermentDevelopmentChristianHopeCenter')}
           </p>
         </div>
 
@@ -41,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({
             onClick={onOpenContactUs}
             className="hover:text-[#3AA5AF] transition-colors cursor-pointer bg-transparent border-none p-0 outline-none"
           >
-            {isAr ? 'اتصل بنا' : 'Contact Us'}
+            {t('footer.contactUs')}
           </button>
 
           <a
@@ -49,9 +48,9 @@ export const Footer: React.FC<FooterProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-[#3AA5AF] transition-colors cursor-pointer bg-transparent"
-            title={isAr ? 'موقع LEAP على الويب' : 'Online LEAP Web'}
+            title={t('footer.onlineLeapWeb')}
           >
-            {isAr ? 'موقع LEAP الإلكتروني' : 'Online LEAP Web'}
+            {t('footer.onlineLeapWeb2')}
           </a>
 
           <a
@@ -59,15 +58,15 @@ export const Footer: React.FC<FooterProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-[#3AA5AF] transition-colors cursor-pointer bg-transparent"
-            title={isAr ? 'مركز رجاء المسيحي' : 'Christian Hope Center'}
+            title={t('footer.christianHopeCenter')}
           >
-            {isAr ? 'CHC' : 'CHC'}
+            {t('footer.chc')}
           </a>
         </nav>
 
         {/* Copyright notice */}
         <div className="text-[11px] text-[#C0C0C0]/60 font-normal">
-          © {new Date().getFullYear()} {isAr ? 'مركز رجاء المسيحي. جميع الحقوق محفوظة.' : 'Christian Hope Center. All rights reserved.'}
+          © {new Date().getFullYear()} {t('footer.christianHopeCenterAllRightsReserved')}
         </div>
       </div>
     </footer>

@@ -10,8 +10,7 @@ interface CalendarHighlightsCardProps {
 export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
   onNavigateCalendar,
 }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  const { t } = useLanguage();
 
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedEventModal, setSelectedEventModal] = useState<CalendarEvent | null>(null);
@@ -48,7 +47,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
     const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
     
     const day = parts[2];
-    const month = d.toLocaleDateString(isAr ? 'ar-SY' : 'en-US', { month: 'short' }).toUpperCase();
+    const month = d.toLocaleDateString(t('calendarHighlightsCard.enUs'), { month: 'short' }).toUpperCase();
     return { day, month };
   };
 
@@ -60,10 +59,10 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
     const diffTime = eventDate.getTime() - todayDate.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return isAr ? 'اليوم' : 'Today';
-    if (diffDays === 1) return isAr ? 'غداً' : 'Tomorrow';
-    if (diffDays < 0) return isAr ? 'مكتمل' : 'Completed';
-    return isAr ? `بعد ${diffDays} أيام` : `In ${diffDays} days`;
+    if (diffDays === 0) return t('calendarHighlightsCard.today');
+    if (diffDays === 1) return t('calendarHighlightsCard.tomorrow');
+    if (diffDays < 0) return t('calendarHighlightsCard.completed');
+    return t('calendarHighlightsCard.inDiffdaysDays', { diffDays });
   };
 
   const getCategoryColor = (category: string) => {
@@ -88,10 +87,10 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
             <span aria-hidden="true" className="material-symbols-outlined text-base">campaign</span>
-            <span>{isAr ? 'نبض المجتمع والأنشطة • كن على اطلاع' : 'Stay Connected & Informed • Community Pulse'}</span>
+            <span>{t('calendarHighlightsCard.stayConnectedInformedCommunityPulse')}</span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
-            <span>{isAr ? 'تجدّد باستمرار: أحداث اليوم واللقاءات القادمة' : 'Keep Updated: Today\'s Spotlight & Upcoming Gatherings'}</span>
+            <span>{t('calendarHighlightsCard.keepUpdatedTodaySSpotlightUpcoming')}</span>
           </h2>
         </div>
 
@@ -100,7 +99,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
             onClick={onNavigateCalendar}
             className="px-4 py-2 bg-[#F4FAFC] hover:bg-[#3AA5AF] text-[#073D55] hover:text-[#073D55] font-bold text-xs rounded-xl border border-[#073D55]/15 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs group self-start sm:self-auto"
           >
-            <span>{isAr ? 'عرض التقويم الكامل' : 'View Full Calendar'}</span>
+            <span>{t('calendarHighlightsCard.viewFullCalendar')}</span>
             <span aria-hidden="true" className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform rtl:rotate-180">
               arrow_forward
             </span>
@@ -122,12 +121,12 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
               {featuredEvent.date === todayStr ? (
                 <span className="px-3 py-1 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[11px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1.5 animate-pulse">
                   <span className="w-2 h-2 rounded-full bg-slate-950"></span>
-                  <span>{isAr ? 'فعالية اليوم' : 'TODAY\'S EVENT'}</span>
+                  <span>{t('calendarHighlightsCard.todaySEvent')}</span>
                 </span>
               ) : (
                 <span className="px-3 py-1 bg-[#3AA5AF] text-[#073D55] text-[11px] font-black uppercase tracking-wider rounded-full shadow-xs flex items-center gap-1.5">
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">schedule</span>
-                  <span>{isAr ? 'الحدث القادم القريب' : 'NEXT UPCOMING'}</span>
+                  <span>{t('calendarHighlightsCard.nextUpcoming')}</span>
                 </span>
               )}
 
@@ -188,7 +187,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 onClick={() => setSelectedEventModal(featuredEvent)}
                 className="px-3 py-1.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
               >
-                <span>{isAr ? 'تفاصيل الفعالية' : 'Event Details'}</span>
+                <span>{t('calendarHighlightsCard.eventDetails')}</span>
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">info</span>
               </button>
             </div>
@@ -196,7 +195,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
         ) : (
           <div className="lg:col-span-6 bg-[#F4FAFC] p-6 rounded-2xl border border-[#073D55]/10 flex flex-col items-center justify-center text-center space-y-2 text-[#778C8E]">
             <span aria-hidden="true" className="material-symbols-outlined text-3xl text-[#3AA5AF]">event_busy</span>
-            <p className="text-xs font-bold">{isAr ? 'لا توجد فعاليات قادمة مسجلة حالياً' : 'No upcoming events currently scheduled.'}</p>
+            <p className="text-xs font-bold">{t('calendarHighlightsCard.noUpcomingEventsCurrentlyScheduled')}</p>
           </div>
         )}
 
@@ -205,10 +204,10 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
           <div className="flex items-center justify-between border-b border-[#073D55]/10 pb-2">
             <h4 className="text-xs font-bold text-[#073D55] uppercase tracking-wider flex items-center gap-1.5">
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">upcoming</span>
-              <span>{isAr ? 'الفعاليات القادمة قريباً' : 'Coming Soon'}</span>
+              <span>{t('calendarHighlightsCard.comingSoon')}</span>
             </h4>
             <span className="text-[10px] text-[#778C8E] font-mono font-bold">
-              {upcomingEvents.length} {isAr ? 'أنشطة' : 'Events'}
+              {upcomingEvents.length} {t('calendarHighlightsCard.events')}
             </span>
           </div>
 
@@ -257,7 +256,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
               })
             ) : (
               <p className="text-xs text-[#778C8E] italic py-4 text-center">
-                {isAr ? 'لا توجد أية فعاليات أخرى قادمة.' : 'No other upcoming events.'}
+                {t('calendarHighlightsCard.noOtherUpcomingEvents')}
               </p>
             )}
           </div>
@@ -268,7 +267,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 onClick={onNavigateCalendar}
                 className="text-xs font-bold text-[#3AA5AF] hover:text-[#073D55] flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <span>{isAr ? 'استعراض كافة الأنشطة ورزنامة السنة' : 'Browse full calendar & annual schedule'}</span>
+                <span>{t('calendarHighlightsCard.browseFullCalendarAnnualSchedule')}</span>
                 <span aria-hidden="true" className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
               </button>
             </div>
@@ -300,27 +299,27 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
             <div className="bg-[#F4FAFC] dark:bg-[#02131d] p-3 rounded-2xl space-y-2 text-xs border border-[#073D55]/10 dark:border-[#3AA5AF]/20">
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">event</span>
-                <span><strong>{isAr ? 'التاريخ:' : 'Date:'}</strong> {selectedEventModal.date} ({getDaysRemaining(selectedEventModal.date)})</span>
+                <span><strong>{t('calendarHighlightsCard.date')}</strong> {selectedEventModal.date} ({getDaysRemaining(selectedEventModal.date)})</span>
               </div>
               {selectedEventModal.time && (
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">schedule</span>
-                  <span><strong>{isAr ? 'الوقت:' : 'Time:'}</strong> {selectedEventModal.time}</span>
+                  <span><strong>{t('calendarHighlightsCard.time')}</strong> {selectedEventModal.time}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">location_city</span>
-                <span><strong>{isAr ? 'المدينة والمركز:' : 'City & Hub:'}</strong> {selectedEventModal.city}</span>
+                <span><strong>{t('calendarHighlightsCard.cityHub')}</strong> {selectedEventModal.city}</span>
               </div>
               {selectedEventModal.location && (
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">place</span>
-                  <span><strong>{isAr ? 'الموقع:' : 'Location:'}</strong> {selectedEventModal.location}</span>
+                  <span><strong>{t('calendarHighlightsCard.location')}</strong> {selectedEventModal.location}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">person</span>
-                <span><strong>{isAr ? 'المنظم:' : 'Organizer:'}</strong> {selectedEventModal.organizerName}</span>
+                <span><strong>{t('calendarHighlightsCard.organizer')}</strong> {selectedEventModal.organizerName}</span>
               </div>
             </div>
 
@@ -337,7 +336,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                   }}
                   className="px-4 py-2 bg-[#3AA5AF] text-[#073D55] font-bold text-xs rounded-xl hover:bg-[#4cbcc7] cursor-pointer flex items-center gap-1.5"
                 >
-                  <span>{isAr ? 'الذهاب إلى صفحة التقويم' : 'Go to Calendar Page'}</span>
+                  <span>{t('calendarHighlightsCard.goToCalendarPage')}</span>
                   <span aria-hidden="true" className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
                 </button>
               )}
@@ -346,7 +345,7 @@ export const CalendarHighlightsCard: React.FC<CalendarHighlightsCardProps> = ({
                 onClick={() => setSelectedEventModal(null)}
                 className="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl hover:bg-slate-300 cursor-pointer"
               >
-                {isAr ? 'إغلاق' : 'Close'}
+                {t('calendarHighlightsCard.close')}
               </button>
             </div>
           </div>

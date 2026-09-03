@@ -22,7 +22,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
   onRequestVisit,
   onBackToLobby,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -53,7 +53,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
 
             <div className="flex-1 min-w-0">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#3AA5AF]/20 text-[#3AA5AF] border border-[#3AA5AF]/30 inline-block mb-1.5">
-                {isAr ? 'ملف شخصي محمي' : 'Protected Profile'}
+                {t('visitAccessGate.protectedProfile')}
               </span>
               <h2 className="text-xl md:text-2xl font-bold font-['Cinzel'] text-white truncate">
                 {leaderName}
@@ -72,7 +72,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
             <div className="flex items-center gap-2.5 text-[#073D55]">
               <span aria-hidden="true" className="material-symbols-outlined text-xl text-[#3AA5AF]">admin_panel_settings</span>
               <h4 className="font-bold text-sm uppercase tracking-wide font-['Cinzel']">
-                {isAr ? 'سياسة زيارة الملفات القيادية' : 'Profile Access Policy'}
+                {t('visitAccessGate.profileAccessPolicy')}
               </h4>
             </div>
 
@@ -83,7 +83,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
                 </>
               ) : (
                 <>
-                  To respect personal reflections and private development milestones, <strong>Admins, Trainers/Companions, and Volunteers</strong> have direct unrestricted viewing permissions. <strong>Leaders and Guests</strong> require an approved visit pass granted by this leader.
+                  {t('visitAccessGate.toRespectPersonalReflectionsAndPrivate')} <strong>{t('visitAccessGate.adminsTrainersCompanionsAndVolunteers')}</strong> {t('visitAccessGate.haveDirectUnrestrictedViewingPermissions')} <strong>{t('visitAccessGate.leadersAndGuests')}</strong> {t('visitAccessGate.requireAnApprovedVisitPassGranted')}
                 </>
               )}
             </p>
@@ -97,12 +97,10 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
               </div>
               <div className="flex-1 text-center sm:text-left rtl:sm:text-right">
                 <h5 className="font-bold text-sm font-['Cinzel']">
-                  {isAr ? 'طلب الزيارة قيد الانتظار' : 'Visit Request Pending Approval'}
+                  {t('visitAccessGate.visitRequestPendingApproval')}
                 </h5>
                 <p className="text-xs text-amber-800 mt-1 leading-relaxed">
-                  {isAr
-                    ? `تم إرسال إشعار وطلب زيارة إلى القائد ${leaderName}. ستتمكن من تصفح كامل الملف فور قبول الطلب وتحديد مدة الزيارة.`
-                    : `An approval request was sent to ${leaderName}. You will gain access once they approve the pass duration.`}
+                  {t('visitAccessGate.anApprovalRequestWasSentTo', { leaderName })}
                 </p>
                 {pendingPass.message && (
                   <p className="text-[11px] text-amber-900/80 italic mt-2 bg-amber-100/60 p-2 rounded-lg">
@@ -119,12 +117,10 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
 
               <div>
                 <h4 className="font-bold text-base text-[#073D55] font-['Cinzel']">
-                  {isAr ? 'هل تود زيارة هذا الملف القيادي؟' : 'Request Access to This Profile'}
+                  {t('visitAccessGate.requestAccessToThisProfile')}
                 </h4>
                 <p className="text-xs text-[#778C8E] max-w-md mx-auto mt-1">
-                  {isAr
-                    ? `أرسل طلباً مباشراً للقائد ${leaderName}. سيصل إشعار فوري للقائد لاختيار مدة الصلاحية المناسبة (يوم، أسبوع، شهر...).`
-                    : `Send a direct request to ${leaderName}. They will receive an instant notification to choose a pass duration (1 day, 1 week, 1 month, etc.).`}
+                  {t('visitAccessGate.sendADirectRequestToLeadername', { leaderName })}
                 </p>
               </div>
 
@@ -134,7 +130,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
                 className="px-6 py-3 bg-[#073D55] hover:bg-[#0A5676] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center gap-2 mx-auto cursor-pointer"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
-                <span>{isAr ? 'إرسال طلب تصريح زيارة' : 'Send Visit Request'}</span>
+                <span>{t('visitAccessGate.sendVisitRequest')}</span>
               </button>
             </div>
           )}
@@ -147,7 +143,7 @@ export const VisitAccessGate: React.FC<VisitAccessGateProps> = ({
               className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-2"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_back</span>
-              <span>{isAr ? 'العودة إلى دليل القادة' : 'Back to Leader Directory'}</span>
+              <span>{t('visitAccessGate.backToLeaderDirectory')}</span>
             </button>
           </div>
         </div>

@@ -44,7 +44,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   canSeePrivateNotes: _canSeePrivateNotes = false,
   canSeePrivateSections = false,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const printableContainerRef = useRef<HTMLDivElement>(null);
   const dialogRef=useRef<HTMLDivElement>(null);
@@ -295,7 +295,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   const surname = profile.surname || profile.fullName?.split(' ').slice(1).join(' ') || '';
   const fullName = profile.fullName || `${name} ${surname}`.trim();
 
-  const printDate = new Date().toLocaleDateString(isAr ? 'ar-SY' : 'en-US', {
+  const printDate = new Date().toLocaleDateString(t('printPreviewModal.enUs'), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -309,7 +309,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   // Browser Print trigger with high-resolution iframe isolation
   const handleTriggerPrint = async () => {
     setIsPrinting(true);
-    setPrintFeedback(isAr ? 'جارٍ تحضير الطباعة المباشرة...' : 'Preparing direct printer dialog...');
+    setPrintFeedback(t('printPreviewModal.preparingDirectPrinterDialog'));
 
     const prevMode = viewMode;
     setViewMode('all');
@@ -417,7 +417,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         setViewMode(prevMode);
       }
       setIsPrinting(false);
-      setPrintFeedback(isAr ? 'تم فتح نافذة الطباعة بنجاح!' : 'Print window triggered!');
+      setPrintFeedback(t('printPreviewModal.printWindowTriggered'));
       setTimeout(() => setPrintFeedback(null), 4000);
     }, 1000);
   };
@@ -438,20 +438,20 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">school</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'التعليم والمؤهلات العلمية' : 'Education & Qualifications'}
+                {t('printPreviewModal.educationQualifications')}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'المؤهل العلمي' : 'Degree / Certificate'}</span>
+                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.degreeCertificate')}</span>
                 <span className="font-bold text-[11px] block mt-0.5" style={{ color: '#073D55' }}>{edu?.academicQualification || '-'}</span>
               </div>
               <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'التخصص الدراسي' : 'Field of Study'}</span>
+                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.fieldOfStudy')}</span>
                 <span className="font-bold text-[11px] block mt-0.5" style={{ color: '#073D55' }}>{edu?.fieldOfStudy || '-'}</span>
               </div>
               <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'السنة / المرحلة' : 'Academic Year'}</span>
+                <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.academicYear')}</span>
                 <span className="font-bold text-[11px] block mt-0.5" style={{ color: '#073D55' }}>{edu?.academicYear || '-'}</span>
               </div>
             </div>
@@ -472,7 +472,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">work</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الخبرات المهنية والعملية' : 'Work Experience'}
+                {t('printPreviewModal.workExperience')}
               </h3>
             </div>
             {works.length > 0 ? (
@@ -494,7 +494,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               </div>
             ) : (
               <p className="text-[10px] italic p-1.5 rounded" style={{ color: '#64748b', backgroundColor: '#f8fafc' }}>
-                {isAr ? 'لا توجد خبرات مهنية مدونة' : 'No work experience recorded'}
+                {t('printPreviewModal.noWorkExperienceRecorded')}
               </p>
             )}
           </div>
@@ -514,7 +514,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الأدوار والمشاريع القيادية' : 'Leadership Roles & Services'}
+                {t('printPreviewModal.leadershipRolesServices')}
               </h3>
             </div>
             {leads.length > 0 ? (
@@ -535,7 +535,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               </div>
             ) : (
               <p className="text-[10px] italic p-1.5 rounded" style={{ color: '#64748b', backgroundColor: '#f8fafc' }}>
-                {isAr ? 'لا توجد أدوار قيادية مدونة' : 'No leadership roles recorded'}
+                {t('printPreviewModal.noLeadershipRolesRecorded')}
               </p>
             )}
           </div>
@@ -555,7 +555,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">workspace_premium</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الدورات التدريبية والشهادات' : 'Training & Certifications'}
+                {t('printPreviewModal.trainingCertifications')}
               </h3>
             </div>
             {courses.length > 0 ? (
@@ -571,7 +571,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               </div>
             ) : (
               <p className="text-[10px] italic p-1.5 rounded" style={{ color: '#64748b', backgroundColor: '#f8fafc' }}>
-                {isAr ? 'لا توجد دورات تدريبية مدونة' : 'No training courses recorded'}
+                {t('printPreviewModal.noTrainingCoursesRecorded')}
               </p>
             )}
           </div>
@@ -592,7 +592,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">format_quote</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الآية الموجهة والفلسفة القيادية' : 'Guiding Verse & Philosophy'}
+                {t('printPreviewModal.guidingVersePhilosophy')}
               </h3>
             </div>
             <div className="space-y-1.5 text-xs">
@@ -607,7 +607,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               {roleModel && (
                 <div className="p-2 rounded-lg border flex items-center justify-between gap-2" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
                   <span className="text-[9px] uppercase font-bold" style={{ color: '#64748b' }}>
-                    {isAr ? 'القدوة القيادية' : 'Leadership Role Model'}
+                    {t('printPreviewModal.leadershipRoleModel')}
                   </span>
                   <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>{roleModel}</span>
                 </div>
@@ -630,25 +630,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">psychology</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'التأمل الشخصي والسمات' : 'Personal Reflection & Traits'}
+                {t('printPreviewModal.personalReflectionTraits')}
               </h3>
             </div>
             <div className="space-y-1.5 text-xs">
               {ref?.whoAmI && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'تعريف الذات' : 'Who Am I'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.whoAmI')}</span>
                   <p className="font-medium text-[10px] leading-relaxed mt-0.5" style={{ color: '#1e293b' }}>{ref.whoAmI}</p>
                 </div>
               )}
               {ref?.currentAreaOfLeadership && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'مجال الخدمة والقيادة الحالية' : 'Current Leadership Area'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.currentLeadershipArea')}</span>
                   <p className="font-medium text-[10px] leading-relaxed mt-0.5" style={{ color: '#1e293b' }}>{ref.currentAreaOfLeadership}</p>
                 </div>
               )}
               {ref?.distinguishingTraits && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'السمات القيادية المميزة' : 'Distinguishing Traits'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.distinguishingTraits')}</span>
                   <p className="font-medium text-[10px] leading-relaxed mt-0.5" style={{ color: '#1e293b' }}>{ref.distinguishingTraits}</p>
                 </div>
               )}
@@ -670,19 +670,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">pie_chart</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'تحليل نمط الشخصية (DISC Profile)' : 'DISC Personality Profile'}
+                {t('printPreviewModal.discPersonalityProfile')}
               </h3>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {disc?.discPersonalityDescription && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'وصف النمط' : 'Profile Description'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.profileDescription')}</span>
                   <p className="font-medium text-[10px] leading-relaxed mt-0.5" style={{ color: '#1e293b' }}>{disc.discPersonalityDescription}</p>
                 </div>
               )}
               {disc?.discPersonalityAnalysis && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'التحليل والاستنتاج' : 'Personal Analysis'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.personalAnalysis')}</span>
                   <p className="font-medium text-[10px] leading-relaxed mt-0.5" style={{ color: '#1e293b' }}>{disc.discPersonalityAnalysis}</p>
                 </div>
               )}
@@ -704,25 +704,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">auto_awesome</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'النمو والتكوين الروحي' : 'Spiritual Formation & Gifts'}
+                {t('printPreviewModal.spiritualFormationGifts')}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               {sp?.spiritualGifts && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'المواهب الروحية' : 'Spiritual Gifts'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.spiritualGifts')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{sp.spiritualGifts}</p>
                 </div>
               )}
               {sp?.spiritualMission && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الرسالة الروحية' : 'Spiritual Mission'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.spiritualMission')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{sp.spiritualMission}</p>
                 </div>
               )}
               {sp?.christianLeaderStudied && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الشخصية المدروسة' : 'Studied Leader'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.studiedLeader')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{sp.christianLeaderStudied}</p>
                 </div>
               )}
@@ -744,25 +744,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">ads_click</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الجانب الاستراتيجي والأهداف' : 'Strategic Plan & SMART Goals'}
+                {t('printPreviewModal.strategicPlanSmartGoals')}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               {st?.personalLeadershipVision && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الرؤية القيادية' : 'Vision'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.vision')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{st.personalLeadershipVision}</p>
                 </div>
               )}
               {st?.targetAudience && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الفئة المستهدفة' : 'Audience'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.audience')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{st.targetAudience}</p>
                 </div>
               )}
               {st?.practicalApplication && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'التطبيق العملي' : 'Application'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.application')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{st.practicalApplication}</p>
                 </div>
               )}
@@ -784,19 +784,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">stars</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'الخبرات والمهارات المكتسبة' : 'Acquired Experiences & Skills'}
+                {t('printPreviewModal.acquiredExperiencesSkills')}
               </h3>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {acq?.acquiredSkillsDuringProgram && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'مهارات أُضيفت بالبرنامج' : 'Skills in LEAP'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.skillsInLeap')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{acq.acquiredSkillsDuringProgram}</p>
                 </div>
               )}
               {acq?.preExistingPersonalSkills && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'مهارات سابقة' : 'Pre-existing Skills'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.preExistingSkills')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{acq.preExistingPersonalSkills}</p>
                 </div>
               )}
@@ -818,25 +818,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">diversity_3</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'أداء وقيم العمل الجماعي' : 'Team Performance & Impact'}
+                {t('printPreviewModal.teamPerformanceImpact')}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               {tm?.initiativeNameAndDescription && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'المبادرة' : 'Initiative'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.initiative')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{tm.initiativeNameAndDescription}</p>
                 </div>
               )}
               {tm?.roleInInitiative && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الدور' : 'Role'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.role')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{tm.roleInInitiative}</p>
                 </div>
               )}
               {tm?.personalImpactAdded && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الأثر المضاف' : 'Impact'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.impact')}</span>
                   <p className="font-medium text-[10px] mt-0.5" style={{ color: '#1e293b' }}>{tm.personalImpactAdded}</p>
                 </div>
               )}
@@ -858,19 +858,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">verified_user</span>
               </span>
               <h3 className="font-bold text-[11px] uppercase tracking-wide" style={{ color: '#073D55' }}>
-                {isAr ? 'التقييم القيادي الشخصي' : 'Personal Leadership Evaluation'}
+                {t('printPreviewModal.personalLeadershipEvaluation')}
               </h3>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {ev?.strengths && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#166534' }}>{isAr ? 'نقاط القوة' : 'Strengths'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#166534' }}>{t('printPreviewModal.strengths')}</span>
                   <p className="font-medium text-[10px] mt-0.5 leading-relaxed" style={{ color: '#14532d' }}>{ev.strengths}</p>
                 </div>
               )}
               {ev?.areasForImprovement && (
                 <div className="p-2 rounded-lg border" style={{ backgroundColor: '#fffbeb', borderColor: '#fde68a' }}>
-                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#92400e' }}>{isAr ? 'مجالات التطوير' : 'Areas for Improvement'}</span>
+                  <span className="text-[9px] uppercase block font-bold" style={{ color: '#92400e' }}>{t('printPreviewModal.areasForImprovement')}</span>
                   <p className="font-medium text-[10px] mt-0.5 leading-relaxed" style={{ color: '#78350f' }}>{ev.areasForImprovement}</p>
                 </div>
               )}
@@ -917,19 +917,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 </div>
                 <div>
                   <h2 id="print-preview-title" className="text-sm font-bold font-['Cinzel'] tracking-wide">
-                    {isAr ? 'معاينة وتصدير السجل الرسمي (A4)' : 'OFFICIAL LEAP A4 RECORD'}
+                    {t('printPreviewModal.officialLeapA4Record')}
                   </h2>
                   <p className="text-[11px] text-slate-300">
-                    {fullName} • {totalPages} {isAr ? 'صفحة' : 'page(s)'}
+                    {fullName} • {totalPages} {t('printPreviewModal.pageS')}
                   </p>
                 </div>
               </div>
 
-              <button aria-label={isAr ? 'إغلاق' : 'Close'}
+              <button aria-label={t('printPreviewModal.close')}
                 type="button"
                 onClick={onClose}
                 className="w-7 h-7 rounded-full bg-[#052b3c] hover:bg-[#3AA5AF] hover:text-[#073D55] text-slate-300 transition-colors flex items-center justify-center cursor-pointer"
-                title={isAr ? 'إغلاق' : 'Close'}
+                title={t('printPreviewModal.close')}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">close</span>
               </button>
@@ -944,7 +944,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#073D55] dark:text-[#3AA5AF] flex items-center gap-1">
                       <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
-                      <span>{isAr ? 'خيارات التنسيق' : 'Layout Settings'}</span>
+                      <span>{t('printPreviewModal.layoutSettings')}</span>
                     </span>
                   </div>
 
@@ -956,7 +956,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                       onChange={(e) => setHideEmptySections(e.target.checked)}
                       className="rounded text-[#3AA5AF] focus:ring-[#3AA5AF] w-4 h-4 cursor-pointer"
                     />
-                    <span>{isAr ? 'إخفاء الأقسام الفارغة تلقائياً' : 'Auto-hide empty sections'}</span>
+                    <span>{t('printPreviewModal.autoHideEmptySections')}</span>
                   </label>
 
                   {/* Density Mode */}
@@ -971,7 +971,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                       }`}
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-sm">density_medium</span>
-                      <span>{isAr ? 'تنسيق مكثف' : 'Compact'}</span>
+                      <span>{t('printPreviewModal.compact')}</span>
                     </button>
                     <button
                       type="button"
@@ -983,7 +983,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                       }`}
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-sm">density_large</span>
-                      <span>{isAr ? 'تنسيق متوازن' : 'Comfortable'}</span>
+                      <span>{t('printPreviewModal.comfortable')}</span>
                     </button>
                   </div>
                 </div>
@@ -992,14 +992,14 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#3AA5AF]/20">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#073D55] dark:text-[#3AA5AF]">
-                      {isAr ? 'أقسام التقرير' : 'Sections'}
+                      {t('printPreviewModal.sections')}
                     </span>
                     <button
                       type="button"
                       onClick={handleToggleAll}
                       className="text-[10px] text-[#3AA5AF] hover:underline font-bold cursor-pointer"
                     >
-                      {isAllSelected ? (isAr ? 'إلغاء التحديد' : 'Deselect All') : (isAr ? 'تحديد الكل' : 'Select All')}
+                      {isAllSelected ? (t('printPreviewModal.deselectAll')) : (t('printPreviewModal.selectAll'))}
                     </button>
                   </div>
 
@@ -1024,7 +1024,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           <span className="text-[11px] truncate flex-1">{isAr ? sec.labelAr : sec.labelEn}</span>
                           {!hasData && (
                             <span className="text-[9px] px-1 py-0.2 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded font-normal shrink-0">
-                              {isAr ? 'فارغ' : 'Empty'}
+                              {t('printPreviewModal.empty')}
                             </span>
                           )}
                         </label>
@@ -1044,12 +1044,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     {isExportingPdf ? (
                       <>
                         <span aria-hidden="true" className="material-symbols-outlined text-base animate-spin">progress_activity</span>
-                        <span>{isAr ? 'جارٍ تحميل PDF...' : 'Exporting PDF...'}</span>
+                        <span>{t('printPreviewModal.exportingPdf')}</span>
                       </>
                     ) : (
                       <>
                         <span aria-hidden="true" className="material-symbols-outlined text-base">picture_as_pdf</span>
-                        <span>{isAr ? 'طباعة / حفظ PDF نصي' : 'Print / Save Accessible PDF'}</span>
+                        <span>{t('printPreviewModal.printSaveAccessiblePdf')}</span>
                       </>
                     )}
                   </button>
@@ -1063,12 +1063,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     {isPrinting ? (
                       <>
                         <span aria-hidden="true" className="material-symbols-outlined text-base animate-spin">progress_activity</span>
-                        <span>{isAr ? 'جارٍ تحضير الطباعة...' : 'Preparing Print...'}</span>
+                        <span>{t('printPreviewModal.preparingPrint')}</span>
                       </>
                     ) : (
                       <>
                         <span aria-hidden="true" className="material-symbols-outlined text-base">print</span>
-                        <span>{isAr ? 'طباعة المستند' : 'Print Document'}</span>
+                        <span>{t('printPreviewModal.printDocument')}</span>
                       </>
                     )}
                   </button>
@@ -1106,7 +1106,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           : 'bg-slate-100 dark:bg-[#052b3c] text-slate-700 dark:text-slate-300'
                       }`}
                     >
-                      {isAr ? 'عرض كافة الصفحات' : 'All Pages'}
+                      {t('printPreviewModal.allPages')}
                     </button>
                     <button
                       type="button"
@@ -1117,7 +1117,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           : 'bg-slate-100 dark:bg-[#052b3c] text-slate-700 dark:text-slate-300'
                       }`}
                     >
-                      {isAr ? 'صفحة مفردة' : 'Single Page'}
+                      {t('printPreviewModal.singlePage')}
                     </button>
                   </div>
 
@@ -1146,7 +1146,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   )}
 
                   <div className="text-[11px] text-slate-500 dark:text-slate-300 font-medium">
-                    {totalPages === 1 ? (isAr ? 'مستند مدمج في صفحة واحدة' : 'Compact 1-Page Document') : `${totalPages} ${isAr ? 'صفحات متناسقة' : 'Pages'}`}
+                    {totalPages === 1 ? (t('printPreviewModal.compact1PageDocument')) : `${totalPages} ${t('printPreviewModal.pages')}`}
                   </div>
                 </div>
 
@@ -1202,18 +1202,18 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                   </div>
                                   <div>
                                     <h1 className="font-['Cinzel'] font-extrabold text-[13px] tracking-wide" style={{ color: '#073D55' }}>
-                                      LEADERSHIP EMPOWERMENT & ACHIEVEMENT PROGRAM
+                                      {t('printPreviewModal.leadershipEmpowermentAchievementProgram')}
                                     </h1>
                                     <p className="text-[10px] font-bold tracking-wider uppercase" style={{ color: '#3AA5AF' }}>
-                                      {isAr ? 'السجل القيادي الرسمي - قادة سوريا' : 'Official Leader Profile & Leadership Portfolio'}
+                                      {t('printPreviewModal.officialLeaderProfileLeadershipPortfolio')}
                                     </p>
                                   </div>
                                 </div>
 
                                 <div className="text-right space-y-0.5 text-[9px] font-semibold" style={{ color: '#64748b' }}>
-                                  <p>{isAr ? 'تاريخ التصدير:' : 'Print Date:'} <span className="font-bold" style={{ color: '#073D55' }}>{printDate}</span></p>
-                                  <p>{isAr ? 'الحالة:' : 'Status:'} <span className="font-bold" style={{ color: '#0284c7' }}>{profile.status || 'Active'}</span></p>
-                                  <p>{isAr ? 'المجموعة:' : 'Group:'} <span className="font-bold" style={{ color: '#073D55' }}>{profile.group || 'G01'}</span></p>
+                                  <p>{t('printPreviewModal.printDate')} <span className="font-bold" style={{ color: '#073D55' }}>{printDate}</span></p>
+                                  <p>{t('printPreviewModal.status')} <span className="font-bold" style={{ color: '#0284c7' }}>{profile.status || 'Active'}</span></p>
+                                  <p>{t('printPreviewModal.group')} <span className="font-bold" style={{ color: '#073D55' }}>{profile.group || 'G01'}</span></p>
                                 </div>
                               </div>
                             </div>
@@ -1229,7 +1229,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                 </span>
                               </div>
                               <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: '#3AA5AF' }}>
-                                {isAr ? `السجل القيادي • صفحة ${pageNum}` : `LEAP LEADER RECORD • PAGE ${pageNum}`}
+                                {t('printPreviewModal.leapLeaderRecordPagePagenum', { pageNum })}
                               </span>
                             </div>
                           )}
@@ -1243,10 +1243,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                               <div className="flex items-center justify-between border-b pb-1" style={{ borderColor: '#e2e8f0' }}>
                                 <span className="text-[10px] font-bold uppercase tracking-wide flex items-center gap-1.5" style={{ color: '#073D55' }}>
                                   <span aria-hidden="true" className="material-symbols-outlined text-xs">badge</span>
-                                  <span>{isAr ? 'البيانات الشخصية والأساسية' : 'Personal Information & Basic Details'}</span>
+                                  <span>{t('printPreviewModal.personalInformationBasicDetails')}</span>
                                 </span>
                                 <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded" style={{ backgroundColor: 'rgba(58, 165, 175, 0.15)', color: '#073D55' }}>
-                                  {isAr ? 'معتمد' : 'Official'}
+                                  {t('printPreviewModal.official')}
                                 </span>
                               </div>
 
@@ -1262,45 +1262,45 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
                                 <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 flex-1 text-xs">
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الاسم الكامل' : 'Full Name'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.fullName')}</span>
                                     <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>{fullName}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'المدينة / المركز' : 'City / Location'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.cityLocation')}</span>
                                     <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>{profile.city || '-'}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الجنس' : 'Gender'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.gender')}</span>
                                     <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>{profile.gender || '-'}</span>
                                   </div>
 
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'تاريخ ومكان الولادة' : 'Birth Date & Location'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.birthDateLocation')}</span>
                                     <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>
                                       {profile.birthDate ? `${profile.birthDate} ${profile.birthLocation ? `(${profile.birthLocation})` : ''}` : '-'}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الجوال / واتساب' : 'Mobile / WhatsApp'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.mobileWhatsapp')}</span>
                                     <span className="font-bold text-[11px]" style={{ color: '#073D55' }}>{profile.mobileWhatsapp || '-'}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'البريد الإلكتروني' : 'Email'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.email')}</span>
                                     <span className="font-bold text-[10px] truncate block" style={{ color: '#073D55' }}>{profile.email || '-'}</span>
                                   </div>
 
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الرقم الوطني' : 'National ID'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.nationalId')}</span>
                                     <span className="font-bold text-[10px]" style={{ color: '#073D55' }}>{profile.nationalId || '-'}</span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'اسم الأب والأم' : 'Parents'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.parents')}</span>
                                     <span className="font-bold text-[10px]" style={{ color: '#073D55' }}>
                                       {profile.fatherName || '-'} / {profile.motherName || '-'}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{isAr ? 'الدفعة والمجموعة' : 'Cohort & Group'}</span>
+                                    <span className="text-[8px] uppercase block font-bold" style={{ color: '#64748b' }}>{t('printPreviewModal.cohortGroup')}</span>
                                     <span className="font-bold text-[10px]" style={{ color: '#073D55' }}>
                                       {profile.cohort || 'LEAP Batch'} - {profile.group || 'G01'}
                                     </span>
@@ -1321,9 +1321,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           className="pt-2 border-t flex items-center justify-between text-[9px] mt-auto shrink-0"
                           style={{ borderColor: '#cbd5e1', color: '#64748b' }}
                         >
-                          <span>LEAP Syria Leader Network Platform</span>
+                          <span>{t('printPreviewModal.leapSyriaLeaderNetworkPlatform')}</span>
                           <span className="font-bold" style={{ color: '#073D55' }}>
-                            {isAr ? `صفحة ${pageNum} من ${totalPages}` : `Page ${pageNum} of ${totalPages}`}
+                            {t('printPreviewModal.pagePagenumOfTotalpages', { pageNum, totalPages })}
                           </span>
                         </div>
                       </div>

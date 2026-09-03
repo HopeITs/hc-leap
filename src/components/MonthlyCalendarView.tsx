@@ -25,8 +25,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   onSelectProfile,
   onNavigateLobby,
 }) => {
-  const { language, t } = useLanguage();
-  const isAr = language === 'ar';
+  const { t } = useLanguage();
   const activeProfile=actingProfile(profiles,currentUserId);
 
   // Calendar state
@@ -280,7 +279,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   };
   return (
     <div className="w-full min-w-0 max-w-[1280px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-4 md:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8 font-['Be_Vietnam_Pro']">
-      {actionError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-lg flex items-center justify-between gap-3"><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss calendar error">Dismiss</button></div>}
+      {actionError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-lg flex items-center justify-between gap-3"><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label={t('monthlyCalendarView.dismissCalendarError')}>Dismiss</button></div>}
       
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-[#073D55] via-[#0a4d6b] to-[#073D55] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 text-white shadow-xl relative overflow-hidden border-b-4 border-[#3AA5AF]">
@@ -293,22 +292,20 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 bg-[#3AA5AF]/20 text-[#3AA5AF] border border-[#3AA5AF]/40 rounded-full text-xs font-mono font-bold uppercase tracking-widest">
-                {isAr ? 'مركز رجاء المسيحي - LEAP' : 'Christian Hope Center LEAP'}
+                {t('monthlyCalendarView.christianHopeCenterLeap')}
               </span>
               <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full text-[10px] font-extrabold uppercase">
-                {isAr ? `جدول ${year}` : `${year} Schedule`}
+                {t('monthlyCalendarView.yearSchedule', { year })}
               </span>
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold tracking-wide font-['Cinzel'] text-white flex items-center gap-3">
               <span aria-hidden="true" className="material-symbols-outlined text-3xl md:text-4xl text-[#3AA5AF]">
                 calendar_month
               </span>
-              <span>{isAr ? 'التقويم الشهري والمبادرات' : 'Monthly Calendar & Initiatives'}</span>
+              <span>{t('monthlyCalendarView.monthlyCalendarInitiatives')}</span>
             </h1>
             <p className="text-sm md:text-base text-slate-200 font-light leading-relaxed">
-              {isAr
-                ? 'استكشف الفعاليات القادمة، وورش العمل القيادية الإقليمية، والخلوات الروحية، ومبادرات الأثر المجتمعي في مختلف المحافظات السورية.'
-                : 'Explore upcoming events, regional leadership workshops, spiritual retreats, and major community impact initiatives across Syrian cities.'}
+              {t('monthlyCalendarView.exploreUpcomingEventsRegionalLeadershipWorkshops')}
             </p>
 
             {/* Action Buttons - Horizontally aligned on left side so logo on right is unobscured */}
@@ -318,7 +315,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 className="px-5 py-2.5 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">event_available</span>
-                <span>{isAr ? 'جدولة فعالية' : 'Schedule Event'}</span>
+                <span>{t('monthlyCalendarView.scheduleEvent')}</span>
               </button>
 
               <button
@@ -326,7 +323,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">rocket_launch</span>
-                <span>{isAr ? 'إطلاق مبادرة' : 'Launch Initiative'}</span>
+                <span>{t('monthlyCalendarView.launchInitiative')}</span>
               </button>
             </div>
           </div>
@@ -366,7 +363,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">calendar_view_month</span>
-              <span>{isAr ? 'عرض التقويم' : 'Calendar View'}</span>
+              <span>{t('monthlyCalendarView.calendarView')}</span>
             </button>
 
             <button
@@ -378,7 +375,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">rocket_launch</span>
-              <span>{isAr ? `لوحة المبادرات (${filteredInitiatives.length})` : `Initiatives Board (${filteredInitiatives.length})`}</span>
+              <span>{t('monthlyCalendarView.initiativesBoardLength', { length: filteredInitiatives.length })}</span>
             </button>
 
             <button
@@ -390,7 +387,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">format_list_bulleted</span>
-              <span>{isAr ? `قائمة الفعاليات (${filteredEvents.length})` : `Events List (${filteredEvents.length})`}</span>
+              <span>{t('monthlyCalendarView.eventsListLength', { length: filteredEvents.length })}</span>
             </button>
           </div>
 
@@ -401,8 +398,8 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             </span>
             <input
               type="text"
-              aria-label={isAr ? 'ابحث في الفعاليات والمبادرات' : 'Search events and initiatives'}
-              placeholder={isAr ? 'البحث عن الفعاليات، المبادرات، القادة، أو المدن...' : 'Search events, initiatives, leaders, or locations...'}
+              aria-label={t('monthlyCalendarView.searchEventsAndInitiatives')}
+              placeholder={t('monthlyCalendarView.searchEventsInitiativesLeadersOrLocations')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-xs border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF] bg-white"
@@ -427,18 +424,18 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               City:
             </span>
             <select
-              aria-label={isAr ? 'تصفية حسب المدينة' : 'Filter by city'}
+              aria-label={t('monthlyCalendarView.filterByCity')}
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"
             >
-              <option value="All Cities">All Cities & Online</option>
+              <option value="All Cities">{t('monthlyCalendarView.allCitiesOnline')}</option>
               <option value="Aleppo">Aleppo</option>
               <option value="Damascus">Damascus</option>
               <option value="Homs">Homs</option>
               <option value="Lattakia">Lattakia</option>
               <option value="Tartous">Tartous</option>
-              <option value="Online">Online Webinar</option>
+              <option value="Online">{t('monthlyCalendarView.onlineWebinar')}</option>
             </select>
           </div>
 
@@ -449,18 +446,18 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               Category:
             </span>
             <select
-              aria-label={isAr ? 'تصفية حسب الفئة' : 'Filter by category'}
+              aria-label={t('monthlyCalendarView.filterByCategory')}
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"
             >
-              <option value="All Categories">All Categories</option>
-              <option value="Initiative Launch">Initiative Launch</option>
-              <option value="Training Session">Training Session</option>
-              <option value="Spiritual Retreat">Spiritual Retreat</option>
-              <option value="Community Outreach">Community Outreach</option>
-              <option value="Youth Seminar">Youth Seminar</option>
-              <option value="Leadership Forum">Leadership Forum</option>
+              <option value="All Categories">{t('monthlyCalendarView.allCategories')}</option>
+              <option value="Initiative Launch">{t('monthlyCalendarView.initiativeLaunch')}</option>
+              <option value="Training Session">{t('monthlyCalendarView.trainingSession')}</option>
+              <option value="Spiritual Retreat">{t('monthlyCalendarView.spiritualRetreat')}</option>
+              <option value="Community Outreach">{t('monthlyCalendarView.communityOutreach')}</option>
+              <option value="Youth Seminar">{t('monthlyCalendarView.youthSeminar')}</option>
+              <option value="Leadership Forum">{t('monthlyCalendarView.leadershipForum')}</option>
               <option value="Evaluation">Evaluation</option>
             </select>
           </div>
@@ -472,12 +469,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               Status:
             </span>
             <select
-              aria-label={isAr ? 'تصفية حسب الحالة' : 'Filter by status'}
+              aria-label={t('monthlyCalendarView.filterByStatus')}
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="w-full py-1.5 px-3 border border-[#073D55]/20 rounded-lg bg-white font-medium text-xs focus:outline-none focus:border-[#3AA5AF]"
             >
-              <option value="All">All Statuses</option>
+              <option value="All">{t('monthlyCalendarView.allStatuses')}</option>
               <option value="Upcoming">Upcoming</option>
               <option value="Ongoing">Ongoing</option>
               <option value="Completed">Completed</option>
@@ -502,17 +499,17 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   {monthNames[month]} {year}
                 </h2>
                 <p className="text-[11px] text-[#C0C0C0] uppercase tracking-widest">
-                  {filteredEvents.length} Scheduled Events Available
+                  {filteredEvents.length} {t('monthlyCalendarView.scheduledEventsAvailable')}
                 </p>
               </div>
             </div>
 
             {/* Navigation Buttons */}
             <div className="flex items-center gap-2">
-              <button aria-label="Previous Month"
+              <button aria-label={t('monthlyCalendarView.previousMonth')}
                 onClick={handlePrevMonth}
                 className="p-2 bg-[#052b3c] hover:bg-[#084a68] border border-[#3AA5AF]/30 rounded-xl text-white transition-all flex items-center justify-center"
-                title="Previous Month"
+                title={t('monthlyCalendarView.previousMonth')}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">chevron_left</span>
               </button>
@@ -524,17 +521,17 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 Today
               </button>
 
-              <button aria-label="Next Month"
+              <button aria-label={t('monthlyCalendarView.nextMonth')}
                 onClick={handleNextMonth}
                 className="p-2 bg-[#052b3c] hover:bg-[#084a68] border border-[#3AA5AF]/30 rounded-xl text-white transition-all flex items-center justify-center"
-                title="Next Month"
+                title={t('monthlyCalendarView.nextMonth')}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">chevron_right</span>
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto" role="region" aria-label={isAr?'شبكة التقويم، قابلة للتمرير أفقياً':'Calendar grid, horizontally scrollable'} tabIndex={0}>
+          <div className="overflow-x-auto" role="region" aria-label={t('monthlyCalendarView.calendarGridHorizontallyScrollable')} tabIndex={0}>
           {/* Weekday Labels Grid Header */}
           <div className="grid grid-cols-7 min-w-[700px] bg-[#F4FAFC] border-b border-[#073D55]/10 text-center text-xs font-black text-[#073D55] uppercase tracking-wider py-3">
             <div>Sun</div>
@@ -593,7 +590,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                         setShowAddEventModal(true);
                       }}
                       className="opacity-0 group-hover:opacity-100 text-[10px] bg-[#3AA5AF] text-[#073D55] font-extrabold px-1.5 py-0.5 rounded transition-all"
-                      title="Add Event on this Day"
+                      title={t('monthlyCalendarView.addEventOnThisDay')}
                     >
                       + Add
                     </button>
@@ -632,10 +629,10 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             <div>
               <h2 className="text-xl font-extrabold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-2xl">rocket_launch</span>
-                <span>Active Leadership Initiatives</span>
+                <span>{t('monthlyCalendarView.activeLeadershipInitiatives')}</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-0.5">
-                Community projects and strategic missions led by Christian Hope Center LEAP program members.
+                {t('monthlyCalendarView.communityProjectsAndStrategicMissionsLed')}
               </p>
             </div>
 
@@ -644,15 +641,15 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-[#073D55] font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-xs"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
-              <span>Launch New Initiative</span>
+              <span>{t('monthlyCalendarView.launchNewInitiative')}</span>
             </button>
           </div>
 
           {filteredInitiatives.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-[#073D55]/10">
               <span aria-hidden="true" className="material-symbols-outlined text-4xl text-slate-300 mb-2">inbox</span>
-              <p className="text-sm font-bold text-[#073D55]">No initiatives match your filters</p>
-              <p className="text-xs text-slate-400 mt-1">Try resetting city filters or create a new initiative.</p>
+              <p className="text-sm font-bold text-[#073D55]">{t('monthlyCalendarView.noInitiativesMatchYourFilters')}</p>
+              <p className="text-xs text-slate-400 mt-1">{t('monthlyCalendarView.tryResettingCityFiltersOrCreate')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -695,7 +692,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       {/* Progress Bar */}
                       <div className="space-y-1 pt-2">
                         <div className="flex justify-between text-[11px] font-bold text-[#073D55]">
-                          <span>Initiative Progress</span>
+                          <span>{t('monthlyCalendarView.initiativeProgress')}</span>
                           <span className="text-[#3AA5AF]">{init.progressPercentage}%</span>
                         </div>
                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
@@ -710,7 +707,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       {init.keyObjectives && init.keyObjectives.length > 0 && (
                         <div className="space-y-1.5 pt-2 border-t border-slate-100">
                           <p className="text-[10px] font-bold text-[#073D55] uppercase tracking-wider">
-                            Key Objectives
+                            {t('monthlyCalendarView.keyObjectives')}
                           </p>
                           <ul className="space-y-1 text-xs text-slate-700">
                             {init.keyObjectives.map((obj, i) => (
@@ -730,7 +727,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                         <div className="pt-2 border-t border-slate-100 space-y-1.5">
                           <p className="text-[10px] font-bold text-[#3AA5AF] uppercase tracking-wider flex items-center gap-1">
                             <span aria-hidden="true" className="material-symbols-outlined text-xs">calendar_month</span>
-                            Scheduled Events ({linkedEvents.length})
+                            {t('monthlyCalendarView.scheduledEvents')}{linkedEvents.length})
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {linkedEvents.map((e) => (
@@ -758,7 +755,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                           imgClassName="w-full h-full rounded-full object-cover border border-[#3AA5AF] bg-gradient-to-br from-[#3AA5AF] to-white"
                         />
                         <div>
-                          <p className="text-[10px] text-slate-400 uppercase font-bold">Initiative Lead</p>
+                          <p className="text-[10px] text-slate-400 uppercase font-bold">{t('monthlyCalendarView.initiativeLead')}</p>
                           <p className="text-xs font-bold text-[#073D55]">{init.leadName}</p>
                         </div>
                       </div>
@@ -768,7 +765,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                           onClick={() => onSelectProfile(matchingProfile.id)}
                           className="px-2.5 py-1 text-[10px] font-bold text-[#3AA5AF] border border-[#3AA5AF]/30 rounded-lg hover:bg-[#F4FAFC] transition-colors"
                         >
-                          View Leader
+                          {t('monthlyCalendarView.viewLeader')}
                         </button>
                       )}
                     </div>
@@ -786,18 +783,18 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           <div className="flex justify-between items-center border-b border-slate-100 pb-4">
             <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel'] flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
-              <span>All Scheduled Events ({filteredEvents.length})</span>
+              <span>{t('monthlyCalendarView.allScheduledEvents')}{filteredEvents.length})</span>
             </h2>
 
             <span className="text-xs text-[#778C8E] font-medium">
-              Sorted by date
+              {t('monthlyCalendarView.sortedByDate')}
             </span>
           </div>
 
           {filteredEvents.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
               <span aria-hidden="true" className="material-symbols-outlined text-4xl mb-2">event_busy</span>
-              <p className="text-sm font-bold text-[#073D55]">No events found</p>
+              <p className="text-sm font-bold text-[#073D55]">{t('monthlyCalendarView.noEventsFound')}</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -885,7 +882,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             
             <button
               onClick={() => setSelectedEvent(null)}
-              aria-label={isAr?'إغلاق':'Close'}
+              aria-label={t('monthlyCalendarView.close')}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
@@ -909,7 +906,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               {selectedEvent.initiativeTitle && (
                 <p className="text-xs text-[#3AA5AF] font-bold mt-1 flex items-center gap-1">
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">rocket_launch</span>
-                  Part of Initiative: {selectedEvent.initiativeTitle}
+                  {t('monthlyCalendarView.partOfInitiative')} {selectedEvent.initiativeTitle}
                 </p>
               )}
             </div>
@@ -934,7 +931,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               {selectedEvent.targetAudience && (
                 <div className="flex items-start gap-2 font-medium text-slate-600">
                   <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF] mt-0.5">groups</span>
-                  <span>Target Audience: {selectedEvent.targetAudience}</span>
+                  <span>{t('monthlyCalendarView.targetAudience')} {selectedEvent.targetAudience}</span>
                 </div>
               )}
             </div>
@@ -942,7 +939,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             {/* Description */}
             <div className="space-y-1">
               <h4 className="text-xs font-bold text-[#073D55] uppercase tracking-wider">
-                Event Overview & Objectives
+                {t('monthlyCalendarView.eventOverviewObjectives')}
               </h4>
               <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
                 {selectedEvent.description}
@@ -952,7 +949,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             {/* Attendees / RSVPs */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <div className="flex justify-between items-center text-xs font-bold text-[#073D55]">
-                <span>Registered Attendees ({selectedEvent.rsvps?.length || 0})</span>
+                <span>{t('monthlyCalendarView.registeredAttendees')}{selectedEvent.rsvps?.length || 0})</span>
                 <span className="text-emerald-600">
                   {selectedEvent.rsvps?.includes(currentUserId)
                     ? '✓ You are registered'
@@ -967,7 +964,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                       key={i}
                       className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold"
                     >
-                      {rsvpNames[name] || profiles.find(profile=>profile.id===name)?.fullName || (isAr ? 'مشارك' : 'Participant')}
+                      {rsvpNames[name] || profiles.find(profile=>profile.id===name)?.fullName || (t('monthlyCalendarView.participant'))}
                     </span>
                   ))}
                 </div>
@@ -982,7 +979,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 className="w-full sm:w-auto px-4 py-2 border border-[#073D55]/20 hover:bg-slate-50 text-[#073D55] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">download</span>
-                <span>Export Calendar (.ics)</span>
+                <span>{t('monthlyCalendarView.exportCalendarIcs')}</span>
               </button>
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -1012,11 +1009,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* MODAL 2: SCHEDULE NEW EVENT */}
       {showAddEventModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-label={isAr?'جدولة فعالية':'Schedule event'} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={t('monthlyCalendarView.scheduleEvent2')} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-[#3AA5AF] animate-fade-in max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setShowAddEventModal(false)}
-              aria-label={isAr?'إغلاق':'Close'}
+              aria-label={t('monthlyCalendarView.close')}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
@@ -1027,20 +1024,20 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">event</span>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">Schedule New Event</h2>
-                <p className="text-xs text-[#778C8E]">Add an event or workshop to the LEAP Monthly Calendar</p>
+                <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">{t('monthlyCalendarView.scheduleNewEvent')}</h2>
+                <p className="text-xs text-[#778C8E]">{t('monthlyCalendarView.addAnEventOrWorkshopTo')}</p>
               </div>
             </div>
 
             <form onSubmit={handleAddEventSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Event Title *
+                  {t('monthlyCalendarView.eventTitle')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Damascus Servant Leadership Seminar"
+                  placeholder={t('monthlyCalendarView.eGDamascusServantLeadershipSeminar')}
                   value={newEvent.title}
                   onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
@@ -1063,7 +1060,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
                 <div>
                   <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                    Time / Duration (Asia/Damascus; blank for all day)
+                    {t('monthlyCalendarView.timeDurationAsiaDamascusBlankFor')}
                   </label>
                   <input
                     type="text"
@@ -1085,12 +1082,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                     onChange={(e) => setNewEvent({ ...newEvent, category: e.target.value as any })}
                     className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
                   >
-                    <option value="Training Session">Training Session</option>
-                    <option value="Initiative Launch">Initiative Launch</option>
-                    <option value="Spiritual Retreat">Spiritual Retreat</option>
-                    <option value="Community Outreach">Community Outreach</option>
-                    <option value="Youth Seminar">Youth Seminar</option>
-                    <option value="Leadership Forum">Leadership Forum</option>
+                    <option value="Training Session">{t('monthlyCalendarView.trainingSession')}</option>
+                    <option value="Initiative Launch">{t('monthlyCalendarView.initiativeLaunch')}</option>
+                    <option value="Spiritual Retreat">{t('monthlyCalendarView.spiritualRetreat')}</option>
+                    <option value="Community Outreach">{t('monthlyCalendarView.communityOutreach')}</option>
+                    <option value="Youth Seminar">{t('monthlyCalendarView.youthSeminar')}</option>
+                    <option value="Leadership Forum">{t('monthlyCalendarView.leadershipForum')}</option>
                     <option value="Evaluation">Evaluation</option>
                   </select>
                 </div>
@@ -1109,19 +1106,19 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                     <option value="Homs">Homs</option>
                     <option value="Lattakia">Lattakia</option>
                     <option value="Tartous">Tartous</option>
-                    <option value="Online">Online Webinar</option>
+                    <option value="Online">{t('monthlyCalendarView.onlineWebinar')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Specific Location / Hall Address *
+                  {t('monthlyCalendarView.specificLocationHallAddress')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Saint George Parish Hall, Aleppo"
+                  placeholder={t('monthlyCalendarView.eGSaintGeorgeParishHall')}
                   value={newEvent.location}
                   onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
@@ -1130,7 +1127,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Organizer / Lead Person Name
+                  {t('monthlyCalendarView.organizerLeadPersonName')}
                 </label>
                 <input
                   type="text"
@@ -1142,11 +1139,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Event Description & Goals
+                  {t('monthlyCalendarView.eventDescriptionGoals')}
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Describe the purpose, schedule, and goals of this event..."
+                  placeholder={t('monthlyCalendarView.describeThePurposeScheduleAndGoals')}
                   value={newEvent.description}
                   onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
@@ -1165,7 +1162,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   type="submit"
                   className="px-6 py-2 bg-[#3AA5AF] text-[#073D55] font-extrabold rounded-xl shadow-xs"
                 >
-                  Save Event
+                  {t('monthlyCalendarView.saveEvent')}
                 </button>
               </div>
             </form>
@@ -1177,11 +1174,11 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* MODAL 3: LAUNCH NEW INITIATIVE */}
       {showAddInitiativeModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-label={isAr?'إطلاق مبادرة':'Launch initiative'} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-amber-400 animate-fade-in max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={t('monthlyCalendarView.launchInitiative2')} className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl relative border-2 border-amber-400 animate-fade-in max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setShowAddInitiativeModal(false)}
-              aria-label={isAr?'إغلاق':'Close'}
+              aria-label={t('monthlyCalendarView.close')}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
@@ -1192,17 +1189,17 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">rocket_launch</span>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">Launch New Initiative</h2>
-                <p className="text-xs text-[#778C8E]">Register a community or leadership initiative</p>
+                <h2 className="text-lg font-bold text-[#073D55] font-['Cinzel']">{t('monthlyCalendarView.launchNewInitiative')}</h2>
+                <p className="text-xs text-[#778C8E]">{t('monthlyCalendarView.registerACommunityOrLeadershipInitiative')}</p>
               </div>
             </div>
 
             <form onSubmit={handleAddInitiativeSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block font-bold text-[#073D55]">Start date
+                <label className="block font-bold text-[#073D55]">{t('monthlyCalendarView.startDate')}
                   <input name="startDate" type="date" required value={newInitiative.startDate} onChange={e => setNewInitiative({...newInitiative,startDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
                 </label>
-                <label className="block font-bold text-[#073D55]">Target completion date
+                <label className="block font-bold text-[#073D55]">{t('monthlyCalendarView.targetCompletionDate')}
                   <input name="targetCompletionDate" type="date" required min={newInitiative.startDate} value={newInitiative.targetCompletionDate} onChange={e => setNewInitiative({...newInitiative,targetCompletionDate:e.target.value})} className="mt-1 w-full p-2.5 border rounded-xl" />
                 </label>
                 <label className="block font-bold text-[#073D55]">Progress (%)
@@ -1211,12 +1208,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               </div>
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Initiative Title *
+                  {t('monthlyCalendarView.initiativeTitle')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Aleppo Youth Hope Outreach"
+                  placeholder={t('monthlyCalendarView.eGAleppoYouthHopeOutreach')}
                   value={newInitiative.title}
                   onChange={(e) => setNewInitiative({ ...newInitiative, title: e.target.value })}
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-amber-400"
@@ -1226,7 +1223,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                    City / Target Location
+                    {t('monthlyCalendarView.cityTargetLocation')}
                   </label>
                   <select
                     value={newInitiative.city}
@@ -1238,13 +1235,13 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                     <option value="Homs">Homs</option>
                     <option value="Lattakia">Lattakia</option>
                     <option value="Tartous">Tartous</option>
-                    <option value="All Cities">All Cities / Syria National</option>
+                    <option value="All Cities">{t('monthlyCalendarView.allCitiesSyriaNational')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                    Initiative Lead Name
+                    {t('monthlyCalendarView.initiativeLeadName')}
                   </label>
                   <input
                     type="text"
@@ -1257,12 +1254,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
 
               <div>
                 <label className="block text-[#073D55] font-bold mb-1 uppercase tracking-wider text-[10px]">
-                  Initiative Summary & Vision *
+                  {t('monthlyCalendarView.initiativeSummaryVision')}
                 </label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="Explain the vision, target group, and expected social/spiritual impact..."
+                  placeholder={t('monthlyCalendarView.explainTheVisionTargetGroupAnd')}
                   value={newInitiative.description}
                   onChange={(e) => setNewInitiative({ ...newInitiative, description: e.target.value })}
                   className="w-full p-2.5 border border-[#073D55]/20 rounded-xl focus:outline-none focus:border-amber-400"
@@ -1281,7 +1278,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                   type="submit"
                   className="px-6 py-2 bg-amber-400 text-[#073D55] font-extrabold rounded-xl shadow-xs"
                 >
-                  Launch Initiative
+                  {t('monthlyCalendarView.launchInitiative')}
                 </button>
               </div>
             </form>

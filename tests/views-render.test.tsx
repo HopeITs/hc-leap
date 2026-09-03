@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 import type { LeaderProfile } from '../src/types';
 
 /**
@@ -22,6 +22,7 @@ let Navbar: typeof import('../src/components/Navbar')['Navbar'];
 let LeaderLobby: typeof import('../src/components/LeaderLobby')['LeaderLobby'];
 
 before(async () => {
+  await preloadTranslations();
   teardown = installDom();
   React = await import('react');
   ({ render, cleanup, act } = await import('@testing-library/react'));

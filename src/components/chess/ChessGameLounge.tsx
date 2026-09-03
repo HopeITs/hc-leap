@@ -48,7 +48,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
   isAdmin = false,
   onClose,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
 
   const currentUserProfile = useMemo(() => {
@@ -128,7 +128,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       id: 'welcome-1',
       senderId: 'system',
       senderName: 'LEAP Arena',
-      text: isAr ? 'مرحباً بك في ساحة الشطرنج التفاعلية!' : 'Welcome to the LEAP Chess Arena!',
+      text: t('chessGameLounge.welcomeToTheLeapChessArena'),
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -224,9 +224,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     setIsGameOver(true);
     const winColor = lostColor === 'w' ? 'b' : 'w';
     setWinner(winColor);
-    const desc = isAr
-      ? `انتهى الوقت! فاز اللاعب (${winColor === 'w' ? 'الأبيض' : 'الأسود'})`
-      : `Time Out! (${winColor === 'w' ? 'White' : 'Black'}) won on time.`;
+    const desc = t('chessGameLounge.timeOutWincolorwwhiteblackWonOnTime', { winColorwالأبيضالأسود: winColor === 'w' ? 'الأبيض' : 'الأسود', winner: winColor === 'w' ? 'White' : 'Black' });
     setGameResult(desc);
     chessAudio.playVictory();
     recordCompletedGame(winColor, 'timeout', desc);
@@ -239,9 +237,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       if (newGame.isCheckmate()) {
         const winningColor = newGame.turn() === 'w' ? 'b' : 'w';
         setWinner(winningColor);
-        const desc = isAr
-          ? `كش مات! فوز اللاعب (${winningColor === 'w' ? 'الأبيض' : 'الأسود'})`
-          : `Checkmate! (${winningColor === 'w' ? 'White' : 'Black'}) won.`;
+        const desc = t('chessGameLounge.checkmateWinningcolorwwhiteblackWon', { winningColorwالأبيضالأسود: winningColor === 'w' ? 'الأبيض' : 'الأسود', winner: winningColor === 'w' ? 'White' : 'Black' });
         setGameResult(desc);
         chessAudio.playVictory();
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
@@ -249,19 +245,19 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       } else if (newGame.isDraw()) {
         setWinner('draw');
         let drawReason: ChessMatchResult['endReason'] = 'fifty_move_rule';
-        let desc = isAr ? 'تعادل' : 'Draw';
+        let desc = t('chessGameLounge.draw');
 
         if (newGame.isStalemate()) {
           drawReason = 'stalemate';
-          desc = isAr ? 'تعادل (مات مخنوق / Stalemate)' : 'Draw by Stalemate';
+          desc = t('chessGameLounge.drawByStalemate');
         } else if (newGame.isThreefoldRepetition()) {
           drawReason = 'threefold_repetition';
-          desc = isAr ? 'تعادل (تكرار الوضعية 3 مرات)' : 'Draw by Threefold Repetition';
+          desc = t('chessGameLounge.drawByThreefoldRepetition');
         } else if (newGame.isInsufficientMaterial()) {
           drawReason = 'insufficient_material';
-          desc = isAr ? 'تعادل (قطع غير كافية للإماتة)' : 'Draw by Insufficient Material';
+          desc = t('chessGameLounge.drawByInsufficientMaterial');
         } else if (newGame.isDrawByFiftyMoves()) {
-          desc = isAr ? 'تعادل (قاعدة الخمسين نقلة)' : 'Draw by the Fifty-Move Rule';
+          desc = t('chessGameLounge.drawByTheFiftyMoveRule');
         }
         setGameResult(desc);
         recordCompletedGame('draw', drawReason, desc, newGame);
@@ -375,7 +371,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     tControl: ChessTimeControl = timeControl,
     opponentProfile?: LeaderProfile
   ) => {
-    if(mode==='invite-online'){setNetworkError(isAr?'أرسل الدعوة وانتظر قبولها لبدء مباراة موثقة.':'Send an invitation and wait for acceptance to start a verified match.');setLoungeTab('challenges');return;}
+    if(mode==='invite-online'){setNetworkError(t('chessGameLounge.sendAnInvitationAndWaitFor'));setLoungeTab('challenges');return;}
     pendingAI.current.cancel();
     gameEnded.current=false;
     const freshGame = new Chess();
@@ -431,7 +427,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     } else {
       setBlackPlayer({
         id: 'player-2',
-        name: isAr ? 'اللاعب الثاني (أسود)' : 'Player 2 (Black)',
+        name: t('chessGameLounge.player2Black'),
         role: 'Leader Guest',
         city: 'Local',
       });
@@ -449,9 +445,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
     const winSide = resigningSide === 'w' ? 'b' : 'w';
     setIsGameOver(true);
     setWinner(winSide);
-    const desc = isAr
-      ? `استسلام: فاز اللاعب (${winSide === 'w' ? 'الأبيض' : 'الأسود'})`
-      : `Resignation: (${winSide === 'w' ? 'White' : 'Black'}) won.`;
+    const desc = t('chessGameLounge.resignationWinsidewwhiteblackWon', { winSidewالأبيضالأسود: winSide === 'w' ? 'الأبيض' : 'الأسود', winner: winSide === 'w' ? 'White' : 'Black' });
     setGameResult(desc);
     recordCompletedGame(winSide, 'resignation', desc);
   };
@@ -466,16 +460,16 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
       if (!isAIWinning) {
         setIsGameOver(true);
         setWinner('draw');
-        const desc = isAr ? 'تم قبول التعادل بالاتفاق' : 'Draw agreed with AI.';
+        const desc = t('chessGameLounge.drawAgreedWithAi');
         setGameResult(desc);
         recordCompletedGame('draw', 'draw_agreement', desc);
       } else {
-        alert(isAr ? 'رفض محرك الذكاء الاصطناعي عرض التعادل!' : 'The AI declined the draw offer!');
+        alert(t('chessGameLounge.theAiDeclinedTheDrawOffer'));
       }
     } else {
       setIsGameOver(true);
       setWinner('draw');
-      const desc = isAr ? 'تم قبول التعادل بالاتفاق بين الطرفين' : 'Draw agreed by mutual agreement.';
+      const desc = t('chessGameLounge.drawAgreedByMutualAgreement');
       setGameResult(desc);
       recordCompletedGame('draw', 'draw_agreement', desc);
     }
@@ -611,16 +605,14 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black font-['Cinzel'] tracking-wide text-white">
-                  {isAr ? 'ساحة الشطرنج التفاعلية للقادة' : 'LEAP Leaders Chess Arena'}
+                  {t('chessGameLounge.leapLeadersChessArena')}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#073D55] text-[10px] font-black uppercase tracking-wider">
-                  {isAr ? 'مباشر وتفاعلي' : 'Real-time Live'}
+                  {t('chessGameLounge.realTimeLive')}
                 </span>
               </div>
               <p className="text-xs text-slate-200 mt-1">
-                {isAr
-                  ? 'مبارزات شطرنج حية، تحديات بين القادة، وتدريب ذكاء اصطناعي في بيئة مصممة بألوان وهوية LEAP.'
-                  : 'Live chess matchmaking, peer leader invitations, and AI sparring in an authentic LEAP palette.'}
+                {t('chessGameLounge.liveChessMatchmakingPeerLeaderInvitations')}
               </p>
             </div>
           </div>
@@ -636,7 +628,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">chess</span>
-              <span>{isAr ? 'رقعة اللعب' : 'Active Board'}</span>
+              <span>{t('chessGameLounge.activeBoard')}</span>
             </button>
 
             <button
@@ -648,7 +640,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">sports_kabaddi</span>
-              <span>{isAr ? 'التحديات والألغاز' : 'Challenges & Puzzles'}</span>
+              <span>{t('chessGameLounge.challengesPuzzles')}</span>
               {invitations.filter((i) => i.status === 'pending').length > 0 && (
                 <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping absolute -top-1 -right-1" />
               )}
@@ -663,7 +655,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">receipt_long</span>
-              <span>{isAr ? 'قائمة النتائج' : 'Match Results'}</span>
+              <span>{t('chessGameLounge.matchResults')}</span>
             </button>
 
             <button
@@ -675,7 +667,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">leaderboard</span>
-              <span>{isAr ? 'تصنيف القادة' : 'Leaderboard'}</span>
+              <span>{t('chessGameLounge.leaderboard')}</span>
             </button>
 
             <button
@@ -687,7 +679,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">smart_toy</span>
-              <span>{isAr ? 'تدريب AI' : 'AI Sparring'}</span>
+              <span>{t('chessGameLounge.aiSparring')}</span>
             </button>
 
             {/* Sound Toggle */}
@@ -709,7 +701,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                 onClick={onClose}
                 className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                {isAr ? 'رجوع للوحة الإدارة' : 'Back to Admin'}
+                {t('chessGameLounge.backToAdmin')}
               </button>
             )}
           </div>
@@ -722,17 +714,15 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             <span aria-hidden="true" className="material-symbols-outlined text-amber-600 text-lg shrink-0">lock</span>
             <div>
               <span className="font-bold text-amber-950">
-                {isAr ? 'حالة بهو القادة العام: مُغلَق (قيد التطوير والتجهيز)' : 'Public Lobby Status: LOCKED (Coming Soon Preview)'}
+                {t('chessGameLounge.publicLobbyStatusLockedComingSoon')}
               </span>
               <p className="text-amber-800 text-[11px] mt-0.5">
-                {isAr
-                  ? 'يظل بهو القادة العام مقفولاً للزوار، بينما يمكنك أنت كمسؤول اختبار رقعة الشطرنج ونظام الدعوات والتحديات التفاعلية هنا بالكامل.'
-                  : 'The public Leaders Lobby stays safely locked for general visitors while administrators test the interactive real-time chess engine & invitation workflows here.'}
+                {t('chessGameLounge.thePublicLeadersLobbyStaysSafely')}
               </p>
             </div>
           </div>
           <span className="px-2.5 py-1 bg-amber-200/80 text-amber-900 font-extrabold rounded-lg text-[10px] uppercase tracking-wider shrink-0">
-            Admin Test Mode
+            {t('chessGameLounge.adminTestMode')}
           </span>
         </div>
       </div>
@@ -813,7 +803,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   {isThinkingAI && game.turn() === 'b' && (
                     <span className="text-xs text-[#3AA5AF] font-bold animate-pulse flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-[#3AA5AF] animate-ping" />
-                      {isAr ? 'يفكر...' : 'Thinking...'}
+                      {t('chessGameLounge.thinking')}
                     </span>
                   )}
 
@@ -851,7 +841,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     </div>
                     <div className="space-y-1">
                       <h3 className="text-xl sm:text-2xl font-black font-['Cinzel'] text-white">
-                        {isAr ? 'نهاية المباراة' : 'Game Completed'}
+                        {t('chessGameLounge.gameCompleted')}
                       </h3>
                       <p className="text-sm font-bold text-amber-300">{gameResult}</p>
                     </div>
@@ -861,13 +851,13 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                         className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#073D55] font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-base">replay</span>
-                        <span>{isAr ? 'مباراة جديدة / إعادة' : 'Rematch / New Game'}</span>
+                        <span>{t('chessGameLounge.rematchNewGame')}</span>
                       </button>
                       <button
                         onClick={() => setLoungeTab('challenges')}
                         className="px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
                       >
-                        {isAr ? 'تحدي قائد آخر' : 'Challenge Another Leader'}
+                        {t('chessGameLounge.challengeAnotherLeader')}
                       </button>
                     </div>
                   </div>
@@ -905,7 +895,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-[#073D55]">{whitePlayer.name}</span>
                       <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        {isAr ? 'أنت' : 'You'}
+                        {t('chessGameLounge.you')}
                       </span>
                     </div>
                     {/* Captured by Self */}
@@ -946,10 +936,10 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                   <button
                     onClick={() => setOrientation((prev) => (prev === 'w' ? 'b' : 'w'))}
                     className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-                    title="Flip Board"
+                    title={t('chessGameLounge.flipBoard')}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">swap_vert</span>
-                    <span>{isAr ? 'قلب الرقعة' : 'Flip Board'}</span>
+                    <span>{t('chessGameLounge.flipBoard')}</span>
                   </button>
 
                   <button
@@ -957,7 +947,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
-                    <span>{isAr ? 'إعادة اللعبة' : 'Restart'}</span>
+                    <span>{t('chessGameLounge.restart')}</span>
                   </button>
                 </div>
 
@@ -968,7 +958,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">handshake</span>
-                    <span>{isAr ? 'طلب تعادل' : 'Offer Draw'}</span>
+                    <span>{t('chessGameLounge.offerDraw')}</span>
                   </button>
 
                   <button
@@ -977,7 +967,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">flag</span>
-                    <span>{isAr ? 'استسلام' : 'Resign'}</span>
+                    <span>{t('chessGameLounge.resign')}</span>
                   </button>
                 </div>
               </div>
@@ -992,17 +982,17 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-sm flex items-center gap-2">
                     <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">history_edu</span>
-                    <span>{isAr ? 'سجل النقلات (PGN)' : 'Move History'}</span>
+                    <span>{t('chessGameLounge.moveHistory')}</span>
                   </h3>
                   <span className="text-[10px] font-bold px-2 py-0.5 bg-[#F4FAFC] text-[#3AA5AF] rounded-md border border-[#3AA5AF]/20">
-                    {moveHistory.length} {isAr ? 'جولات' : 'Moves'}
+                    {moveHistory.length} {t('chessGameLounge.moves')}
                   </span>
                 </div>
 
                 <div className="h-44 overflow-y-auto pr-1 text-xs space-y-1 font-mono">
                   {moveHistory.length === 0 ? (
                     <div className="h-full flex items-center justify-center text-slate-400 text-xs italic">
-                      {isAr ? 'لم تبدأ النقلات بعد...' : 'Game not started yet...'}
+                      {t('chessGameLounge.gameNotStartedYet')}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-1">
@@ -1028,11 +1018,11 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-sm flex items-center gap-2">
                     <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-lg">forum</span>
-                    <span>{isAr ? 'المحادثة والتفاعل الحي' : 'Live Match Chat'}</span>
+                    <span>{t('chessGameLounge.liveMatchChat')}</span>
                   </h3>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[10px] font-bold text-emerald-700">{isAr ? 'متصل' : 'Live'}</span>
+                    <span className="text-[10px] font-bold text-emerald-700">{t('chessGameLounge.live')}</span>
                   </div>
                 </div>
 
@@ -1105,10 +1095,10 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={isAr ? 'اكتب رسالة للقائد...' : 'Message opponent...'}
+                    placeholder={t('chessGameLounge.messageOpponent')}
                     className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
                   />
-                  <button aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
+                  <button aria-label={t('chessGameLounge.sendMessage')}
                     type="submit"
                     className="p-2 bg-[#073D55] text-white rounded-xl hover:bg-[#0A4F6E] transition-colors cursor-pointer"
                   >
@@ -1135,7 +1125,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             onRespondChallenge={handleRespondInvitation}
             onEnterRoom={async roomId=>{hydrateServerRoom(await fetchChessRoom(roomId));setNetworkError('');}}
             onStartGameWithOpponent={(mode, opp, tc, diff) => {
-              if(mode==='invite-online'){setSelectedTargetLeader(opp?.id??'');setNetworkError(isAr?'استخدم نموذج الدعوة الآمن لإنشاء المباراة.':'Use the verified invitation form to create this match.');return;}
+              if(mode==='invite-online'){setSelectedTargetLeader(opp?.id??'');setNetworkError(t('chessGameLounge.useTheVerifiedInvitationFormTo'));return;}
               startNewGame(mode, diff || 'medium', tc || '5m', opp);
             }}
           />
@@ -1161,7 +1151,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             onChallengePlayer={(target) => {
               setSelectedTargetLeader(target.id);
               setLoungeTab('challenges');
-              setNetworkError(isAr?'أرسل دعوة موثقة لهذا القائد من نموذج التحدي.':'Send this leader a verified invitation from the challenge form.');
+              setNetworkError(t('chessGameLounge.sendThisLeaderAVerifiedInvitation'));
             }}
           />
         )}
@@ -1176,12 +1166,10 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                 <span aria-hidden="true" className="material-symbols-outlined text-3xl">smart_toy</span>
               </div>
               <h2 className="text-2xl font-black font-['Cinzel'] text-[#073D55]">
-                {isAr ? 'تدريب الشطرنج مع الذكاء الاصطناعي' : 'AI Chess Practice Engine'}
+                {t('chessGameLounge.aiChessPracticeEngine')}
               </h2>
               <p className="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
-                {isAr
-                  ? 'اختر مستوى الصعوبة وسرعة المباراة لتدريب مهاراتك التكتيكية والاستراتيجية قبل تحدي القادة الآخرين.'
-                  : 'Select your preferred difficulty tier and time control to hone your tactical skills.'}
+                {t('chessGameLounge.selectYourPreferredDifficultyTierAnd')}
               </p>
             </div>
 
@@ -1189,22 +1177,22 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
               {[
                 {
                   id: 'easy',
-                  title: isAr ? 'المبتدئ (Novice)' : 'Novice Tier',
-                  desc: isAr ? 'حركات عفوية ومريحة مناسبة للمبتدئين.' : 'Relaxed positional play with casual moves.',
+                  title: t('chessGameLounge.noviceTier'),
+                  desc: t('chessGameLounge.relaxedPositionalPlayWithCasualMoves'),
                   color: 'from-emerald-500 to-teal-600',
                   icon: 'sentiment_satisfied',
                 },
                 {
                   id: 'medium',
-                  title: isAr ? 'المتوسط (Club Player)' : 'Club Player',
-                  desc: isAr ? 'تكتيكات متوازنة ودفاع حذر عن القطع.' : 'Tactical evaluations with solid opening ideas.',
+                  title: t('chessGameLounge.clubPlayer'),
+                  desc: t('chessGameLounge.tacticalEvaluationsWithSolidOpeningIdeas'),
                   color: 'from-[#073D55] to-[#0A5475]',
                   icon: 'military_tech',
                 },
                 {
                   id: 'hard',
-                  title: isAr ? 'المتقدم (Master Bot)' : 'Master Bot',
-                  desc: isAr ? 'حساب عميق وتحكم تكتيكي استراتيجي قوي.' : 'Deep minimax lookahead and sharp tactical vision.',
+                  title: t('chessGameLounge.masterBot'),
+                  desc: t('chessGameLounge.deepMinimaxLookaheadAndSharpTactical'),
                   color: 'from-amber-600 to-amber-700',
                   icon: 'crown',
                 },
@@ -1227,7 +1215,7 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
                     onClick={() => startNewGame('ai', tier.id as ChessAIDifficulty, '5m')}
                     className="w-full py-2.5 bg-[#073D55] hover:bg-[#0A4F6E] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
                   >
-                    {isAr ? 'بدء اللعب (5 دقائق)' : 'Play vs Bot (5m)'}
+                    {t('chessGameLounge.playVsBot5m')}
                   </button>
                 </div>
               ))}
@@ -1236,14 +1224,14 @@ export const ChessGameLounge: React.FC<ChessGameLoungeProps> = ({
             {/* Quick Casual Mode */}
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs text-slate-600">
-                <span className="font-bold text-[#073D55]">{isAr ? 'وضع اللعب الحر المفتوح:' : 'Untimed Casual Mode:'}</span>{' '}
-                {isAr ? 'العب بدون ساعة وبدون ضغط زمني.' : 'Play relaxed without clock constraints.'}
+                <span className="font-bold text-[#073D55]">{t('chessGameLounge.untimedCasualMode')}</span>{' '}
+                {t('chessGameLounge.playRelaxedWithoutClockConstraints')}
               </div>
               <button
                 onClick={() => startNewGame('ai', 'medium', 'none')}
                 className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#073D55] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
-                {isAr ? 'بدء مباراة غير موقوتة' : 'Start Casual Game (No Clock)'}
+                {t('chessGameLounge.startCasualGameNoClock')}
               </button>
             </div>
           </div>

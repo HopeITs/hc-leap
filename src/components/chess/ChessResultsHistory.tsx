@@ -16,7 +16,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
   profiles,
   currentUserId = 'lead-owner-hcct',
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
 
   // Two sources, deliberately: finished online games come from the server and are the
@@ -99,9 +99,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
   // Only the practice log is this browser's to clear. Online games are the programme's
   // shared record and are not erasable from a results screen.
   const handleClearPractice = () => {
-    const message = isAr
-      ? 'سيتم مسح مباريات التدريب المحفوظة على هذا المتصفح فقط. تبقى المباريات المباشرة في سجل البرنامج.'
-      : 'This clears only the practice games saved in this browser. Online games stay in the programme record.';
+    const message = t('chessResultsHistory.thisClearsOnlyThePracticeGames');
     if (window.confirm(message)) {
       setPracticeMatches(clearPracticeMatches());
     }
@@ -118,7 +116,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
           <div>
             <div className="text-xl font-black text-[#073D55]">{stats.total}</div>
             <div className="text-[11px] text-slate-500 font-semibold">
-              {isAr ? 'إجمالي المباريات' : 'Total Matches'}
+              {t('chessResultsHistory.totalMatches')}
             </div>
           </div>
         </div>
@@ -132,7 +130,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
               {stats.whiteWins} <span className="text-xs font-normal text-slate-400">/ {stats.blackWins}</span>
             </div>
             <div className="text-[11px] text-slate-500 font-semibold">
-              {isAr ? 'فوز الأبيض / الأسود' : 'White / Black Wins'}
+              {t('chessResultsHistory.whiteBlackWins')}
             </div>
           </div>
         </div>
@@ -144,7 +142,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
           <div>
             <div className="text-xl font-black text-teal-700">{stats.draws}</div>
             <div className="text-[11px] text-slate-500 font-semibold">
-              {isAr ? 'مباريات التعادل' : 'Draws'}
+              {t('chessResultsHistory.draws')}
             </div>
           </div>
         </div>
@@ -156,7 +154,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
           <div>
             <div className="text-xl font-black text-purple-700">{stats.avgMoves}</div>
             <div className="text-[11px] text-slate-500 font-semibold">
-              {isAr ? 'متوسط النقلات' : 'Avg Moves/Game'}
+              {t('chessResultsHistory.avgMovesGame')}
             </div>
           </div>
         </div>
@@ -174,7 +172,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isAr ? 'بحث عن لاعب، مدينة أو تفاصيل النتيجة...' : 'Search by player, city or result...'}
+              placeholder={t('chessResultsHistory.searchByPlayerCityOrResult')}
               className="w-full pl-9 pr-4 rtl:pr-9 rtl:pl-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#073D55]"
             />
           </div>
@@ -182,18 +180,18 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handleClearPractice}
-              title={isAr ? 'مسح مباريات التدريب على هذا المتصفح' : 'Clear practice games on this browser'}
+              title={t('chessResultsHistory.clearPracticeGamesOnThisBrowser')}
               className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-colors text-xs flex items-center gap-1"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
-              <span className="hidden sm:inline">{isAr ? 'مسح التدريب' : 'Clear practice'}</span>
+              <span className="hidden sm:inline">{t('chessResultsHistory.clearPractice')}</span>
             </button>
           </div>
         </div>
 
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-xs">
-          <span className="text-slate-400 font-semibold text-[11px]">{isAr ? 'النتيجة:' : 'Result:'}</span>
+          <span className="text-slate-400 font-semibold text-[11px]">{t('chessResultsHistory.result')}</span>
           {[
             { id: 'all', labelAr: 'الكل', labelEn: 'All Results' },
             { id: '1-0', labelAr: 'فوز الأبيض (1-0)', labelEn: 'White Won (1-0)' },
@@ -215,7 +213,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
 
           <span className="text-slate-300 mx-1">|</span>
 
-          <span className="text-slate-400 font-semibold text-[11px]">{isAr ? 'النمط:' : 'Mode:'}</span>
+          <span className="text-slate-400 font-semibold text-[11px]">{t('chessResultsHistory.mode')}</span>
           {[
             { id: 'all', labelAr: 'الكل', labelEn: 'All Modes' },
             { id: 'invite-online', labelAr: 'تحديات مباشرة', labelEn: 'PVP Matches' },
@@ -244,7 +242,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
             receipt_long
           </span>
           <p className="text-xs font-semibold">
-            {isAr ? 'لا توجد نتائج مطابقة لبحثك.' : 'No match results found.'}
+            {t('chessResultsHistory.noMatchResultsFound')}
           </p>
         </div>
       ) : (
@@ -338,10 +336,10 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                     <div className="font-semibold text-slate-700 flex items-center gap-1.5 justify-end">
                       <span>⏱️ {match.timeControl}</span>
                       <span>•</span>
-                      <span>♟️ {match.movesCount} {isAr ? 'نقلة' : 'moves'}</span>
+                      <span>♟️ {match.movesCount} {t('chessResultsHistory.moves')}</span>
                     </div>
                     <div className="text-[10px] text-slate-400">
-                      {new Date(match.date).toLocaleDateString(isAr ? 'ar-SY' : 'en-US', {
+                      {new Date(match.date).toLocaleDateString(t('chessResultsHistory.enUs'), {
                         month: 'short',
                         day: 'numeric',
                         hour: '2-digit',
@@ -355,7 +353,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                     className="py-2 px-3.5 rounded-xl bg-[#073D55] hover:bg-[#063347] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span>
-                    <span>{isAr ? 'تفاصيل النقلات' : 'Inspect'}</span>
+                    <span>{t('chessResultsHistory.inspect')}</span>
                   </button>
                 </div>
               </div>
@@ -375,7 +373,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-[#073D55] text-base">
-                    {isAr ? 'تقرير ومجريات المباراة' : 'Match Moves & Analysis'}
+                    {t('chessResultsHistory.matchMovesAnalysis')}
                   </h3>
                   <p className="text-[11px] text-slate-400">
                     {new Date(selectedMatch.date).toLocaleString()}
@@ -398,7 +396,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                   {selectedMatch.whitePlayer?.name}
                 </div>
                 <div className="text-[10px] text-slate-500 font-medium">
-                  {isAr ? 'الأبيض ⚪' : 'White ⚪'}
+                  {t('chessResultsHistory.white')}
                 </div>
               </div>
 
@@ -416,7 +414,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                   {selectedMatch.blackPlayer?.name}
                 </div>
                 <div className="text-[10px] text-slate-500 font-medium">
-                  {isAr ? 'الأسود ⚫' : 'Black ⚫'}
+                  {t('chessResultsHistory.black')}
                 </div>
               </div>
             </div>
@@ -424,9 +422,9 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
             {/* Move History / SAN Notation */}
             <div>
               <h4 className="font-bold text-xs text-slate-700 uppercase tracking-wider mb-2 flex items-center justify-between">
-                <span>{isAr ? 'سجل النقلات (Notation):' : 'Move History (SAN):'}</span>
+                <span>{t('chessResultsHistory.moveHistorySan')}</span>
                 <span className="text-[11px] font-normal text-slate-500">
-                  {selectedMatch.movesCount} {isAr ? 'نقلة' : 'moves'}
+                  {selectedMatch.movesCount} {t('chessResultsHistory.moves')}
                 </span>
               </h4>
 
@@ -446,7 +444,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
                   </div>
                 ) : (
                   <div className="text-slate-400 italic text-center py-4">
-                    {isAr ? 'لا توجد نقلات مسجلة' : 'No notation recorded'}
+                    {t('chessResultsHistory.noNotationRecorded')}
                   </div>
                 )}
               </div>
@@ -462,7 +460,7 @@ export const ChessResultsHistory: React.FC<ChessResultsHistoryProps> = ({
               onClick={() => setSelectedMatch(null)}
               className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
             >
-              {isAr ? 'إغلاق' : 'Close'}
+              {t('chessResultsHistory.close')}
             </button>
           </div>
         </div>

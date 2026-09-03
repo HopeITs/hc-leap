@@ -17,7 +17,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
   currentUserId = 'lead-owner-hcct',
   onChallengePlayer,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -88,7 +88,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
   return (
     <div className="space-y-6">
-      <p role="note" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{isAr ? 'نتائج تدريب محلية غير موثقة. يبدأ الجميع من 1200 نقطة دون مباريات سابقة. هذا ليس تصنيف إيلو رسميًا.' : 'Local, unverified practice results. Everyone starts at 1200 points with no prior games. This is not an official Elo rating.'}</p>
+      <p role="note" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t('chessRanksLeaderboard.localUnverifiedPracticeResultsEveryoneStarts')}</p>
       {/* Top 3 Podium Cards */}
       {top3.length >= 3 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
@@ -96,7 +96,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
           <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm text-center relative flex flex-col justify-between order-2 md:order-1 transform md:translate-y-4">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-200 text-slate-700 font-black text-xs px-3 py-0.5 rounded-full border border-slate-300 flex items-center gap-1 shadow-xs">
               <span>🥈 #2</span>
-              <span>{isAr ? 'الوصيف' : 'Silver'}</span>
+              <span>{t('chessRanksLeaderboard.silver')}</span>
             </div>
 
             <div className="pt-2 flex flex-col items-center">
@@ -114,21 +114,21 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-[#073D55] font-black text-sm">
                 <span>⚡ {top3[1].rating}</span>
-                <span className="text-[10px] text-slate-400">{isAr ? 'نقاط' : 'Points'}</span>
+                <span className="text-[10px] text-slate-400">{t('chessRanksLeaderboard.points')}</span>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-1 text-[11px]">
               <div>
-                <span className="text-slate-400 block">{isAr ? 'فوز' : 'W'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.w')}</span>
                 <span className="font-black text-emerald-700">{top3[1].wins}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">{isAr ? 'خسارة' : 'L'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.l')}</span>
                 <span className="font-black text-rose-700">{top3[1].losses}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">{isAr ? 'معدل' : 'Win %'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.win')}</span>
                 <span className="font-black text-teal-700">{top3[1].winRate}%</span>
               </div>
             </div>
@@ -138,7 +138,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
           <div className="bg-gradient-to-b from-amber-500/10 via-white to-white rounded-3xl border-2 border-amber-400 p-6 shadow-md text-center relative flex flex-col justify-between order-1 md:order-2">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-amber-400 text-[#073D55] font-black text-xs px-4 py-1 rounded-full border border-amber-300 flex items-center gap-1.5 shadow-md animate-pulse">
               <span>👑 #1</span>
-              <span>{isAr ? 'بطل الرقعة' : 'Champion'}</span>
+              <span>{t('chessRanksLeaderboard.champion')}</span>
             </div>
 
             <div className="pt-3 flex flex-col items-center">
@@ -156,21 +156,21 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/50 text-[#073D55] font-black text-base">
                 <span>🏆 {top3[0].rating}</span>
-                <span className="text-xs text-amber-800">{isAr ? 'نقاط' : 'Points'}</span>
+                <span className="text-xs text-amber-800">{t('chessRanksLeaderboard.points')}</span>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-amber-100 grid grid-cols-3 gap-1 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px]">{isAr ? 'فوز' : 'W'}</span>
+                <span className="text-slate-400 block text-[10px]">{t('chessRanksLeaderboard.w')}</span>
                 <span className="font-black text-emerald-700">{top3[0].wins}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{isAr ? 'خسارة' : 'L'}</span>
+                <span className="text-slate-400 block text-[10px]">{t('chessRanksLeaderboard.l')}</span>
                 <span className="font-black text-rose-700">{top3[0].losses}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{isAr ? 'معدل الفوز' : 'Win Rate'}</span>
+                <span className="text-slate-400 block text-[10px]">{t('chessRanksLeaderboard.winRate')}</span>
                 <span className="font-black text-teal-700">{top3[0].winRate}%</span>
               </div>
             </div>
@@ -180,7 +180,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
           <div className="bg-white rounded-3xl border border-amber-200/80 p-5 shadow-sm text-center relative flex flex-col justify-between order-3 md:order-3 transform md:translate-y-4">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-700/20 text-amber-900 font-black text-xs px-3 py-0.5 rounded-full border border-amber-600/30 flex items-center gap-1 shadow-xs">
               <span>🥉 #3</span>
-              <span>{isAr ? 'المركز الثالث' : 'Bronze'}</span>
+              <span>{t('chessRanksLeaderboard.bronze')}</span>
             </div>
 
             <div className="pt-2 flex flex-col items-center">
@@ -198,21 +198,21 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
 
               <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-[#073D55] font-black text-sm">
                 <span>⚡ {top3[2].rating}</span>
-                <span className="text-[10px] text-slate-400">{isAr ? 'نقاط' : 'Points'}</span>
+                <span className="text-[10px] text-slate-400">{t('chessRanksLeaderboard.points')}</span>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-1 text-[11px]">
               <div>
-                <span className="text-slate-400 block">{isAr ? 'فوز' : 'W'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.w')}</span>
                 <span className="font-black text-emerald-700">{top3[2].wins}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">{isAr ? 'خسارة' : 'L'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.l')}</span>
                 <span className="font-black text-rose-700">{top3[2].losses}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">{isAr ? 'معدل' : 'Win %'}</span>
+                <span className="text-slate-400 block">{t('chessRanksLeaderboard.win')}</span>
                 <span className="font-black text-teal-700">{top3[2].winRate}%</span>
               </div>
             </div>
@@ -231,13 +231,13 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isAr ? 'ابحث عن قائد، مدينة أو رتبة...' : 'Search leader by name, city or role...'}
+              placeholder={t('chessRanksLeaderboard.searchLeaderByNameCityOr')}
               className="w-full pl-9 pr-4 rtl:pr-9 rtl:pl-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#073D55]"
             />
           </div>
 
           <div className="text-xs text-slate-500 font-semibold">
-            {filteredPlayers.length} {isAr ? 'قادة مصنفين' : 'ranked leaders'}
+            {filteredPlayers.length} {t('chessRanksLeaderboard.rankedLeaders')}
           </div>
         </div>
 
@@ -272,13 +272,13 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
           <table className="w-full text-xs text-left rtl:text-right border-collapse">
             <thead>
               <tr className="bg-[#F4FAFC] text-[#073D55] font-black border-b border-[#073D55]/15 text-[11px] uppercase tracking-wider">
-                <th scope="col" className="py-3 px-4 text-center w-12">{isAr ? 'الترتيب' : 'Rank'}</th>
-                <th scope="col" className="py-3 px-4">{isAr ? 'القائد' : 'Leader'}</th>
-                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'نقاط التدريب' : 'Practice points'}</th>
-                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'الرتبة' : 'Tier'}</th>
-                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'السجل (ف/خ/ت)' : 'Record (W/L/D)'}</th>
-                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'معدل الفوز' : 'Win %'}</th>
-                <th scope="col" className="py-3 px-4 text-center">{isAr ? 'التحدي' : 'Action'}</th>
+                <th scope="col" className="py-3 px-4 text-center w-12">{t('chessRanksLeaderboard.rank')}</th>
+                <th scope="col" className="py-3 px-4">{t('chessRanksLeaderboard.leader')}</th>
+                <th scope="col" className="py-3 px-4 text-center">{t('chessRanksLeaderboard.practicePoints')}</th>
+                <th scope="col" className="py-3 px-4 text-center">{t('chessRanksLeaderboard.tier')}</th>
+                <th scope="col" className="py-3 px-4 text-center">{t('chessRanksLeaderboard.recordWLD')}</th>
+                <th scope="col" className="py-3 px-4 text-center">{t('chessRanksLeaderboard.win2')}</th>
+                <th scope="col" className="py-3 px-4 text-center">{t('chessRanksLeaderboard.action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -338,7 +338,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
                             <span>{player.name}</span>
                             {player.profileId === currentUserId && (
                               <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-black">
-                                {isAr ? 'أنت' : 'You'}
+                                {t('chessRanksLeaderboard.you')}
                               </span>
                             )}
                           </div>
@@ -402,7 +402,7 @@ export const ChessRanksLeaderboard: React.FC<ChessRanksLeaderboardProps> = ({
                           className="py-1.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs transition-colors"
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-sm">sports_kabaddi</span>
-                          <span>{isAr ? 'تحدي' : 'Challenge'}</span>
+                          <span>{t('chessRanksLeaderboard.challenge')}</span>
                         </button>
                       ) : (
                         <span className="text-slate-300 text-xs">-</span>

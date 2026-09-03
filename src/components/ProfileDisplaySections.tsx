@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { LeaderProfile } from '../types';
 
 interface SectionProps {
@@ -7,6 +8,7 @@ interface SectionProps {
 
 // 1. Personal Credentials (1%)
 export const CredentialsDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   const name = profile.name || profile.fullName?.split(' ')[0] || '';
   const surname = profile.surname || profile.fullName?.split(' ').slice(1).join(' ') || '';
   const fullName = profile.fullName || `${name} ${surname}`.trim();
@@ -16,7 +18,7 @@ export const CredentialsDisplaySection: React.FC<SectionProps> = ({ profile }) =
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">account_circle</span>
-          <span>1. Personal Credentials</span>
+          <span>{t('profileDisplaySections.1PersonalCredentials')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 1%
@@ -25,7 +27,7 @@ export const CredentialsDisplaySection: React.FC<SectionProps> = ({ profile }) =
 
       <div className="bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-[#073D55]">
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Full Name</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.fullName')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">{fullName || 'Not specified'}</span>
         </div>
         <div>
@@ -41,17 +43,17 @@ export const CredentialsDisplaySection: React.FC<SectionProps> = ({ profile }) =
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">{profile.gender || 'Not specified'}</span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Birth Date</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.birthDate')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5 font-mono">{profile.birthDate || 'Not specified'}</span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Birth Location / City</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.birthLocationCity')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">
             {profile.birthLocation ? `${profile.birthLocation} (${profile.city || ''})` : (profile.city || 'Not specified')}
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">National ID</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.nationalId')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5 font-mono">{profile.nationalId || 'Not specified'}</span>
         </div>
         <div>
@@ -70,12 +72,13 @@ export const CredentialsDisplaySection: React.FC<SectionProps> = ({ profile }) =
 
 // 2. Philosophy & Model (4%)
 export const PhilosophyDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">format_quote</span>
-          <span>2. Leadership Philosophy & Role Model</span>
+          <span>{t('profileDisplaySections.2LeadershipPhilosophyRoleModel')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 4%
@@ -88,7 +91,7 @@ export const PhilosophyDisplaySection: React.FC<SectionProps> = ({ profile }) =>
             format_quote
           </span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#3AA5AF] block">
-            Guiding Verse / Leadership Quote
+            {t('profileDisplaySections.guidingVerseLeadershipQuote')}
           </span>
           <p className="text-xs font-serif text-[#C0C0C0] leading-relaxed relative z-10">
             "{profile.leadershipQuote || 'The best of leaders are those who serve others with humility.'}"
@@ -98,7 +101,7 @@ export const PhilosophyDisplaySection: React.FC<SectionProps> = ({ profile }) =>
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-2 flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#778C8E] block">
-              Leadership Role Model
+              {t('profileDisplaySections.leadershipRoleModel')}
             </span>
             <p className="text-sm font-bold text-[#073D55] mt-1 flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">stars</span>
@@ -113,12 +116,13 @@ export const PhilosophyDisplaySection: React.FC<SectionProps> = ({ profile }) =>
 
 // 3. Education (5%)
 export const EducationDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">school</span>
-          <span>3. Educational Background</span>
+          <span>{t('profileDisplaySections.3EducationalBackground')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 5%
@@ -127,19 +131,19 @@ export const EducationDisplaySection: React.FC<SectionProps> = ({ profile }) => 
 
       <div className="bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-[#073D55]">
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Academic Qualification / Degree</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.academicQualificationDegree')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">
             {profile.education?.academicQualification || 'Not specified'}
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Field of Study / Major</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.fieldOfStudyMajor')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">
             {profile.education?.fieldOfStudy || 'Not specified'}
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">Academic Year / Status</span>
+          <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">{t('profileDisplaySections.academicYearStatus')}</span>
           <span className="text-sm font-bold text-[#073D55] block mt-0.5">
             {profile.education?.academicYear || 'Not specified'}
           </span>
@@ -151,12 +155,13 @@ export const EducationDisplaySection: React.FC<SectionProps> = ({ profile }) => 
 
 // 4. Work Experience (5%)
 export const WorkDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">work</span>
-          <span>4. Current Job & Work Experience</span>
+          <span>{t('profileDisplaySections.4CurrentJobWorkExperience')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 5%
@@ -165,7 +170,7 @@ export const WorkDisplaySection: React.FC<SectionProps> = ({ profile }) => {
 
       {(!profile.workExperiences || profile.workExperiences.length === 0) ? (
         <p className="text-xs text-[#778C8E] bg-[#F4FAFC] p-4 rounded-xl text-center border border-dashed border-[#073D55]/15">
-          No work experience listed.
+          {t('profileDisplaySections.noWorkExperienceListed')}
         </p>
       ) : (
         <div className="space-y-3">
@@ -196,12 +201,13 @@ export const WorkDisplaySection: React.FC<SectionProps> = ({ profile }) => {
 
 // 5. Training and Certs (5%)
 export const TrainingDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">workspace_premium</span>
-          <span>5. Training Courses & Certifications</span>
+          <span>{t('profileDisplaySections.5TrainingCoursesCertifications')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 5%
@@ -210,7 +216,7 @@ export const TrainingDisplaySection: React.FC<SectionProps> = ({ profile }) => {
 
       {(!profile.trainingCourses || profile.trainingCourses.length === 0) ? (
         <p className="text-xs text-[#778C8E] bg-[#F4FAFC] p-4 rounded-xl text-center border border-dashed border-[#073D55]/15">
-          No training courses listed.
+          {t('profileDisplaySections.noTrainingCoursesListed')}
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -243,12 +249,13 @@ export const TrainingDisplaySection: React.FC<SectionProps> = ({ profile }) => {
 
 // 6. Leadership Roles (5%)
 export const LeadershipRolesDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
-          <span>6. Leadership Experience & Roles</span>
+          <span>{t('profileDisplaySections.6LeadershipExperienceRoles')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 5%
@@ -257,7 +264,7 @@ export const LeadershipRolesDisplaySection: React.FC<SectionProps> = ({ profile 
 
       {(!profile.leadershipExperiences || profile.leadershipExperiences.length === 0) ? (
         <p className="text-xs text-[#778C8E] bg-[#F4FAFC] p-4 rounded-xl text-center border border-dashed border-[#073D55]/15">
-          No leadership roles listed.
+          {t('profileDisplaySections.noLeadershipRolesListed')}
         </p>
       ) : (
         <div className="space-y-3">
@@ -282,6 +289,7 @@ export const LeadershipRolesDisplaySection: React.FC<SectionProps> = ({ profile 
 
 // 7. Personal Identity (15%)
 export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   const identity = profile.personalIdentity || profile.personalReflection || {};
 
   return (
@@ -289,7 +297,7 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">badge</span>
-          <span>7. Personal Identity</span>
+          <span>{t('profileDisplaySections.7PersonalIdentity')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 15%
@@ -301,10 +309,10 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">person_pin</span>
-            <span>Who am I?</span>
+            <span>{t('profileDisplaySections.whoAmI')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            My definition of myself and the core traits I possess.
+            {t('profileDisplaySections.myDefinitionOfMyselfAndThe')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {identity.whoAmI || 'Not specified.'}
@@ -315,10 +323,10 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">volunteer_activism</span>
-            <span>Current Area of Leadership or Service</span>
+            <span>{t('profileDisplaySections.currentAreaOfLeadershipOrService')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            The current leadership or service roles and responsibilities I hold.
+            {t('profileDisplaySections.theCurrentLeadershipOrServiceRoles')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {identity.currentAreaOfLeadership || 'Not specified.'}
@@ -329,10 +337,10 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">trending_up</span>
-            <span>Evolution of my concept of leadership</span>
+            <span>{t('profileDisplaySections.evolutionOfMyConceptOfLeadership')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            How did I view leadership previously? And how has my understanding evolved through experiences, learning, and service?
+            {t('profileDisplaySections.howDidIViewLeadershipPreviously')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {identity.leadershipEvolution || 'Not specified.'}
@@ -343,13 +351,13 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-3">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">favorite</span>
-            <span>My Personal Values</span>
+            <span>{t('profileDisplaySections.myPersonalValues')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             <div className="p-3 bg-white border border-[#073D55]/10 rounded-lg">
               <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">
-                According to test results
+                {t('profileDisplaySections.accordingToTestResults')}
               </span>
               <p className="text-xs font-semibold text-[#073D55] mt-1">
                 {identity.personalValuesTest || 'Not specified.'}
@@ -358,7 +366,7 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
 
             <div className="p-3 bg-white border border-[#073D55]/10 rounded-lg">
               <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">
-                After cross-referencing with test results
+                {t('profileDisplaySections.afterCrossReferencingWithTestResults')}
               </span>
               <p className="text-xs font-semibold text-[#073D55] mt-1">
                 {identity.personalValuesCrossReferenced || 'Not specified.'}
@@ -371,10 +379,10 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">verified</span>
-            <span>My distinguishing leadership traits</span>
+            <span>{t('profileDisplaySections.myDistinguishingLeadershipTraits')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            The leadership traits I discovered during the training.
+            {t('profileDisplaySections.theLeadershipTraitsIDiscoveredDuring')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {identity.distinguishingTraits || 'Not specified.'}
@@ -387,12 +395,13 @@ export const PersonalIdentityDisplaySection: React.FC<SectionProps> = ({ profile
 
 // 8. Spiritual Growth (15%)
 export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">auto_awesome</span>
-          <span>8. Spiritual Growth & Formation</span>
+          <span>{t('profileDisplaySections.8SpiritualGrowthFormation')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 15%
@@ -404,10 +413,10 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">redeem</span>
-            <span>Spiritual Gifts</span>
+            <span>{t('profileDisplaySections.spiritualGifts')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            The gifts I believe God has granted me to serve others and build the church and community.
+            {t('profileDisplaySections.theGiftsIBelieveGodHas')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {profile.spiritualGrowth?.spiritualGifts || 'Not specified.'}
@@ -418,10 +427,10 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">explore</span>
-            <span>My Spiritual Mission</span>
+            <span>{t('profileDisplaySections.mySpiritualMission')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            The spiritual mission I was able to define after completing the SHAPE training.
+            {t('profileDisplaySections.theSpiritualMissionIWasAble')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {profile.spiritualGrowth?.spiritualMission || 'Not specified.'}
@@ -432,10 +441,10 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">auto_stories</span>
-            <span>The Christian Leader I Studied</span>
+            <span>{t('profileDisplaySections.theChristianLeaderIStudied')}</span>
           </h3>
           <p className="text-[10px] text-[#778C8E] font-medium">
-            The name of the figure I studied and what they added to me (my perspective/life).
+            {t('profileDisplaySections.theNameOfTheFigureI')}
           </p>
           <p className="text-xs text-[#073D55] leading-relaxed pt-1 font-medium">
             {profile.spiritualGrowth?.christianLeaderStudied || 'Not specified.'}
@@ -448,16 +457,16 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
                 <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">map</span>
-                <span>Spiritual Growth Map</span>
+                <span>{t('profileDisplaySections.spiritualGrowthMap')}</span>
               </h3>
               <p className="text-[10px] text-[#778C8E] font-medium mt-0.5">
-                Visual illustration of steps of growth in spiritual aspect.
+                {t('profileDisplaySections.visualIllustrationOfStepsOfGrowth')}
               </p>
             </div>
             {profile.spiritualGrowth?.spiritualGrowthMapUrl && (
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300 flex items-center gap-1 shrink-0">
                 <span aria-hidden="true" className="material-symbols-outlined text-xs">check_circle</span>
-                Growth Map On File
+                {t('profileDisplaySections.growthMapOnFile')}
               </span>
             )}
           </div>
@@ -467,7 +476,7 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
               <div className="relative rounded-lg overflow-hidden border border-[#073D55]/10 bg-[#F4FAFC] flex justify-center items-center">
                 <img
                   src={profile.spiritualGrowth.spiritualGrowthMapUrl}
-                  alt="Spiritual Growth Map"
+                  alt={t('profileDisplaySections.spiritualGrowthMap')}
                   className="max-h-80 w-auto object-contain rounded-md"
                 />
               </div>
@@ -482,12 +491,12 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
                   className="px-3 py-1 bg-[#3AA5AF] text-[#073D55] rounded text-xs font-bold uppercase tracking-wider hover:bg-[#4cbcc7] transition-colors flex items-center gap-1 shrink-0 shadow-xs"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-xs">open_in_new</span>
-                  <span>Expand Image</span>
+                  <span>{t('profileDisplaySections.expandImage')}</span>
                 </a>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#778C8E]">No spiritual growth map uploaded.</p>
+            <p className="text-xs text-[#778C8E]">{t('profileDisplaySections.noSpiritualGrowthMapUploaded')}</p>
           )}
         </div>
       </div>
@@ -497,12 +506,13 @@ export const SpiritualGrowthDisplaySection: React.FC<SectionProps> = ({ profile 
 
 // 9. Team Performance (15%)
 export const TeamPerformanceDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">diversity_3</span>
-          <span>9. Team Performance & Collaboration</span>
+          <span>{t('profileDisplaySections.9TeamPerformanceCollaboration')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 15%
@@ -514,10 +524,10 @@ export const TeamPerformanceDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">rocket_launch</span>
-            <span>The Initiative I am Working On</span>
+            <span>{t('profileDisplaySections.theInitiativeIAmWorkingOn')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            The name of the initiative I am working on and a brief description of it.
+            {t('profileDisplaySections.theNameOfTheInitiativeI')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.teamPerformance?.initiativeNameAndDescription || 'Not specified yet.'}
@@ -528,10 +538,10 @@ export const TeamPerformanceDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">assignment_ind</span>
-            <span>My Role in this Initiative</span>
+            <span>{t('profileDisplaySections.myRoleInThisInitiative')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            The role I play in this initiative.
+            {t('profileDisplaySections.theRoleIPlayInThis')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.teamPerformance?.roleInInitiative || 'Not specified yet.'}
@@ -542,10 +552,10 @@ export const TeamPerformanceDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">favorite</span>
-            <span>What this Initiative Added to Me Personally</span>
+            <span>{t('profileDisplaySections.whatThisInitiativeAddedToMe')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            Write about the impact this initiative left on you.
+            {t('profileDisplaySections.writeAboutTheImpactThisInitiative')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.teamPerformance?.personalImpactAdded || 'Not specified yet.'}
@@ -558,12 +568,13 @@ export const TeamPerformanceDisplaySection: React.FC<SectionProps> = ({ profile 
 
 // 10. The Strategic Aspect (15%)
 export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">ads_click</span>
-          <span>10. The Strategic Aspect</span>
+          <span>{t('profileDisplaySections.10TheStrategicAspect')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 15%
@@ -575,10 +586,10 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">groups_3</span>
-            <span>Target Audience for the Spiritual Mission</span>
+            <span>{t('profileDisplaySections.targetAudienceForTheSpiritualMission')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            The group I seek to serve through my spiritual mission.
+            {t('profileDisplaySections.theGroupISeekToServe')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.strategicAspect?.targetAudience || 'Not specified yet.'}
@@ -589,10 +600,10 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">checklist</span>
-            <span>Practical Application</span>
+            <span>{t('profileDisplaySections.practicalApplication')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            The steps I have taken to apply my spiritual mission in reality so far.
+            {t('profileDisplaySections.theStepsIHaveTakenTo')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.strategicAspect?.practicalApplication || 'Not specified yet.'}
@@ -603,10 +614,10 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">visibility</span>
-            <span>Personal Leadership Vision</span>
+            <span>{t('profileDisplaySections.personalLeadershipVision')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            The impact I desire to achieve through my leadership and service.
+            {t('profileDisplaySections.theImpactIDesireToAchieve')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.strategicAspect?.personalLeadershipVision || 'Not specified yet.'}
@@ -619,16 +630,16 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
             <div>
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
                 <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">picture_as_pdf</span>
-                <span>Personal SMART Goals</span>
+                <span>{t('profileDisplaySections.personalSmartGoals')}</span>
               </h3>
               <p className="text-[11px] text-[#778C8E] font-medium mt-0.5">
-                Goals document in PDF format.
+                {t('profileDisplaySections.goalsDocumentInPdfFormat')}
               </p>
             </div>
             {profile.strategicAspect?.smartGoalsPdfName && (
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300 flex items-center gap-1 shrink-0">
                 <span aria-hidden="true" className="material-symbols-outlined text-xs">check_circle</span>
-                SMART Goals PDF On File
+                {t('profileDisplaySections.smartGoalsPdfOnFile')}
               </span>
             )}
           </div>
@@ -641,7 +652,7 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
                   <p className="text-xs font-bold text-[#073D55] truncate">
                     {profile.strategicAspect.smartGoalsPdfName}
                   </p>
-                  <p className="text-[10px] text-[#778C8E]">Personal SMART Goals Document (.pdf)</p>
+                  <p className="text-[10px] text-[#778C8E]">{t('profileDisplaySections.personalSmartGoalsDocumentPdf')}</p>
                 </div>
               </div>
 
@@ -653,14 +664,14 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
                   className="px-3 py-1 bg-[#3AA5AF] text-[#073D55] rounded text-xs font-bold uppercase tracking-wider hover:bg-[#4cbcc7] transition-colors flex items-center gap-1 shrink-0 shadow-xs"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-xs">visibility</span>
-                  <span>View PDF</span>
+                  <span>{t('profileDisplaySections.viewPdf')}</span>
                 </a>
               ) : (
-                <span className="text-[11px] text-[#778C8E] font-medium">PDF file attached</span>
+                <span className="text-[11px] text-[#778C8E] font-medium">{t('profileDisplaySections.pdfFileAttached')}</span>
               )}
             </div>
           ) : (
-            <p className="text-xs text-[#778C8E]">No Personal SMART Goals PDF document uploaded yet.</p>
+            <p className="text-xs text-[#778C8E]">{t('profileDisplaySections.noPersonalSmartGoalsPdfDocument')}</p>
           )}
         </div>
       </div>
@@ -670,12 +681,13 @@ export const StrategicAspectDisplaySection: React.FC<SectionProps> = ({ profile 
 
 // 11. Acquired Experiences (10%)
 export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">stars</span>
-          <span>11. Acquired Experiences</span>
+          <span>{t('profileDisplaySections.11AcquiredExperiences')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
           Weight: 10%
@@ -687,10 +699,10 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">trending_up</span>
-            <span>Acquired Experiences</span>
+            <span>{t('profileDisplaySections.acquiredExperiences')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            Focuses on current and future potential.
+            {t('profileDisplaySections.focusesOnCurrentAndFuturePotential')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.acquiredExperiences?.acquiredExperiences || 'Not specified yet.'}
@@ -701,13 +713,13 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-3">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5 border-b border-[#073D55]/10 pb-2">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">psychology</span>
-            <span>Acquired Skills</span>
+            <span>{t('profileDisplaySections.acquiredSkills')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-3 rounded-lg border border-[#073D55]/10 space-y-1">
               <span className="text-[11px] font-bold text-[#073D55] uppercase tracking-wider block">
-                Skills Acquired During the Program
+                {t('profileDisplaySections.skillsAcquiredDuringTheProgram')}
               </span>
               <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
                 {profile.acquiredExperiences?.acquiredSkillsDuringProgram || 'Not specified yet.'}
@@ -716,7 +728,7 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
 
             <div className="bg-white p-3 rounded-lg border border-[#073D55]/10 space-y-1">
               <span className="text-[11px] font-bold text-[#073D55] uppercase tracking-wider block">
-                Pre-existing Personal Skills
+                {t('profileDisplaySections.preExistingPersonalSkills')}
               </span>
               <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
                 {profile.acquiredExperiences?.preExistingPersonalSkills || 'Not specified yet.'}
@@ -729,10 +741,10 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">alt_route</span>
-            <span>Turning Point</span>
+            <span>{t('profileDisplaySections.turningPoint')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            A personal turning point during the program.
+            {t('profileDisplaySections.aPersonalTurningPointDuringThe')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.acquiredExperiences?.turningPoint || 'Not specified yet.'}
@@ -743,10 +755,10 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">workspace_premium</span>
-            <span>Impactful Leadership Situations</span>
+            <span>{t('profileDisplaySections.impactfulLeadershipSituations')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            A leadership situation where I made an impact.
+            {t('profileDisplaySections.aLeadershipSituationWhereIMade')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.acquiredExperiences?.impactfulLeadershipSituations || 'Not specified yet.'}
@@ -757,10 +769,10 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-1.5">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">celebration</span>
-            <span>Best Moments During the Program</span>
+            <span>{t('profileDisplaySections.bestMomentsDuringTheProgram')}</span>
           </h3>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            Favorite moments during my time in the program.
+            {t('profileDisplaySections.favoriteMomentsDuringMyTimeIn')}
           </p>
           <p className="text-xs font-medium text-[#073D55] leading-relaxed whitespace-pre-line pt-1">
             {profile.acquiredExperiences?.bestMomentsDuringProgram || 'Not specified yet.'}
@@ -773,12 +785,13 @@ export const AcquiredExperiencesDisplaySection: React.FC<SectionProps> = ({ prof
 
 // 12. Personal Reflection (closed) (5%)
 export const PersonalReflectionDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">psychology</span>
-          <span>12. Personal Reflection (closed)</span>
+          <span>{t('profileDisplaySections.12PersonalReflectionClosed')}</span>
         </h2>
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4F6] text-[#073D55] border border-[#3AA5AF]/30">
@@ -786,14 +799,14 @@ export const PersonalReflectionDisplaySection: React.FC<SectionProps> = ({ profi
           </span>
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
             <span aria-hidden="true" className="material-symbols-outlined text-xs">lock</span>
-            <span>Closed Section</span>
+            <span>{t('profileDisplaySections.closedSection')}</span>
           </span>
         </div>
       </div>
 
       <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-2">
         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">
-          Personal Reflection Notes & Deep Insights
+          {t('profileDisplaySections.personalReflectionNotesDeepInsights')}
         </span>
         <p className="text-xs text-[#073D55] leading-relaxed font-medium whitespace-pre-line">
           {profile.personalReflection?.personalReflectionNotes || 'No personal reflection notes recorded yet.'}
@@ -805,6 +818,7 @@ export const PersonalReflectionDisplaySection: React.FC<SectionProps> = ({ profi
 
 // 13. Self-Discovery & Assessments
 export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -813,7 +827,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
           <span>13. Self-Discovery & Assessments</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-800 border border-slate-300">
-          DISC & Crystal Profile
+          {t('profileDisplaySections.discCrystalProfile')}
         </span>
       </div>
 
@@ -822,13 +836,13 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-3">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#073D55] flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">analytics</span>
-            <span>My Personality According to the DISC Test</span>
+            <span>{t('profileDisplaySections.myPersonalityAccordingToTheDisc')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             <div className="p-3 bg-white border border-[#073D55]/10 rounded-lg">
               <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">
-                Description based on test
+                {t('profileDisplaySections.descriptionBasedOnTest')}
               </span>
               <p className="text-xs font-semibold text-[#073D55] mt-1">
                 {profile.personalReflection?.discPersonalityDescription || 'Not specified.'}
@@ -837,7 +851,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
 
             <div className="p-3 bg-white border border-[#073D55]/10 rounded-lg">
               <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider block">
-                Personal analysis of personality type
+                {t('profileDisplaySections.personalAnalysisOfPersonalityType')}
               </span>
               <p className="text-xs font-semibold text-[#073D55] mt-1">
                 {profile.personalReflection?.discPersonalityAnalysis || 'Not specified.'}
@@ -851,7 +865,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
           <div className="p-4 bg-[#E6F4F6] border border-[#3AA5AF]/40 rounded-xl space-y-2 flex flex-col justify-between">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#3AA5AF] block">
-                Crystal Test Result (PDF)
+                {t('profileDisplaySections.crystalTestResultPdf')}
               </span>
               {profile.personalReflection?.crystalTestPdfName ? (
                 <div className="flex items-center gap-2 mt-1.5">
@@ -861,7 +875,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
                   </span>
                 </div>
               ) : (
-                <p className="text-xs text-[#778C8E] mt-1">No Crystal test PDF attached.</p>
+                <p className="text-xs text-[#778C8E] mt-1">{t('profileDisplaySections.noCrystalTestPdfAttached')}</p>
               )}
             </div>
 
@@ -875,11 +889,11 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#3AA5AF] text-[#073D55] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#4cbcc7] transition-colors shadow-xs"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span>
-                    <span>View Crystal PDF</span>
+                    <span>{t('profileDisplaySections.viewCrystalPdf')}</span>
                   </a>
                 ) : (
                   <span className="text-[10px] font-bold text-[#3AA5AF] bg-white px-2 py-1 rounded border border-[#3AA5AF]/30">
-                    Attached Document On File
+                    {t('profileDisplaySections.attachedDocumentOnFile')}
                   </span>
                 )}
               </div>
@@ -889,13 +903,13 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
           <div className="p-4 bg-[#073D55] text-white rounded-xl space-y-2 flex flex-col justify-between border-l-4 border-[#3AA5AF] shadow-sm">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#3AA5AF] block">
-                Personality Resource
+                {t('profileDisplaySections.personalityResource')}
               </span>
               <h4 className="text-xs font-bold text-white mt-0.5">
-                DISC Personality Testing Guide
+                {t('profileDisplaySections.discPersonalityTestingGuide')}
               </h4>
               <p className="text-[10px] text-[#C0C0C0] mt-0.5">
-                Complete guide to understanding and describing personality types.
+                {t('profileDisplaySections.completeGuideToUnderstandingAndDescribing')}
               </p>
             </div>
 
@@ -905,7 +919,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#3AA5AF] text-[#073D55] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#4cbcc7] transition-colors shadow-xs self-start"
             >
-              <span>Open DISC Guide</span>
+              <span>{t('profileDisplaySections.openDiscGuide')}</span>
               <span aria-hidden="true" className="material-symbols-outlined text-sm">open_in_new</span>
             </a>
           </div>
@@ -917,6 +931,7 @@ export const AssessmentsDisplaySection: React.FC<SectionProps> = ({ profile }) =
 
 // 14. Attendance & Performance (closed)
 export const AttendancePerformanceDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in bg-teal-50/70 p-5 rounded-2xl border border-teal-200/90 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200/80 pb-3">
@@ -926,17 +941,17 @@ export const AttendancePerformanceDisplaySection: React.FC<SectionProps> = ({ pr
           </div>
           <div>
             <h2 className="text-xs font-bold uppercase tracking-widest text-[#073D55] font-['Cinzel'] flex items-center gap-2">
-              <span>14. Attendance & Performance Metrics (closed)</span>
+              <span>{t('profileDisplaySections.14AttendancePerformanceMetricsClosed')}</span>
             </h2>
             <p className="text-[11px] text-teal-900/70 font-medium">
-              Confidential records • Visible only to Admin and Profile Owner
+              {t('profileDisplaySections.confidentialRecordsVisibleOnlyToAdmin')}
             </p>
           </div>
         </div>
 
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-900 border border-teal-300 flex items-center gap-1 shadow-2xs">
           <span aria-hidden="true" className="material-symbols-outlined text-xs">lock</span>
-          <span>Admin & Owner Only</span>
+          <span>{t('profileDisplaySections.adminOwnerOnly')}</span>
         </span>
       </div>
 
@@ -944,34 +959,34 @@ export const AttendancePerformanceDisplaySection: React.FC<SectionProps> = ({ pr
         <div className="p-4 bg-white/90 border border-teal-200/80 rounded-xl space-y-1.5 shadow-2xs">
           <div className="flex items-center gap-2 text-teal-950 font-bold">
             <span aria-hidden="true" className="material-symbols-outlined text-base text-teal-700">percent</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">Attendance Rate %</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">{t('profileDisplaySections.attendanceRate')}</span>
           </div>
           <div className="text-xl font-extrabold text-[#073D55]">
             {profile.performanceMetrics?.attendanceRate || '100%'}
           </div>
-          <p className="text-[10px] text-[#778C8E] font-medium">Tracked training and session attendance record</p>
+          <p className="text-[10px] text-[#778C8E] font-medium">{t('profileDisplaySections.trackedTrainingAndSessionAttendanceRecord')}</p>
         </div>
 
         <div className="p-4 bg-white/90 border border-teal-200/80 rounded-xl space-y-1.5 shadow-2xs">
           <div className="flex items-center gap-2 text-teal-950 font-bold">
             <span aria-hidden="true" className="material-symbols-outlined text-base text-teal-700">event_available</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">Annual Leaves</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">{t('profileDisplaySections.annualLeaves')}</span>
           </div>
           <div className="text-xl font-extrabold text-[#073D55]">
             {profile.performanceMetrics?.annualLeaves || '0 days'}
           </div>
-          <p className="text-[10px] text-[#778C8E] font-medium">Logged leave days for current program year</p>
+          <p className="text-[10px] text-[#778C8E] font-medium">{t('profileDisplaySections.loggedLeaveDaysForCurrentProgram')}</p>
         </div>
 
         <div className="p-4 bg-white/90 border border-teal-200/80 rounded-xl space-y-1.5 shadow-2xs">
           <div className="flex items-center gap-2 text-teal-950 font-bold">
             <span aria-hidden="true" className="material-symbols-outlined text-base text-teal-700">star</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">Task Grades</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-900">{t('profileDisplaySections.taskGrades')}</span>
           </div>
           <div className="text-sm font-bold text-[#073D55] leading-snug">
             {profile.performanceMetrics?.taskGrades || 'Exemplary completion across all leadership assignments'}
           </div>
-          <p className="text-[10px] text-[#778C8E] font-medium">Assignments & initiative milestone grades</p>
+          <p className="text-[10px] text-[#778C8E] font-medium">{t('profileDisplaySections.assignmentsInitiativeMilestoneGrades')}</p>
         </div>
       </div>
     </div>
@@ -980,21 +995,22 @@ export const AttendancePerformanceDisplaySection: React.FC<SectionProps> = ({ pr
 
 // 15. Personal Leadership Evaluation (closed)
 export const LeadershipEvaluationDisplaySection: React.FC<SectionProps> = ({ profile }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-[#3AA5AF] font-['Cinzel'] flex items-center gap-2">
           <span aria-hidden="true" className="material-symbols-outlined text-sm">verified_user</span>
-          <span>15. Personal Leadership Evaluation (closed)</span>
+          <span>{t('profileDisplaySections.15PersonalLeadershipEvaluationClosed')}</span>
         </h2>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300/80 flex items-center gap-1 shadow-xs">
           <span aria-hidden="true" className="material-symbols-outlined text-xs">lock</span>
-          <span>Private Section (User & Admin Only)</span>
+          <span>{t('profileDisplaySections.privateSectionUserAdminOnly')}</span>
         </span>
       </div>
 
       <p className="text-xs text-[#778C8E] font-medium leading-relaxed">
-        Covers the analysis of current capabilities and development opportunities.
+        {t('profileDisplaySections.coversTheAnalysisOfCurrentCapabilities')}
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[#073D55]">
@@ -1004,7 +1020,7 @@ export const LeadershipEvaluationDisplaySection: React.FC<SectionProps> = ({ pro
             <h3 className="text-xs font-bold uppercase tracking-wider">Strengths</h3>
           </div>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            My key strengths that help me in leadership and making an impact.
+            {t('profileDisplaySections.myKeyStrengthsThatHelpMe')}
           </p>
           <p className="text-xs font-semibold text-[#073D55] leading-relaxed pt-1">
             {profile.personalLeadershipEvaluation?.strengths || 'No strengths entered yet.'}
@@ -1014,10 +1030,10 @@ export const LeadershipEvaluationDisplaySection: React.FC<SectionProps> = ({ pro
         <div className="p-4 bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl space-y-2">
           <div className="flex items-center gap-1.5 text-amber-700">
             <span aria-hidden="true" className="material-symbols-outlined text-base">trending_up</span>
-            <h3 className="text-xs font-bold uppercase tracking-wider">Areas for Improvement</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider">{t('profileDisplaySections.areasForImprovement')}</h3>
           </div>
           <p className="text-[11px] text-[#778C8E] font-medium">
-            Aspects that need improvement and development.
+            {t('profileDisplaySections.aspectsThatNeedImprovementAndDevelopment')}
           </p>
           <p className="text-xs font-semibold text-[#073D55] leading-relaxed pt-1">
             {profile.personalLeadershipEvaluation?.areasForImprovement || 'No improvement areas entered yet.'}
@@ -1028,14 +1044,14 @@ export const LeadershipEvaluationDisplaySection: React.FC<SectionProps> = ({ pro
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 text-amber-900">
               <span aria-hidden="true" className="material-symbols-outlined text-base">admin_panel_settings</span>
-              <h3 className="text-xs font-bold uppercase tracking-wider">Admin Recommendations</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider">{t('profileDisplaySections.adminRecommendations')}</h3>
             </div>
             <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-amber-200 text-amber-900 rounded">
               Admin
             </span>
           </div>
           <p className="text-[11px] text-amber-800/80 font-medium">
-            These recommendations are provided by the administration for development and improvement.
+            {t('profileDisplaySections.theseRecommendationsAreProvidedByThe')}
           </p>
           <p className="text-xs font-semibold text-[#073D55] leading-relaxed pt-1">
             {profile.personalLeadershipEvaluation?.adminRecommendations || 'No administrative recommendations entered yet.'}
@@ -1052,6 +1068,7 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
   canSeeAdminNotes?: boolean;
   canSeeTrainerNotes?: boolean;
 }> = ({ profile, canSeeAdminNotes = false, canSeeTrainerNotes = false }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4 border-b border-[#073D55]/10 pb-6 animate-fade-in bg-slate-50/90 p-5 rounded-2xl border border-slate-300 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
@@ -1061,10 +1078,10 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
           </div>
           <div>
             <h2 className="text-xs font-bold uppercase tracking-widest text-[#073D55] font-['Cinzel'] flex items-center gap-2">
-              <span>16. Private Admin Notes (closed)</span>
+              <span>{t('profileDisplaySections.16PrivateAdminNotesClosed')}</span>
             </h2>
             <p className="text-[11px] text-slate-500 font-medium">
-              For management & trainers only • Completely hidden from the leader
+              {t('profileDisplaySections.forManagementTrainersOnlyCompletelyHidden')}
             </p>
           </div>
         </div>
@@ -1073,12 +1090,12 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
           {canSeeAdminNotes && (
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300 flex items-center gap-1 shadow-2xs">
               <span aria-hidden="true" className="material-symbols-outlined text-xs">shield</span>
-              <span>Management Access</span>
+              <span>{t('profileDisplaySections.managementAccess')}</span>
             </span>
           )}
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-800 border border-slate-300 flex items-center gap-1 shadow-2xs">
             <span aria-hidden="true" className="material-symbols-outlined text-xs">visibility_off</span>
-            <span>Hidden from Leader</span>
+            <span>{t('profileDisplaySections.hiddenFromLeader')}</span>
           </span>
         </div>
       </div>
@@ -1089,14 +1106,14 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-purple-950 font-bold">
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-purple-700">admin_panel_settings</span>
-                <h3 className="text-xs font-bold uppercase tracking-wider">Admin Notes & Evaluation Results</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">{t('profileDisplaySections.adminNotesEvaluationResults')}</h3>
               </div>
               <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-purple-200 text-purple-900 border border-purple-300">
-                Management Only
+                {t('profileDisplaySections.managementOnly')}
               </span>
             </div>
             <p className="text-[11px] text-purple-900/70 font-medium">
-              Exclusively for management, completely hidden from the leader and trainers.
+              {t('profileDisplaySections.exclusivelyForManagementCompletelyHiddenFrom')}
             </p>
             <div className="p-3 bg-white/95 rounded-lg border border-purple-100 text-xs font-semibold text-[#073D55] leading-relaxed whitespace-pre-line shadow-2xs">
               {profile.privateAdminNotes?.adminNotesAndEvaluation || 'No management notes or evaluation results entered yet.'}
@@ -1105,12 +1122,12 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
         ) : (
           <div className="p-4 bg-slate-100/70 border border-slate-200/90 rounded-xl space-y-2 flex flex-col justify-center items-center text-center py-6">
             <span aria-hidden="true" className="material-symbols-outlined text-2xl text-slate-400">lock</span>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">Admin Notes & Evaluation Results</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">{t('profileDisplaySections.adminNotesEvaluationResults')}</h3>
             <p className="text-[11px] text-slate-500 font-medium max-w-xs">
-              Exclusively for management, completely hidden from the leader and trainers.
+              {t('profileDisplaySections.exclusivelyForManagementCompletelyHiddenFrom')}
             </p>
             <span className="text-[10px] font-bold text-slate-600 bg-slate-200/80 px-2 py-0.5 rounded border border-slate-300">
-              Restricted (Management Only)
+              {t('profileDisplaySections.restrictedManagementOnly')}
             </span>
           </div>
         )}
@@ -1127,7 +1144,7 @@ export const PrivateAdminNotesDisplaySection: React.FC<{
               </span>
             </div>
             <p className="text-[11px] text-blue-900/70 font-medium">
-              For management and trainers only, completely hidden from the leader.
+              {t('profileDisplaySections.forManagementAndTrainersOnlyCompletely')}
             </p>
             <div className="p-3 bg-white/95 rounded-lg border border-blue-100 text-xs font-semibold text-[#073D55] leading-relaxed whitespace-pre-line shadow-2xs">
               {profile.privateAdminNotes?.trainersNotes || 'No trainer notes entered yet.'}

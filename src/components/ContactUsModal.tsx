@@ -18,8 +18,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
   onClose,
   siteSettings,
 }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  const { language, t } = useLanguage();
   const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
   const contact: ContactUsDetails = siteSettings?.contactUs || DEFAULT_SITE_SETTINGS.contactUs!;
@@ -63,7 +62,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
       onClick={onClose}
     >
       <div
-        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'تواصل معنا':'Contact us'} tabIndex={-1}
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('contactUsModal.contactUs')} tabIndex={-1}
         id="contact-us-modal-card"
         className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden my-8"
         onClick={(e) => e.stopPropagation()}
@@ -79,19 +78,19 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               </div>
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl sm:text-2xl text-white tracking-wide">
-                  {contact.title || (isAr ? 'اتصل بنا' : 'Contact Us')}
+                  {contact.title || (t('contactUsModal.contactUs2'))}
                 </h2>
                 <p className="text-xs text-[#3AA5AF] font-medium mt-0.5">
-                  {contact.subtitle || (isAr ? 'برنامج تمكين القادة (LEAP) • مركز رجاء المسيحي' : 'Christian Hope Center (CHC) • LEAP Program')}
+                  {contact.subtitle || (t('contactUsModal.christianHopeCenterChcLeapProgram'))}
                 </p>
               </div>
             </div>
 
-            <button aria-label={isAr ? 'إغلاق' : 'Close'}
+            <button aria-label={t('contactUsModal.close')}
               id="close-contact-modal-btn"
               onClick={onClose}
               className="text-white/70 hover:text-white hover:bg-white/10 p-2 rounded-xl transition-colors cursor-pointer"
-              title={isAr ? 'إغلاق' : 'Close'}
+              title={t('contactUsModal.close')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
@@ -113,17 +112,17 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#073D55]">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">mail</span>
-                  <span>{isAr ? 'البريد الإلكتروني' : 'Email Address'}</span>
+                  <span>{t('contactUsModal.emailAddress')}</span>
                 </div>
                 <button
                   onClick={() => handleCopy(contact.email, 'email')}
                   className="text-[11px] text-[#3AA5AF] hover:text-[#073D55] font-semibold flex items-center gap-1 cursor-pointer"
-                  title="Copy email"
+                  title={t('contactUsModal.copyEmail')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     {copiedType === 'email' ? 'check' : 'content_copy'}
                   </span>
-                  <span>{copiedType === 'email' ? (isAr ? 'تم النسخ' : 'Copied!') : (isAr ? 'نسخ' : 'Copy')}</span>
+                  <span>{copiedType === 'email' ? (t('contactUsModal.copied')) : (t('contactUsModal.copy'))}</span>
                 </button>
               </div>
               <a
@@ -139,17 +138,17 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#073D55]">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">chat</span>
-                  <span>{isAr ? 'واتساب / هاتف' : 'WhatsApp / Phone'}</span>
+                  <span>{t('contactUsModal.whatsappPhone')}</span>
                 </div>
                 <button
                   onClick={() => handleCopy(contact.phoneWhatsapp, 'phone')}
                   className="text-[11px] text-[#3AA5AF] hover:text-[#073D55] font-semibold flex items-center gap-1 cursor-pointer"
-                  title="Copy phone"
+                  title={t('contactUsModal.copyPhone')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     {copiedType === 'phone' ? 'check' : 'content_copy'}
                   </span>
-                  <span>{copiedType === 'phone' ? (isAr ? 'تم النسخ' : 'Copied!') : (isAr ? 'نسخ' : 'Copy')}</span>
+                  <span>{copiedType === 'phone' ? (t('contactUsModal.copied')) : (t('contactUsModal.copy'))}</span>
                 </button>
               </div>
               <a
@@ -166,7 +165,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-[#073D55] mb-1.5">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">place</span>
-                <span>{isAr ? 'المقر والعنوان' : 'Office Location'}</span>
+                <span>{t('contactUsModal.officeLocation')}</span>
               </div>
               <p className="text-xs text-[#073D55] font-medium leading-snug">
                 {contact.address}
@@ -177,7 +176,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             <div className="bg-white border border-[#073D55]/15 rounded-xl p-3.5 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-[#073D55] mb-1.5">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">schedule</span>
-                <span>{isAr ? 'ساعات العمل الرسمية' : 'Working Hours'}</span>
+                <span>{t('contactUsModal.workingHours')}</span>
               </div>
               <p className="text-xs text-[#073D55] font-medium leading-snug">
                 {contact.workingHours}
@@ -189,7 +188,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
           <div className="bg-gradient-to-br from-[#E6F4F6] to-[#F4FAFC] border border-[#3AA5AF]/30 rounded-xl p-4 space-y-3">
             <h3 className="font-['Cinzel'] font-bold text-xs sm:text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">language</span>
-              <span>{isAr ? 'المواقع الرسمية والروابط المباشرة' : 'Official Portals & Web Links'}</span>
+              <span>{t('contactUsModal.officialPortalsWebLinks')}</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -206,7 +205,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#073D55] group-hover:text-[#3AA5AF] transition-colors truncate">
-                      {isAr ? 'مركز رجاء (CHC)' : 'CHC Main Portal'}
+                      {t('contactUsModal.chcMainPortal')}
                     </p>
                     <p className="text-[10px] text-[#778C8E] truncate">www.hcsyria.org</p>
                   </div>
@@ -229,7 +228,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#073D55] group-hover:text-[#3AA5AF] transition-colors truncate">
-                      {isAr ? 'موقع LEAP الإلكتروني' : 'Online LEAP Web'}
+                      {t('contactUsModal.onlineLeapWeb')}
                     </p>
                     <p className="text-[10px] text-[#778C8E] truncate">hcsyria.org/projects/leap</p>
                   </div>
@@ -245,14 +244,14 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
           <div className="bg-white border border-[#073D55]/15 rounded-xl p-4 sm:p-5">
             <h3 className="font-['Cinzel'] font-bold text-xs sm:text-sm text-[#073D55] uppercase tracking-wider mb-3 flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">send</span>
-              <span>{isAr ? 'أرسل رسالة مباشرة إلى الإدارة' : 'Send a Message to LEAP Coordination'}</span>
+              <span>{t('contactUsModal.sendAMessageToLeapCoordination')}</span>
             </h3>
 
             {isSubmitted ? (
               <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl text-center space-y-1">
                 <span aria-hidden="true" className="material-symbols-outlined text-3xl text-emerald-600">check_circle</span>
-                <p className="text-xs font-bold">{isAr ? 'تم إرسال رسالتك بنجاح!' : 'Message Sent Successfully!'}</p>
-                <p className="text-[11px] text-emerald-700">{isAr ? `تم الاستلام. رقم المرجع: ${receiptId}` : `Received by the server. Receipt: ${receiptId}`}</p>
+                <p className="text-xs font-bold">{t('contactUsModal.messageSentSuccessfully')}</p>
+                <p className="text-[11px] text-emerald-700">{t('contactUsModal.receivedByTheServerReceiptReceiptid', { receiptId })}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
@@ -260,21 +259,21 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-[#073D55] mb-1">
-                      {isAr ? 'الاسم الكامل *' : 'Your Name *'}
+                      {t('contactUsModal.yourName')}
                     </label>
                     <input
                       type="text"
                       required
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      placeholder={isAr ? 'الاسم' : 'Full Name'}
+                      placeholder={t('contactUsModal.fullName')}
                       className="w-full p-2.5 bg-[#F8FCFD] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] focus:bg-white focus:border-[#3AA5AF]"
                     />
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-bold text-[#073D55] mb-1">
-                      {isAr ? 'البريد الإلكتروني' : 'Email Address'}
+                      {t('contactUsModal.emailAddress')}
                     </label>
                     <input
                       type="email"
@@ -288,27 +287,27 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#073D55] mb-1">
-                    {isAr ? 'موضوع الرسالة' : 'Subject'}
+                    {t('contactUsModal.subject')}
                   </label>
                   <input
                     type="text"
                     value={formSubject}
                     onChange={(e) => setFormSubject(e.target.value)}
-                    placeholder={isAr ? 'استفسار عن البرنامج / زيارة الملفات' : 'Program Inquiry / Visit Pass / Partnership'}
+                    placeholder={t('contactUsModal.programInquiryVisitPassPartnership')}
                     className="w-full p-2.5 bg-[#F8FCFD] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] focus:bg-white focus:border-[#3AA5AF]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#073D55] mb-1">
-                    {isAr ? 'نص الرسالة *' : 'Message *'}
+                    {t('contactUsModal.message')}
                   </label>
                   <textarea
                     required
                     rows={3}
                     value={formMessage}
                     onChange={(e) => setFormMessage(e.target.value)}
-                    placeholder={isAr ? 'اكتب رسالتك هنا...' : 'Write your message here...'}
+                    placeholder={t('contactUsModal.writeYourMessageHere')}
                     className="w-full p-2.5 bg-[#F8FCFD] border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] leading-relaxed focus:bg-white focus:border-[#3AA5AF]"
                   />
                 </div>
@@ -319,7 +318,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                     onClick={onClose}
                     className="px-4 py-2 text-xs font-bold text-[#778C8E] hover:text-[#073D55] rounded-lg transition-colors cursor-pointer"
                   >
-                    {isAr ? 'إلغاء' : 'Cancel'}
+                    {t('contactUsModal.cancel')}
                   </button>
                   <button
                     type="submit"
@@ -327,7 +326,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
                     className="px-5 py-2 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">send</span>
-                    <span>{isSubmitting?(isAr?'جارٍ الإرسال…':'Sending…'):(isAr ? 'إرسال الرسالة' : 'Send Message')}</span>
+                    <span>{isSubmitting?(t('contactUsModal.sending')):(t('contactUsModal.sendMessage'))}</span>
                   </button>
                 </div>
               </form>

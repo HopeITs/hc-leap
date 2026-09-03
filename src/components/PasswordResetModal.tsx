@@ -34,8 +34,7 @@ interface PasswordResetModalProps {
  * as the panel is open and goes when it closes.
  */
 export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, participantName, state, onClose }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   useModalAccessibility(panelRef, open, onClose);
@@ -61,7 +60,7 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
           <span aria-hidden="true" className="material-symbols-outlined text-2xl">key</span>
           <div>
             <h2 id="password-reset-title" className="font-['Cinzel'] font-bold text-lg">
-              {isAr ? 'استعادة كلمة المرور' : 'Password Recovery'}
+              {t('passwordResetModal.passwordRecovery')}
             </h2>
             <p className="text-xs text-slate-300">{participantName}</p>
           </div>
@@ -70,7 +69,7 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
         <div className="p-6 space-y-4">
           {state.status === 'issuing' && (
             <p className="text-sm text-[#073D55]/80" role="status">
-              {isAr ? 'جارٍ إصدار رمز الاستعادة…' : 'Issuing a recovery token…'}
+              {t('passwordResetModal.issuingARecoveryToken')}
             </p>
           )}
 
@@ -83,14 +82,12 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
           {state.status === 'issued' && (
             <>
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 leading-relaxed">
-                {isAr
-                  ? `يظهر هذا الرمز مرة واحدة فقط ولا يمكن عرضه مجدداً. ينتهي خلال ${state.expiresInMinutes} دقيقة ويُستخدم مرة واحدة. سلّمه للمشارك بنفسك أو عبر قناة تثق بها.`
-                  : `This token is shown once and cannot be retrieved again. It expires in ${state.expiresInMinutes} minutes and works only once. Hand it to the participant in person, or through a channel you trust.`}
+                {t('passwordResetModal.thisTokenIsShownOnceAnd', { expiresInMinutes: state.expiresInMinutes })}
               </div>
 
               <div>
                 <span className="block text-[10px] font-black uppercase tracking-wider text-[#073D55]/60 mb-1.5">
-                  {isAr ? 'رمز الاستعادة' : 'Recovery token'}
+                  {t('passwordResetModal.recoveryToken')}
                 </span>
                 <p className="font-mono text-xs break-all bg-[#F4FAFC] border border-[#073D55]/15 rounded-xl p-3 text-[#073D55] select-all">
                   {state.token}
@@ -103,14 +100,12 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
                 className="w-full py-2.5 rounded-xl bg-[#3AA5AF] text-white text-sm font-bold hover:bg-[#2f8b94] transition-colors"
               >
                 {copied
-                  ? (isAr ? 'تم النسخ' : 'Copied')
-                  : (isAr ? 'نسخ الرمز' : 'Copy token')}
+                  ? (t('passwordResetModal.copied'))
+                  : (t('passwordResetModal.copyToken'))}
               </button>
 
               <p className="text-xs text-[#073D55]/70 leading-relaxed">
-                {isAr
-                  ? 'يفتح المشارك صفحة تعيين كلمة مرور جديدة، ويلصق الرمز، ويختار كلمة مرور من 9 أحرف على الأقل. ستنتهي جميع جلساته المفتوحة.'
-                  : 'The participant opens the password reset page, pastes this token and chooses a password of at least 9 characters. Every session already open on their account will end.'}
+                {t('passwordResetModal.theParticipantOpensThePasswordReset')}
               </p>
             </>
           )}
@@ -120,7 +115,7 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
             onClick={onClose}
             className="w-full py-2.5 rounded-xl border border-[#073D55]/20 text-[#073D55] text-sm font-bold hover:bg-[#F4FAFC] transition-colors"
           >
-            {isAr ? 'إغلاق' : 'Close'}
+            {t('passwordResetModal.close')}
           </button>
         </div>
       </div>

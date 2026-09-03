@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { Chess, Square, Move } from 'chess.js';
 import { ChessPieceSvg } from './ChessPieceSvg';
 import { chessAudio } from '../../utils/chessAudio';
@@ -23,6 +24,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   isCheck = false,
   isCheckmate = false,
 }) => {
+  const { t } = useLanguage();
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [legalMoves, setLegalMoves] = useState<Move[]>([]);
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null);
@@ -254,7 +256,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
         <div className="absolute inset-0 z-30 bg-[#073D55]/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 rounded-2xl animate-fade-in">
           <div className="bg-white rounded-2xl p-5 shadow-2xl border border-[#3AA5AF] max-w-xs w-full text-center space-y-4">
             <h4 className="text-sm font-bold text-[#073D55] font-['Cinzel'] tracking-wide">
-              Promote Pawn / ترقية البيدق
+              {t('chessBoard.promotePawnترقيةالبيدق')}
             </h4>
             <div className="grid grid-cols-4 gap-2">
               {[

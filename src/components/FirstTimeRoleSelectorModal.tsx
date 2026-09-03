@@ -28,7 +28,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
   onClose,
   isFirstTime = true,
 }) => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const isAr = language === 'ar';
   const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
@@ -50,7 +50,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto font-['Be_Vietnam_Pro'] animate-fade-in">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'اختيار الدور':'Select account role'} tabIndex={-1} className="bg-white text-[#073D55] max-w-3xl w-full rounded-2xl md:rounded-3xl border border-[#073D55]/20 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('firstTimeRoleSelectorModal.selectAccountRole')} tabIndex={-1} className="bg-white text-[#073D55] max-w-3xl w-full rounded-2xl md:rounded-3xl border border-[#073D55]/20 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
         
         {/* Modal Header */}
         <div className="relative bg-[#073D55] text-white p-5 md:p-7 border-b-4 border-[#3AA5AF] shrink-0">
@@ -66,11 +66,11 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
               <div>
                 <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#3AA5AF] bg-[#3AA5AF]/10 px-2 py-0.5 rounded-md mb-1">
                   {isFirstTime
-                    ? (isAr ? 'مرحباً بك في منصة LEAP القيادية' : 'Welcome to LEAP Leadership Portal')
-                    : (isAr ? 'تعديل الدور والحساب' : 'Switch Role & Permissions')}
+                    ? (t('firstTimeRoleSelectorModal.welcomeToLeapLeadershipPortal'))
+                    : (t('firstTimeRoleSelectorModal.switchRolePermissions'))}
                 </span>
                 <h2 className="font-['Cinzel'] font-black text-lg sm:text-2xl text-white tracking-tight">
-                  {isAr ? 'اختر دورك المطلوب' : 'Choose Your Desired Role'}
+                  {t('firstTimeRoleSelectorModal.chooseYourDesiredRole')}
                 </h2>
               </div>
             </div>
@@ -80,13 +80,13 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                 type="button"
                 onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}
                 className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 transition-colors border border-white/20"
-                title="Switch Language / تغيير اللغة"
+                title={t('firstTimeRoleSelectorModal.switchLanguageتغييراللغة')}
               >
                 {language === 'ar' ? 'English' : 'عربي'}
               </button>
 
               {!isFirstTime && onClose && (
-                <button aria-label={isAr ? 'إغلاق' : 'Close'}
+                <button aria-label={t('firstTimeRoleSelectorModal.close')}
                   type="button"
                   onClick={onClose}
                   className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-colors"
@@ -98,9 +98,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
           </div>
 
           <p className="text-xs text-slate-200/90 mt-2.5 max-w-xl font-normal leading-relaxed">
-            {isAr
-              ? 'يرجى تحديد دورك المطلوب في البرنامج. تخضع كافة الأدوار للاعتماد والمراجعة الإدارية من قبل مدير النظام قبل تفعيل الحساب.'
-              : 'Select your desired role in the leadership program. All roles require administrator approval before activation.'}
+            {t('firstTimeRoleSelectorModal.selectYourDesiredRoleInThe')}
           </p>
         </div>
 
@@ -111,11 +109,11 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-black uppercase tracking-wider text-[#073D55] font-['Cinzel']">
-                {isAr ? '1. اختر الدور المطلوب (يتطلب اعتماد الإدارة):' : '1. Select Desired Role (Subject to Admin Approval):'}
+                {t('firstTimeRoleSelectorModal.1SelectDesiredRoleSubjectTo')}
               </label>
               <span className="text-[10px] font-bold text-[#073D55] bg-[#E6F4F6] border border-[#3AA5AF]/40 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                 <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">verified_user</span>
-                <span>{isAr ? 'اعتماد إداري مطلوب' : 'Approval Required'}</span>
+                <span>{t('firstTimeRoleSelectorModal.approvalRequired')}</span>
               </span>
             </div>
 
@@ -173,15 +171,15 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                     <div className="pt-2 border-t border-[#073D55]/10 flex items-center justify-between text-[10px]">
                       <span className="text-[#778C8E] font-medium">
                         {rDef.requiresFullProfile
-                          ? isAr ? 'الملف الكامل (16 قسماً)' : 'Full 16-Section Profile'
-                          : isAr ? 'معلومات أساسية' : 'Basic Credentials'}
+                          ? t('firstTimeRoleSelectorModal.full16SectionProfile')
+                          : t('firstTimeRoleSelectorModal.basicCredentials')}
                       </span>
                       <span
                         className={`font-bold ${
                           isSelected ? 'text-[#073D55] font-black' : 'text-[#6E98A3]'
                         }`}
                       >
-                        {isSelected ? (isAr ? 'محدد' : 'Selected') : (isAr ? 'اختيار' : 'Choose')}
+                        {isSelected ? (t('firstTimeRoleSelectorModal.selected')) : (t('firstTimeRoleSelectorModal.choose'))}
                       </span>
                     </div>
                   </div>
@@ -198,9 +196,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
           <div className="flex items-center gap-2 text-xs text-[#778C8E]">
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">info</span>
             <span>
-              {isAr
-                ? 'كافة الحسابات تخضع للموافقة والاعتماد الإداري.'
-                : 'All accounts are subject to administrative review and approval.'}
+              {t('firstTimeRoleSelectorModal.allAccountsAreSubjectToAdministrative')}
             </span>
           </div>
 
@@ -211,7 +207,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
                 onClick={onClose}
                 className="flex-1 sm:flex-none px-4 py-2.5 border border-[#073D55]/30 hover:bg-white text-[#073D55] font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
               >
-                {isAr ? 'إلغاء' : 'Cancel'}
+                {t('firstTimeRoleSelectorModal.cancel')}
               </button>
             )}
 
@@ -220,7 +216,7 @@ export const FirstTimeRoleSelectorModal: React.FC<FirstTimeRoleSelectorModalProp
               onClick={handleConfirm}
               className="flex-1 sm:flex-none px-6 py-2.5 bg-[#073D55] hover:bg-[#0A5676] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer border border-[#3AA5AF]/30"
             >
-              <span>{isAr ? 'تأكيد الدخول بهذا الدور' : 'Confirm & Enter Portal'}</span>
+              <span>{t('firstTimeRoleSelectorModal.confirmEnterPortal')}</span>
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">arrow_forward</span>
             </button>
           </div>

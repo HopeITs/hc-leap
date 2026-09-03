@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 
 /**
  * The way in.
@@ -20,6 +20,7 @@ let LanguageProvider: typeof import('../src/context/LanguageContext')['LanguageP
 let AuthPortalPage: typeof import('../src/components/AuthPortalPage')['AuthPortalPage'];
 
 before(async () => {
+  await preloadTranslations();
   teardown = installDom();
   React = await import('react');
   ({ render, cleanup, act } = await import('@testing-library/react'));

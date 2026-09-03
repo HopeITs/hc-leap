@@ -32,7 +32,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
   onSelectProfile,
   onOpenInviteModal,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
@@ -70,7 +70,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
       <div
-        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'إشعارات الزيارة':'Visit notifications'} tabIndex={-1}
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('visitNotificationsHubModal.visitNotifications')} tabIndex={-1}
         className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-[#073D55]/15 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -83,18 +83,16 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base md:text-lg font-['Cinzel'] tracking-wide">
-                  {isAr ? 'مركز إشعارات وتصاريح الزيارة' : 'Visit Requests & Access Hub'}
+                  {t('visitNotificationsHubModal.visitRequestsAccessHub')}
                 </h3>
                 {incomingRequests.length > 0 && (
                   <span className="bg-amber-400 text-[#073D55] text-xs px-2.5 py-0.5 rounded-full font-black animate-pulse">
-                    {incomingRequests.length} {isAr ? 'جديد' : 'New'}
+                    {incomingRequests.length} {t('visitNotificationsHubModal.new')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-300">
-                {isAr
-                  ? 'إدارة طلبات زيارة الملف، منح الصلاحيات، ومتابعة الدعوات'
-                  : 'Manage incoming profile requests, set pass duration, and review invitations'}
+                {t('visitNotificationsHubModal.manageIncomingProfileRequestsSetPass')}
               </p>
             </div>
           </div>
@@ -109,10 +107,10 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-[#3AA5AF] text-[#073D55] hover:bg-[#4cbcc7] rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
-              <span>{isAr ? 'دعوة قائد' : 'Invite Leader'}</span>
+              <span>{t('visitNotificationsHubModal.inviteLeader')}</span>
             </button>
 
-            <button aria-label={isAr ? 'إغلاق' : 'Close'}
+            <button aria-label={t('visitNotificationsHubModal.close')}
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
@@ -134,7 +132,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-500">mark_email_unread</span>
-            <span>{isAr ? 'الطلبات الواردة' : 'Incoming Requests'}</span>
+            <span>{t('visitNotificationsHubModal.incomingRequests')}</span>
             {incomingRequests.length > 0 && (
               <span className="bg-amber-400 text-[#073D55] text-[10px] px-1.5 py-0.2 rounded-full font-black">
                 {incomingRequests.length}
@@ -152,7 +150,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">drafts</span>
-            <span>{isAr ? 'الدعوات الموجهة لي' : 'Invitations for Me'}</span>
+            <span>{t('visitNotificationsHubModal.invitationsForMe')}</span>
             {receivedInvitations.length > 0 && (
               <span className="bg-[#3AA5AF] text-[#073D55] text-[10px] px-1.5 py-0.2 rounded-full font-black">
                 {receivedInvitations.length}
@@ -170,7 +168,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base text-emerald-600">verified_user</span>
-            <span>{isAr ? 'التصاريح الممنوحة' : 'Active Passes Given'}</span>
+            <span>{t('visitNotificationsHubModal.activePassesGiven')}</span>
             <span className="text-[10px] text-slate-400">({activePassesGiven.length})</span>
           </button>
 
@@ -184,7 +182,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base text-slate-500">outbox</span>
-            <span>{isAr ? 'طلباتي المرسلة' : 'My Sent Requests'}</span>
+            <span>{t('visitNotificationsHubModal.mySentRequests')}</span>
             <span className="text-[10px] text-slate-400">({mySentRequests.length})</span>
           </button>
         </div>
@@ -248,7 +246,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                       <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <label className="text-xs font-bold text-[#073D55] shrink-0 uppercase tracking-wide">
-                            {isAr ? 'مدة الصلاحية:' : 'Validity:'}
+                            {t('visitNotificationsHubModal.validity')}
                           </label>
                           <select
                             value={currentDuration}
@@ -269,7 +267,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                             onClick={() => onRejectRequest(pass.id)}
                             className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
                           >
-                            {isAr ? 'رفض' : 'Decline'}
+                            {t('visitNotificationsHubModal.decline')}
                           </button>
                           <button
                             type="button"
@@ -277,7 +275,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                             className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#073D55] text-white hover:bg-[#0A5676] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">check_circle</span>
-                            <span>{isAr ? 'قبول ومنح التصريح' : 'Approve & Grant Pass'}</span>
+                            <span>{t('visitNotificationsHubModal.approveGrantPass')}</span>
                           </button>
                         </div>
                       </div>
@@ -290,12 +288,10 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                     <span aria-hidden="true" className="material-symbols-outlined text-2xl">inbox</span>
                   </div>
                   <h4 className="font-bold text-sm text-[#073D55] font-['Cinzel']">
-                    {isAr ? 'لا توجد طلبات زيارة جديدة حالياً' : 'No Pending Visit Requests'}
+                    {t('visitNotificationsHubModal.noPendingVisitRequests')}
                   </h4>
                   <p className="text-xs text-[#778C8E] mt-1 max-w-sm mx-auto">
-                    {isAr
-                      ? 'عندما يطلب قائد أو زائر تصفح ملفك، ستظهر طلباتهم هنا للموافقة وتحديد مدة الزيارة.'
-                      : 'When leaders or guests request to visit your profile, their requests will appear here for your approval.'}
+                    {t('visitNotificationsHubModal.whenLeadersOrGuestsRequestTo')}
                   </p>
                 </div>
               )}
@@ -329,7 +325,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                               {leaderName}
                             </h4>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
-                              {isAr ? 'دعوة نشطة' : 'Active Invitation'}
+                              {t('visitNotificationsHubModal.activeInvitation')}
                             </span>
                           </div>
                           <p className="text-xs text-[#778C8E] mt-0.5">
@@ -352,7 +348,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                         className="px-5 py-2.5 bg-[#073D55] text-white hover:bg-[#0A5676] text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">visibility</span>
-                        <span>{isAr ? 'زيارة الملف الآن' : 'Visit Profile Now'}</span>
+                        <span>{t('visitNotificationsHubModal.visitProfileNow')}</span>
                       </button>
                     </div>
                   );
@@ -363,12 +359,10 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                     <span aria-hidden="true" className="material-symbols-outlined text-2xl">mail</span>
                   </div>
                   <h4 className="font-bold text-sm text-[#073D55] font-['Cinzel']">
-                    {isAr ? 'لا توجد دعوات موجهة إليك حالياً' : 'No Received Invitations'}
+                    {t('visitNotificationsHubModal.noReceivedInvitations')}
                   </h4>
                   <p className="text-xs text-[#778C8E] mt-1 max-w-sm mx-auto">
-                    {isAr
-                      ? 'عندما يدعوك قادة آخرون لتصفح ملفاتهم، ستجد دعواتهم وتصاريحهم المباشرة هنا.'
-                      : 'When other leaders invite you to explore their profiles, their invitations will appear here.'}
+                    {t('visitNotificationsHubModal.whenOtherLeadersInviteYouTo')}
                   </p>
                 </div>
               )}
@@ -407,14 +401,14 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
 
                       <div className="flex items-center gap-2">
                         <span className="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10px] font-bold uppercase tracking-wider">
-                          {pass.type === 'invitation' ? (isAr ? 'بدعوة منك' : 'Invited') : (isAr ? 'بطلب زيارة' : 'Requested')}
+                          {pass.type === 'invitation' ? (t('visitNotificationsHubModal.invited')) : (t('visitNotificationsHubModal.requested'))}
                         </span>
                         <button
                           type="button"
                           onClick={() => onRevokePass(pass.id)}
                           className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition-colors cursor-pointer"
                         >
-                          {isAr ? 'إلغاء التصريح' : 'Revoke Pass'}
+                          {t('visitNotificationsHubModal.revokePass')}
                         </button>
                       </div>
                     </div>
@@ -423,7 +417,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               ) : (
                 <div className="text-center py-12 bg-[#F4FAFC] rounded-2xl border border-dashed border-[#073D55]/20 p-8">
                   <p className="text-xs text-[#778C8E]">
-                    {isAr ? 'لم تمنح أي تصاريح نشطة حالياً.' : 'No active passes granted yet.'}
+                    {t('visitNotificationsHubModal.noActivePassesGrantedYet')}
                   </p>
                 </div>
               )}
@@ -455,7 +449,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                         <div>
                           <div className="text-xs font-bold text-[#073D55]">{leaderName}</div>
                           <div className="text-[11px] text-[#778C8E]">
-                            {isAr ? 'تاريخ الإرسال: ' : 'Sent: '}
+                            {t('visitNotificationsHubModal.sent')}
                             {new Date(pass.requestedAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -464,15 +458,15 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                       <div className="flex items-center gap-2">
                         {isApproved ? (
                           <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold uppercase tracking-wider">
-                            {isAr ? 'معتمد' : 'Approved'} • {formatRemainingTime(pass.expiresAt, isAr)}
+                            {t('visitNotificationsHubModal.approved')} • {formatRemainingTime(pass.expiresAt, isAr)}
                           </span>
                         ) : pass.status === 'pending' ? (
                           <span className="px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[10px] font-bold uppercase tracking-wider">
-                            {isAr ? 'قيد انتظار موافقة القائد' : 'Pending Leader Approval'}
+                            {t('visitNotificationsHubModal.pendingLeaderApproval')}
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-[10px] font-bold uppercase tracking-wider">
-                            {isAr ? 'مرفوض' : 'Declined'}
+                            {t('visitNotificationsHubModal.declined')}
                           </span>
                         )}
 
@@ -485,7 +479,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
                             }}
                             className="px-3 py-1.5 bg-[#073D55] text-white hover:bg-[#0A5676] text-[11px] font-bold rounded-lg cursor-pointer transition-colors"
                           >
-                            {isAr ? 'زيارة' : 'Visit'}
+                            {t('visitNotificationsHubModal.visit')}
                           </button>
                         )}
                       </div>
@@ -495,7 +489,7 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
               ) : (
                 <div className="text-center py-12 bg-[#F4FAFC] rounded-2xl border border-dashed border-[#073D55]/20 p-8">
                   <p className="text-xs text-[#778C8E]">
-                    {isAr ? 'لم تقم بإرسال أي طلبات زيارة بعد.' : 'No sent visit requests yet.'}
+                    {t('visitNotificationsHubModal.noSentVisitRequestsYet')}
                   </p>
                 </div>
               )}
@@ -507,14 +501,14 @@ export const VisitNotificationsHubModal: React.FC<VisitNotificationsHubModalProp
         {/* Footer */}
         <div className="p-4 bg-[#F4FAFC] border-t border-[#073D55]/10 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-[#778C8E]">
-            {isAr ? 'نظام تصاريح الزيارة المحمي' : 'LEAP Secure Visit System'}
+            {t('visitNotificationsHubModal.leapSecureVisitSystem')}
           </div>
           <button
             type="button"
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-[#073D55] text-xs font-bold transition-colors cursor-pointer"
           >
-            {isAr ? 'إغلاق' : 'Close'}
+            {t('visitNotificationsHubModal.close')}
           </button>
         </div>
       </div>

@@ -36,7 +36,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
   contentSubTab,
   quotes,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const {
     quotesList,
@@ -204,10 +204,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
             <div>
               <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_quote</span>
-                <span>Manage Leadership & Scripture Quotes</span>
+                <span>{t('adminContentPanel.manageLeadershipScriptureQuotes')}</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-1">
-                Add, edit, or remove quotes displayed in the homepage reflections slider.
+                {t('adminContentPanel.addEditOrRemoveQuotesDisplayed')}
               </p>
             </div>
 
@@ -218,7 +218,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-[#073D55] border border-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-600">restart_alt</span>
-                <span>Restore Default Quotes</span>
+                <span>{t('adminContentPanel.restoreDefaultQuotes')}</span>
               </button>
             </div>
           </div>
@@ -226,7 +226,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
           {quotesSavedNotice && (
             <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-2xl flex items-center gap-2 text-emerald-800 text-xs font-bold animate-fade-in">
               <span aria-hidden="true" className="material-symbols-outlined text-emerald-600">check_circle</span>
-              <span>Quotes library updated! Changes are live on the homepage slider.</span>
+              <span>{t('adminContentPanel.quotesLibraryUpdatedChangesAreLive')}</span>
             </div>
           )}
 
@@ -239,13 +239,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base">
-                    Delete Quote?
+                    {t('adminContentPanel.deleteQuote')}
                   </h3>
                   <p className="text-xs text-slate-600 font-serif italic line-clamp-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                     "{quoteToDelete.quote}"
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    Are you sure you want to remove this quote by <span className="font-bold text-[#073D55]">{quoteToDelete.author}</span> from the leadership quotes library?
+                    {t('adminContentPanel.areYouSureYouWantTo')} <span className="font-bold text-[#073D55]">{quoteToDelete.author}</span> {t('adminContentPanel.fromTheLeadershipQuotesLibrary')}
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-3 pt-2">
@@ -262,7 +262,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
-                    <span>Confirm Delete</span>
+                    <span>{t('adminContentPanel.confirmDelete')}</span>
                   </button>
                 </div>
               </div>
@@ -278,10 +278,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base">
-                    Restore Default Quotes?
+                    {t('adminContentPanel.restoreDefaultQuotes2')}
                   </h3>
                   <p className="text-xs text-slate-600">
-                    This will replace your custom edits and reset the quotes library back to the original default collection (13 quotes).
+                    {t('adminContentPanel.thisWillReplaceYourCustomEdits')}
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-3 pt-2">
@@ -298,7 +298,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#073D55] bg-amber-400 hover:bg-amber-300 rounded-xl transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
-                    <span>Restore Defaults</span>
+                    <span>{t('adminContentPanel.restoreDefaults')}</span>
                   </button>
                 </div>
               </div>
@@ -309,20 +309,20 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
           <div className="bg-white p-6 rounded-2xl border border-[#073D55]/15 shadow-sm space-y-4">
             <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] flex items-center gap-2 border-b border-slate-100 pb-3">
               <span aria-hidden="true" className="material-symbols-outlined text-amber-500">add_circle</span>
-              <span>Add New Quote</span>
+              <span>{t('adminContentPanel.addNewQuote')}</span>
             </h3>
 
             <form onSubmit={handleAddQuote} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#073D55] mb-1">
-                  Quote Text <span className="text-rose-500">*</span>
+                  {t('adminContentPanel.quoteText')} <span className="text-rose-500">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
                   value={newQuoteText}
                   onChange={(e) => setNewQuoteText(e.target.value)}
-                  placeholder="e.g., A leader is one who knows the way, goes the way, and shows the way."
+                  placeholder={t('adminContentPanel.eGALeaderIsOne')}
                   className="w-full p-3 bg-[#F8FCFD] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -337,20 +337,20 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     required
                     value={newQuoteAuthor}
                     onChange={(e) => setNewQuoteAuthor(e.target.value)}
-                    placeholder="e.g., John C. Maxwell or (Mark 10:43-44, NIV)"
+                    placeholder={t('adminContentPanel.eGJohnCMaxwellOr')}
                     className="w-full p-2.5 bg-[#F8FCFD] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[#073D55] mb-1">
-                    Category Tag
+                    {t('adminContentPanel.categoryTag')}
                   </label>
                   <input
                     type="text"
                     value={newQuoteCategory}
                     onChange={(e) => setNewQuoteCategory(e.target.value)}
-                    placeholder="e.g., Servant Leadership"
+                    placeholder={t('adminContentPanel.eGServantLeadership')}
                     className="w-full p-2.5 bg-[#F8FCFD] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
                   />
                 </div>
@@ -363,7 +363,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       onChange={(e) => setNewQuoteIsBiblical(e.target.checked)}
                       className="w-4 h-4 text-[#3AA5AF] rounded border-slate-300 focus:ring-[#3AA5AF]"
                     />
-                    <span>Biblical Scripture Quote (✝)</span>
+                    <span>{t('adminContentPanel.biblicalScriptureQuote')}</span>
                   </label>
                 </div>
               </div>
@@ -374,7 +374,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
-                  <span>Add Quote to Library</span>
+                  <span>{t('adminContentPanel.addQuoteToLibrary')}</span>
                 </button>
               </div>
             </form>
@@ -387,7 +387,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-bold font-['Cinzel'] text-[#073D55] text-base flex items-center gap-2">
                     <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit</span>
-                    <span>Edit Quote</span>
+                    <span>{t('adminContentPanel.editQuote')}</span>
                   </h3>
                   <button
                     onClick={() => setEditingQuote(null)}
@@ -400,7 +400,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 <form onSubmit={handleUpdateQuote} className="space-y-4">
                   <div>
                     <label htmlFor="content-quote" className="block text-xs font-bold text-[#073D55] mb-1">
-                      Quote Text <span className="text-rose-500">*</span>
+                      {t('adminContentPanel.quoteText')} <span className="text-rose-500">*</span>
                     </label>
                     <textarea
                       id="content-quote"
@@ -429,7 +429,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
 
                     <div>
                       <label htmlFor="content-category" className="block text-xs font-bold text-[#073D55] mb-1">
-                        Category Tag
+                        {t('adminContentPanel.categoryTag')}
                       </label>
                       <input
                         id="content-category"
@@ -448,7 +448,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       onChange={(e) => setEditingQuote({ ...editingQuote, isBiblical: e.target.checked })}
                       className="w-4 h-4 text-[#3AA5AF] rounded border-slate-300 focus:ring-[#3AA5AF]"
                     />
-                    <span>Biblical Scripture Quote (✝)</span>
+                    <span>{t('adminContentPanel.biblicalScriptureQuote')}</span>
                   </label>
 
                   <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
@@ -476,7 +476,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                         className="px-5 py-2 bg-[#3AA5AF] hover:bg-[#48b9c4] text-[#073D55] text-xs font-black uppercase tracking-wider rounded-xl cursor-pointer font-bold shadow-xs transition-all flex items-center gap-1.5"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                        <span>Save Changes</span>
+                        <span>{t('adminContentPanel.saveChanges')}</span>
                       </button>
                     </div>
                   </div>
@@ -490,13 +490,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">format_list_bulleted</span>
-                <span>Active Quotes Library ({quotesList.length})</span>
+                <span>{t('adminContentPanel.activeQuotesLibrary')}{quotesList.length})</span>
               </h3>
 
               <div className="w-full sm:w-64">
                 <input
                   type="text"
-                  placeholder="Search quotes or authors..."
+                  placeholder={t('adminContentPanel.searchQuotesOrAuthors')}
                   value={quoteSearch}
                   onChange={(e) => setQuoteSearch(e.target.value)}
                   className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#3AA5AF]"
@@ -536,7 +536,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                             type="button"
                             onClick={() => setEditingQuote(q)}
                             className="px-2.5 py-1 bg-white hover:bg-[#073D55] text-[#073D55] hover:text-white border border-[#073D55]/20 hover:border-[#073D55] rounded-lg text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                            title="Edit Quote"
+                            title={t('adminContentPanel.editQuote')}
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">edit</span>
                             <span>Edit</span>
@@ -545,7 +545,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                             type="button"
                             onClick={() => setQuoteToDelete(q)}
                             className="px-2.5 py-1 bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                            title="Delete Quote"
+                            title={t('adminContentPanel.deleteQuote2')}
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                             <span>Delete</span>
@@ -578,17 +578,17 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
-                  <span>Landing Page Welcoming Text</span>
+                  <span>{t('adminContentPanel.landingPageWelcomingText')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  Customize the title, badge subtitle, and welcoming message displayed on the Home Landing Page.
+                  {t('adminContentPanel.customizeTheTitleBadgeSubtitleAnd')}
                 </p>
               </div>
 
               {welcomeSavedNotice && (
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg flex items-center gap-1">
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
-                  <span>Welcoming Text Saved!</span>
+                  <span>{t('adminContentPanel.welcomingTextSaved')}</span>
                 </span>
               )}
             </div>
@@ -596,39 +596,39 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
             <form onSubmit={handleSaveWelcomeMessage} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  Welcoming Subtitle Badge
+                  {t('adminContentPanel.welcomingSubtitleBadge')}
                 </label>
                 <input
                   type="text"
                   value={welcomeSubtitle}
                   onChange={(e) => setWelcomeSubtitle(e.target.value)}
-                  placeholder="e.g., Christian Hope Center • Empowering Syrian Leaders"
+                  placeholder={t('adminContentPanel.eGChristianHopeCenterEmpowering')}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs font-bold text-[#073D55] focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  Main Welcoming Title
+                  {t('adminContentPanel.mainWelcomingTitle')}
                 </label>
                 <input
                   type="text"
                   value={welcomeTitle}
                   onChange={(e) => setWelcomeTitle(e.target.value)}
-                  placeholder="e.g., Empowering Christian Leaders for Syria"
+                  placeholder={t('adminContentPanel.eGEmpoweringChristianLeadersFor')}
                   className="w-full p-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-sm font-bold text-[#073D55] font-['Cinzel'] focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
-                  Welcoming Phrase / Message Body
+                  {t('adminContentPanel.welcomingPhraseMessageBody')}
                 </label>
                 <textarea
                   rows={4}
                   value={welcomeMessage}
                   onChange={(e) => setWelcomeMessage(e.target.value)}
-                  placeholder="Write a welcoming message introducing the program..."
+                  placeholder={t('adminContentPanel.writeAWelcomingMessageIntroducingThe')}
                   className="w-full p-3 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl text-xs text-[#073D55] leading-relaxed focus:outline-none focus:border-[#3AA5AF]"
                 />
               </div>
@@ -655,7 +655,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                  <span>Save Welcoming Phrase</span>
+                  <span>{t('adminContentPanel.saveWelcomingPhrase')}</span>
                 </button>
               </div>
             </form>
@@ -668,10 +668,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">photo_library</span>
-                  <span>Manage Home Page Photo Gallery</span>
+                  <span>{t('adminContentPanel.manageHomePagePhotoGallery')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  Upload photos or provide image URLs to populate the home page gallery.
+                  {t('adminContentPanel.uploadPhotosOrProvideImageUrls')}
                 </p>
               </div>
               <span className="text-xs text-[#778C8E] font-bold font-mono bg-[#F4FAFC] px-3 py-1 rounded-lg border">
@@ -681,15 +681,15 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
 
             {/* Add Photo Form */}
             <form onSubmit={handleAddPhoto} className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/10 space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#073D55]">Add New Gallery Photo</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#073D55]">{t('adminContentPanel.addNewGalleryPhoto')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="md:col-span-2">
-                  <label htmlFor="content-new-photo-url" className="block text-[10px] font-bold text-[#778C8E] uppercase mb-1">Image URL or Upload File</label>
+                  <label htmlFor="content-new-photo-url" className="block text-[10px] font-bold text-[#778C8E] uppercase mb-1">{t('adminContentPanel.imageUrlOrUploadFile')}</label>
                   <div className="flex gap-2">
                     <input
                       id="content-new-photo-url"
                       type="text"
-                      placeholder="Paste image URL (https://...)"
+                      placeholder={t('adminContentPanel.pasteImageUrlHttps')}
                       value={newPhotoUrl}
                       onChange={(e) => setNewPhotoUrl(e.target.value)}
                       className="flex-1 p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-mono text-[#073D55]"
@@ -707,7 +707,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   <input
                     id="content-new-photo-title"
                     type="text"
-                    placeholder="Photo Title"
+                    placeholder={t('adminContentPanel.photoTitle')}
                     value={newPhotoTitle}
                     onChange={(e) => setNewPhotoTitle(e.target.value)}
                     className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-bold text-[#073D55]"
@@ -720,7 +720,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 <input
                   id="content-new-photo-caption"
                   type="text"
-                  placeholder="Optional caption describing the event or activity"
+                  placeholder={t('adminContentPanel.optionalCaptionDescribingTheEventOr')}
                   value={newPhotoCaption}
                   onChange={(e) => setNewPhotoCaption(e.target.value)}
                   className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55]"
@@ -733,7 +733,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   className="px-5 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] text-xs font-extrabold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">add_photo_alternate</span>
-                  <span>Add Photo to Home Gallery</span>
+                  <span>{t('adminContentPanel.addPhotoToHomeGallery')}</span>
                 </button>
               </div>
             </form>
@@ -751,7 +751,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   <button
                     onClick={() => handleDeletePhoto(photo.id)}
                     className="absolute top-4 right-4 w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-700 shadow-sm"
-                    title="Delete Photo"
+                    title={t('adminContentPanel.deletePhoto')}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
                   </button>
@@ -770,17 +770,17 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
             <div className="mb-6 pb-4 border-b border-[#073D55]/10">
               <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">play_circle</span>
-                <span>Change Embedded Program Video</span>
+                <span>{t('adminContentPanel.changeEmbeddedProgramVideo')}</span>
               </h2>
               <p className="text-xs text-[#778C8E] mt-0.5">
-                Update the video link displayed on the main "Meet the Leaders" page. Paste any YouTube video link or embed code.
+                {t('adminContentPanel.updateTheVideoLinkDisplayedOn')}
               </p>
             </div>
 
             <form onSubmit={handleSaveVideo} className="space-y-6">
               <div>
                 <label className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-2">
-                  YouTube Video Link or Embed URL
+                  {t('adminContentPanel.youtubeVideoLinkOrEmbedUrl')}
                 </label>
                 <div className="flex gap-3">
                   <input
@@ -795,13 +795,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     className="px-6 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                    <span>Save Video URL</span>
+                    <span>{t('adminContentPanel.saveVideoUrl')}</span>
                   </button>
                 </div>
                 {videoSavedNotice && (
                   <p className="text-xs font-bold text-emerald-600 mt-2 flex items-center gap-1">
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">check_circle</span>
-                    <span>Video URL updated successfully! It is now live on the Meet tab.</span>
+                    <span>{t('adminContentPanel.videoUrlUpdatedSuccessfullyItIs')}</span>
                   </p>
                 )}
               </div>
@@ -809,12 +809,12 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Live Preview Container */}
               <div className="mt-6">
                 <h3 className="text-xs font-bold text-[#073D55] uppercase tracking-wider mb-3">
-                  Video Embed Preview:
+                  {t('adminContentPanel.videoEmbedPreview')}
                 </h3>
                 <div className="bg-black/90 rounded-2xl overflow-hidden aspect-video w-full max-w-3xl border border-[#073D55]/20 shadow-lg">
                   <iframe
                     src={formatYouTubeEmbedUrl(videoInput)}
-                    title="YouTube video player preview"
+                    title={t('adminContentPanel.youtubeVideoPlayerPreview')}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -836,10 +836,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">edit_note</span>
-                  <span>Edit About Us Page Details</span>
+                  <span>{t('adminContentPanel.editAboutUsPageDetails')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  Customize text sections, program briefs, core philosophy quote, and pillars shown on the public About Us view.
+                  {t('adminContentPanel.customizeTextSectionsProgramBriefsCore')}
                 </p>
               </div>
 
@@ -848,14 +848,14 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                <span>Save All Changes</span>
+                <span>{t('adminContentPanel.saveAllChanges')}</span>
               </button>
             </div>
 
             {aboutUsSavedNotice && (
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
-                <span>About Us content saved successfully! Changes are live on the About Us page.</span>
+                <span>{t('adminContentPanel.aboutUsContentSavedSuccessfullyChanges')}</span>
               </div>
             )}
 
@@ -863,11 +863,11 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Hero Banner Section */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                  1. Hero Banner
+                  {t('adminContentPanel.1HeroBanner')}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="content-hero-title" className="block text-xs font-bold text-[#073D55] mb-1">Page Title</label>
+                    <label htmlFor="content-hero-title" className="block text-xs font-bold text-[#073D55] mb-1">{t('adminContentPanel.pageTitle')}</label>
                     <input
                       id="content-hero-title"
                       type="text"
@@ -892,10 +892,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Program Brief */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                  2. Program Brief
+                  {t('adminContentPanel.2ProgramBrief')}
                 </h3>
                 <div>
-                  <label htmlFor="content-program-brief-title" className="block text-xs font-bold text-[#073D55] mb-1">Section Title</label>
+                  <label htmlFor="content-program-brief-title" className="block text-xs font-bold text-[#073D55] mb-1">{t('adminContentPanel.sectionTitle')}</label>
                   <input
                     id="content-program-brief-title"
                     type="text"
@@ -903,7 +903,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, programBriefTitle: e.target.value })}
                     className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-bold focus:border-[#3AA5AF] mb-3"
                   />
-                  <label htmlFor="content-program-brief-text" className="block text-xs font-bold text-[#073D55] mb-1">Program Brief Description</label>
+                  <label htmlFor="content-program-brief-text" className="block text-xs font-bold text-[#073D55] mb-1">{t('adminContentPanel.programBriefDescription')}</label>
                   <textarea
                     id="content-program-brief-text"
                     rows={3}
@@ -917,10 +917,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Systematic Growth */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                  3. Systematic Space for Growth
+                  {t('adminContentPanel.3SystematicSpaceForGrowth')}
                 </h3>
                 <div>
-                  <label htmlFor="content-growth-title" className="block text-xs font-bold text-[#073D55] mb-1">Section Title</label>
+                  <label htmlFor="content-growth-title" className="block text-xs font-bold text-[#073D55] mb-1">{t('adminContentPanel.sectionTitle')}</label>
                   <input
                     id="content-growth-title"
                     type="text"
@@ -928,7 +928,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, growthTitle: e.target.value })}
                     className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-bold focus:border-[#3AA5AF] mb-3"
                   />
-                  <label htmlFor="content-growth-text" className="block text-xs font-bold text-[#073D55] mb-1">Growth Description</label>
+                  <label htmlFor="content-growth-text" className="block text-xs font-bold text-[#073D55] mb-1">{t('adminContentPanel.growthDescription')}</label>
                   <textarea
                     id="content-growth-text"
                     rows={3}
@@ -942,11 +942,11 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Core Philosophy Quote */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                  4. Core Philosophy Callout Quote
+                  {t('adminContentPanel.4CorePhilosophyCalloutQuote')}
                 </h3>
                 <div>
                   <textarea
-                    aria-label={isAr ? 'اقتباس الفلسفة' : 'Philosophy quote'}
+                    aria-label={t('adminContentPanel.philosophyQuote')}
                     rows={3}
                     value={aboutUsForm.philosophyQuote}
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, philosophyQuote: e.target.value })}
@@ -959,17 +959,17 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-3">
                   <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                    5. The Platform Section
+                    {t('adminContentPanel.5ThePlatformSection')}
                   </h3>
                   <input
                     type="text"
-                    aria-label={isAr ? 'عنوان قسم المنصة' : 'Platform section title'}
+                    aria-label={t('adminContentPanel.platformSectionTitle')}
                     value={aboutUsForm.platformTitle}
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, platformTitle: e.target.value })}
                     className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-bold focus:border-[#3AA5AF]"
                   />
                   <textarea
-                    aria-label={isAr ? 'نص قسم المنصة' : 'Platform section text'}
+                    aria-label={t('adminContentPanel.platformSectionText')}
                     rows={4}
                     value={aboutUsForm.platformText}
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, platformText: e.target.value })}
@@ -979,17 +979,17 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
 
                 <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-3">
                   <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                    6. Our Objective Section
+                    {t('adminContentPanel.6OurObjectiveSection')}
                   </h3>
                   <input
                     type="text"
-                    aria-label={isAr ? 'عنوان قسم الهدف' : 'Objective section title'}
+                    aria-label={t('adminContentPanel.objectiveSectionTitle')}
                     value={aboutUsForm.objectiveTitle}
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, objectiveTitle: e.target.value })}
                     className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-bold focus:border-[#3AA5AF]"
                   />
                   <textarea
-                    aria-label={isAr ? 'نص قسم الهدف' : 'Objective section text'}
+                    aria-label={t('adminContentPanel.objectiveSectionText')}
                     rows={4}
                     value={aboutUsForm.objectiveText}
                     onChange={(e) => setAboutUsForm({ ...aboutUsForm, objectiveText: e.target.value })}
@@ -1001,7 +1001,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               {/* Key Pillars */}
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider">
-                  7. Key Pillars of LEAP (Sidebar Pillars)
+                  {t('adminContentPanel.7KeyPillarsOfLeapSidebar')}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {aboutUsForm.pillars.map((pillar, idx) => (
@@ -1013,13 +1013,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                           onChange={(e) => handlePillarChange(idx, 'icon', e.target.value)}
                           placeholder="Icon (e.g. psychology)"
                           className="w-28 p-1.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded text-xs font-mono"
-                          title="Google Material Symbol Name"
+                          title={t('adminContentPanel.googleMaterialSymbolName')}
                         />
                         <input
                           type="text"
                           value={pillar.title}
                           onChange={(e) => handlePillarChange(idx, 'title', e.target.value)}
-                          placeholder="Pillar Title"
+                          placeholder={t('adminContentPanel.pillarTitle')}
                           className="flex-1 p-1.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded text-xs font-bold text-[#073D55]"
                         />
                       </div>
@@ -1027,7 +1027,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                         type="text"
                         value={pillar.description}
                         onChange={(e) => handlePillarChange(idx, 'description', e.target.value)}
-                        placeholder="Pillar Description"
+                        placeholder={t('adminContentPanel.pillarDescription')}
                         className="w-full p-1.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded text-xs text-[#778C8E]"
                       />
                     </div>
@@ -1042,7 +1042,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   className="px-8 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-sm"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                  <span>Save All About Us Details</span>
+                  <span>{t('adminContentPanel.saveAllAboutUsDetails')}</span>
                 </button>
               </div>
             </form>
@@ -1058,12 +1058,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">contact_support</span>
-                  <span>{isAr ? 'تعديل محتوى "اتصل بنا" والروابط الرسمية' : 'Edit Contact Us & Official Links'}</span>
+                  <span>{t('adminContentPanel.editContactUsOfficialLinks')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  {isAr
-                    ? 'تخصيص معلومات التواصل المنبثقة، أرقام الواتساب، البريد، وروابط المواقع الرسمية.'
-                    : 'Customize popup modal details, contact channels, email, and portal URLs across the LEAP platform.'}
+                  {t('adminContentPanel.customizePopupModalDetailsContactChannels')}
                 </p>
               </div>
 
@@ -1072,7 +1070,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                 className="px-6 py-2.5 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-xs shrink-0 cursor-pointer"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                <span>{isAr ? 'حفظ التعديلات' : 'Save All Changes'}</span>
+                <span>{t('adminContentPanel.saveAllChanges')}</span>
               </button>
             </div>
 
@@ -1080,9 +1078,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>
-                  {isAr
-                    ? 'تم حفظ معلومات التواصل بنجاح وتحديث النافذة المنبثقة مباشرة!'
-                    : 'Contact Us settings saved successfully! Changes are live across the popup modal.'}
+                  {t('adminContentPanel.contactUsSettingsSavedSuccessfullyChanges')}
                 </span>
               </div>
             )}
@@ -1092,12 +1088,12 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">title</span>
-                  <span>1. {isAr ? 'عنوان النافذة والوصف الترحيبي' : 'Modal Title & Brief'}</span>
+                  <span>1. {t('adminContentPanel.modalTitleBrief')}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="content-title" className="block text-xs font-bold text-[#073D55] mb-1">
-                      {isAr ? 'عنوان النافذة (Modal Title)' : 'Modal Header Title'}
+                      {t('adminContentPanel.modalHeaderTitle')}
                     </label>
                     <input
                       id="content-title"
@@ -1109,7 +1105,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   </div>
                   <div>
                     <label htmlFor="content-subtitle" className="block text-xs font-bold text-[#073D55] mb-1">
-                      {isAr ? 'العنوان الفرعي' : 'Subtitle / Tagline'}
+                      {t('adminContentPanel.subtitleTagline')}
                     </label>
                     <input
                       id="content-subtitle"
@@ -1123,7 +1119,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
 
                 <div>
                   <label htmlFor="content-description" className="block text-xs font-bold text-[#073D55] mb-1">
-                    {isAr ? 'النص التوضيحي للرسائل' : 'Introductory / Welcome Description'}
+                    {t('adminContentPanel.introductoryWelcomeDescription')}
                   </label>
                   <textarea
                     id="content-description"
@@ -1139,13 +1135,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">connect_without_contact</span>
-                  <span>2. {isAr ? 'قنوات التواصل المباشرة' : 'Direct Channels'}</span>
+                  <span>2. {t('adminContentPanel.directChannels')}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="content-email" className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
                       <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">mail</span>
-                      <span>{isAr ? 'البريد الإلكتروني' : 'Official Contact Email'}</span>
+                      <span>{t('adminContentPanel.officialContactEmail')}</span>
                     </label>
                     <input
                       id="content-email"
@@ -1159,7 +1155,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   <div>
                     <label htmlFor="content-phone-whatsapp" className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
                       <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">chat</span>
-                      <span>{isAr ? 'رقم الواتساب / الهاتف' : 'WhatsApp / Phone Number'}</span>
+                      <span>{t('adminContentPanel.whatsappPhoneNumber')}</span>
                     </label>
                     <input
                       id="content-phone-whatsapp"
@@ -1173,7 +1169,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   <div>
                     <label htmlFor="content-address" className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
                       <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">place</span>
-                      <span>{isAr ? 'المقر والموقع' : 'Office Location / Address'}</span>
+                      <span>{t('adminContentPanel.officeLocationAddress')}</span>
                     </label>
                     <input
                       id="content-address"
@@ -1187,7 +1183,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   <div>
                     <label htmlFor="content-working-hours" className="block text-xs font-bold text-[#073D55] mb-1 flex items-center gap-1.5">
                       <span aria-hidden="true" className="material-symbols-outlined text-xs text-[#3AA5AF]">schedule</span>
-                      <span>{isAr ? 'ساعات الدوام والعمل' : 'Working Hours / Schedule'}</span>
+                      <span>{t('adminContentPanel.workingHoursSchedule')}</span>
                     </label>
                     <input
                       id="content-working-hours"
@@ -1204,12 +1200,12 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="bg-[#F4FAFC] p-5 rounded-xl border border-[#073D55]/10 space-y-4">
                 <h3 className="font-['Cinzel'] font-bold text-sm text-[#073D55] uppercase tracking-wider flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF] text-base">public</span>
-                  <span>3. {isAr ? 'الروابط الخارجية الرسمية (موقع CHC وصفحة LEAP العامة)' : 'Official External Portals & Links'}</span>
+                  <span>3. {t('adminContentPanel.officialExternalPortalsLinks')}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1">
-                      CHC Portal URL (Christian Hope Center)
+                      {t('adminContentPanel.chcPortalUrlChristianHopeCenter')}
                     </label>
                     <input
                       type="url"
@@ -1219,13 +1215,13 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-mono focus:border-[#3AA5AF]"
                     />
                     <p className="text-[10px] text-[#778C8E] mt-1">
-                      {isAr ? 'يتم فتحه عند الضغط على زر CHC في تذييل الصفحة وفي نافذة التواصل.' : 'Opened when clicking the CHC button in the footer and contact modal.'}
+                      {t('adminContentPanel.openedWhenClickingTheChcButton')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-[#073D55] mb-1">
-                      Online LEAP Web Project URL
+                      {t('adminContentPanel.onlineLeapWebProjectUrl')}
                     </label>
                     <input
                       type="url"
@@ -1235,7 +1231,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-mono focus:border-[#3AA5AF]"
                     />
                     <p className="text-[10px] text-[#778C8E] mt-1">
-                      {isAr ? 'يتم فتحه عند الضغط على "موقع LEAP الإلكتروني" في تذييل الصفحة.' : 'Opened when clicking "Online LEAP Web" in the footer.'}
+                      {t('adminContentPanel.openedWhenClickingOnlineLeapWeb')}
                     </p>
                   </div>
                 </div>
@@ -1248,7 +1244,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                   className="px-8 py-3 bg-[#073D55] hover:bg-[#3AA5AF] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 shadow-sm cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">save</span>
-                  <span>{isAr ? 'حفظ إعدادات التواصل' : 'Save Contact Us Settings'}</span>
+                  <span>{t('adminContentPanel.saveContactUsSettings')}</span>
                 </button>
               </div>
             </form>
@@ -1264,12 +1260,10 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div>
                 <h2 className="font-['Cinzel'] font-bold text-xl text-[#073D55] flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[#3AA5AF]">face</span>
-                  <span>{isAr ? 'خيارات وتصميم الرمز الافتراضي (Default Avatar Options)' : 'Default Avatar Design Options'}</span>
+                  <span>{t('adminContentPanel.defaultAvatarDesignOptions')}</span>
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  {isAr
-                    ? 'اختر النمط والتصميم الافتراضي المعتمد للذكور والإناث عبر كامل المنصة عندما لا تتوفر صورة شخصية.'
-                    : 'Select and preview the default male/female avatar vector style applied across the entire LEAP platform.'}
+                  {t('adminContentPanel.selectAndPreviewTheDefaultMale')}
                 </p>
               </div>
             </div>
@@ -1278,9 +1272,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
               <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3.5 rounded-xl mb-6 text-xs font-bold flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">check_circle</span>
                 <span>
-                  {isAr
-                    ? 'تم تطبيق وحفظ نمط الرمز الافتراضي وتحديث كافة الملفات فوراً!'
-                    : 'Avatar style selected and applied live across all platform profiles!'}
+                  {t('adminContentPanel.avatarStyleSelectedAndAppliedLive')}
                 </span>
               </div>
             )}
@@ -1318,7 +1310,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       {/* Color Palette Dots */}
                       <div className="flex items-center gap-1.5 mb-3">
                         <span className="text-[10px] font-bold text-[#778C8E] uppercase tracking-wider mr-1">
-                          {opt.colors.length} {isAr ? 'ألوان' : 'Colors'}:
+                          {opt.colors.length} {t('adminContentPanel.colors')}:
                         </span>
                         {opt.colors.map((c, i) => (
                           <span
@@ -1342,7 +1334,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                             <GhostAvatar gender="Male" styleVariant={opt.id} className="w-full h-full" />
                           </div>
                           <span className="text-[10px] font-bold text-[#073D55]">
-                            {isAr ? 'ذكر' : 'Male'}
+                            {t('adminContentPanel.male')}
                           </span>
                         </div>
 
@@ -1352,7 +1344,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                             <GhostAvatar gender="Female" styleVariant={opt.id} className="w-full h-full" />
                           </div>
                           <span className="text-[10px] font-bold text-[#073D55]">
-                            {isAr ? 'أنثى' : 'Female'}
+                            {t('adminContentPanel.female')}
                           </span>
                         </div>
                       </div>
@@ -1373,7 +1365,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
                       <span aria-hidden="true" className="material-symbols-outlined text-sm">
                         {isSelected ? 'verified' : 'radio_button_unchecked'}
                       </span>
-                      <span>{isSelected ? (isAr ? 'النمط المعتمد' : 'Active') : (isAr ? 'اعتماد هذا النمط' : 'Select')}</span>
+                      <span>{isSelected ? (t('adminContentPanel.active')) : (t('adminContentPanel.select'))}</span>
                     </button>
                   </div>
                 );

@@ -147,13 +147,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
     cityLeadersList.push({
       city: canonicalGov,
       profile: p,
-      monthYear: monthYear || (isAr ? 'آب 2026' : 'August 2026'),
+      monthYear: monthYear || (t('landingHomePage.august2026')),
       citation:
         citation ||
         p.leadershipQuote ||
-        (isAr
-          ? 'تم اختياره لتميزه في القيادة الخادمة والأثر المجتمعي الملموس.'
-          : 'Recognized for distinguished servant leadership and community impact.'),
+        (t('landingHomePage.recognizedForDistinguishedServantLeadershipAnd')),
     });
 
     seenLeaderIds.add(p.id);
@@ -296,15 +294,13 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">photo_library</span>
-                <span>{isAr ? 'معرض الصور والمحطات البارزة' : 'Photo Gallery & Highlights'}</span>
+                <span>{t('landingHomePage.photoGalleryHighlights')}</span>
               </div>
               <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel']">
-                {isAr ? 'مجتمع LEAP في الميدان' : 'LEAP Community in Action'}
+                {t('landingHomePage.leapCommunityInAction')}
               </h2>
               <p className="text-xs text-[#778C8E] mt-0.5">
-                {isAr
-                  ? 'توثيق بصري للأنشطة التدريبية، المبادرات المجتمعية، واللقاءات القيادية.'
-                  : 'Visual documentation of leadership workshops, local initiatives, and community impact.'}
+                {t('landingHomePage.visualDocumentationOfLeadershipWorkshopsLocal')}
               </p>
             </div>
 
@@ -317,16 +313,16 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                 <button
                   onClick={handlePrevPhoto}
                   className="w-9 h-9 rounded-xl bg-[#F4FAFC] border border-[#073D55]/15 flex items-center justify-center text-[#073D55] hover:bg-[#3AA5AF] hover:text-white transition-colors cursor-pointer"
-                  title="Previous Photo"
-                  aria-label="Previous Photo"
+                  title={t('landingHomePage.previousPhoto')}
+                  aria-label={t('landingHomePage.previousPhoto')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-lg rtl:rotate-180">chevron_left</span>
                 </button>
                 <button
                   onClick={handleNextPhoto}
                   className="w-9 h-9 rounded-xl bg-[#F4FAFC] border border-[#073D55]/15 flex items-center justify-center text-[#073D55] hover:bg-[#3AA5AF] hover:text-white transition-colors cursor-pointer"
-                  title="Next Photo"
-                  aria-label="Next Photo"
+                  title={t('landingHomePage.nextPhoto')}
+                  aria-label={t('landingHomePage.nextPhoto')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-lg rtl:rotate-180">chevron_right</span>
                 </button>
@@ -346,10 +342,10 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                 />
 
                 <button
-                  aria-label={isAr ? 'عرض الصورة بملء الشاشة' : 'Expand photo to fullscreen'}
+                  aria-label={t('landingHomePage.expandPhotoToFullscreen')}
                   onClick={() => setLightboxPhotoUrl(photos[safePhotoIndex].url)}
                   className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80 cursor-pointer"
-                  title="Expand Fullscreen"
+                  title={t('landingHomePage.expandFullscreen')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-lg">fullscreen</span>
                 </button>
@@ -371,10 +367,10 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               <div className="lg:col-span-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold text-[#073D55] uppercase tracking-wider">
-                    {isAr ? `معرض الصور (${photos.length})` : `Select Photo (${photos.length})`}
+                    {t('landingHomePage.selectPhotoLength', { length: photos.length })}
                   </h4>
                   <span className="text-[11px] text-[#778C8E]">
-                    {isAr ? 'انقر للمعاينة' : 'Click to preview'}
+                    {t('landingHomePage.clickToPreview')}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 lg:grid-cols-1 gap-2 max-h-72 overflow-y-auto pr-1">
@@ -407,7 +403,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#778C8E]">No gallery photos added yet.</p>
+            <p className="text-xs text-[#778C8E]">{t('landingHomePage.noGalleryPhotosAddedYet')}</p>
           )}
         </section>
 
@@ -419,15 +415,13 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#3AA5AF] mb-1">
                   <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
-                  <span>{isAr ? 'قادة هذا الشهر في المحافظات' : 'Current Leaders of the Month'}</span>
+                  <span>{t('landingHomePage.currentLeadersOfTheMonth')}</span>
                 </div>
                 <h2 className="text-2xl font-extrabold text-[#073D55] font-['Cinzel']">
-                  {isAr ? 'قادة الشهر الحاليين حسب المحافظة' : 'Current Leaders of the Month by Governorate'}
+                  {t('landingHomePage.currentLeadersOfTheMonthBy')}
                 </h2>
                 <p className="text-xs text-[#778C8E] mt-0.5">
-                  {isAr
-                    ? 'القائد الحالي المكرّم لهذا الشهر في كل محافظة سورية.'
-                    : 'Recognizing the active leader of the month for each Syrian governorate.'}
+                  {t('landingHomePage.recognizingTheActiveLeaderOfThe')}
                 </p>
               </div>
 
@@ -435,9 +429,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F4FAFC] border border-[#3AA5AF]/30 rounded-xl text-xs font-bold text-[#073D55] self-start sm:self-auto">
                 <span className="w-2 h-2 rounded-full bg-[#3AA5AF]"></span>
                 <span>
-                  {isAr
-                    ? `${cityLeadersList.length} محافظات نشطة`
-                    : `${cityLeadersList.length} Active Governorates`}
+                  {t('landingHomePage.lengthActiveGovernorates', { length: cityLeadersList.length })}
                 </span>
               </div>
             </div>
@@ -488,10 +480,10 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                           </h3>
                           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                             <span className="inline-block px-1.5 py-0.5 bg-white text-[#073D55] text-[10px] font-semibold rounded border border-[#073D55]/10">
-                              {p.group ? (isAr ? `المجموعة ${p.group}` : `Group ${p.group}`) : (isAr ? 'قائد LEAP' : 'LEAP Leader')}
+                              {p.group ? (t('landingHomePage.groupGroup', { group: p.group })) : (t('landingHomePage.leapLeader'))}
                             </span>
                             <span className="text-[10px] text-[#778C8E] font-medium font-mono">
-                              {completionPct}% {isAr ? 'الملف' : 'Profile'}
+                              {completionPct}% {t('landingHomePage.profile')}
                             </span>
                           </div>
                         </div>
@@ -532,7 +524,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {approvedProfilesTotal ?? profiles.filter((p) => p.status === 'Approved').length}
                     </span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
-                      {isAr ? 'قادة معتمدون' : 'Published Leaders'}
+                      {t('landingHomePage.publishedLeaders')}
                     </p>
                   </div>
                 </div>
@@ -546,7 +538,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {cityLeadersList.length}
                     </span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
-                      {isAr ? 'محافظات سورية' : 'Syrian Governorates'}
+                      {t('landingHomePage.syrianGovernorates')}
                     </p>
                   </div>
                 </div>
@@ -558,7 +550,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                   <div>
                     <span className="text-xl sm:text-2xl font-black text-[#073D55] font-mono leading-none">100%</span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
-                      {isAr ? 'تنشئة روحية وقيادية' : 'Spiritual Formation'}
+                      {t('landingHomePage.spiritualFormation')}
                     </p>
                   </div>
                 </div>
@@ -572,7 +564,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
                       {historyList.length}
                     </span>
                     <p className="text-[11px] sm:text-xs text-[#778C8E] font-medium leading-tight mt-0.5">
-                      {isAr ? 'أوسمة وتكريمات' : 'Leader Badges'}
+                      {t('landingHomePage.leaderBadges')}
                     </p>
                   </div>
                 </div>
@@ -600,11 +592,11 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
               className="absolute -top-12 right-0 text-white hover:text-amber-400 text-sm font-bold flex items-center gap-1 cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
-              <span>{isAr ? 'إغلاق' : 'Close'}</span>
+              <span>{t('landingHomePage.close')}</span>
             </button>
             <ResilientImage
               src={lightboxPhotoUrl}
-              alt="Enlarged gallery photo"
+              alt={t('landingHomePage.enlargedGalleryPhoto')}
               className="max-h-[85vh] w-auto object-contain rounded-xl shadow-2xl"
             />
           </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import {
   ErrorLogEntry,
   ErrorSeverity,
@@ -19,6 +20,7 @@ interface ErrorDebugModalProps {
 }
 
 export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
   const [logs, setLogs] = useState<ErrorLogEntry[]>([]);
   const [selectedSeverity, setSelectedSeverity] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -125,13 +127,13 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white tracking-wide font-mono">LEAP Diagnostic & Error Monitor</h3>
+                <h3 className="text-base font-bold text-white tracking-wide font-mono">{t('errorDebugModal.leapDiagnosticErrorMonitor')}</h3>
                 <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-slate-800 text-slate-300 rounded border border-slate-700">
                   {logs.length} logged
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-sans">
-                Persistent local exception tracking & navigation diagnostics • Shortcut: <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-amber-300 rounded border border-slate-700">Ctrl+Shift+D</kbd>
+                {t('errorDebugModal.persistentLocalExceptionTrackingNavigationDiagnostics')} <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-amber-300 rounded border border-slate-700">Ctrl+Shift+D</kbd>
               </p>
             </div>
           </div>
@@ -140,7 +142,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
             <button
               onClick={handleCopyLogs}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700"
-              title="Copy JSON to Clipboard"
+              title={t('errorDebugModal.copyJsonToClipboard')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">content_copy</span>
               <span>{copiedNotification ? 'Copied!' : 'Copy JSON'}</span>
@@ -149,7 +151,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
             <button
               onClick={downloadLogsFile}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700"
-              title="Download Logs as JSON File"
+              title={t('errorDebugModal.downloadLogsAsJsonFile')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">download</span>
               <span>Download</span>
@@ -162,7 +164,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                 }
               }}
               className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer border border-rose-800/40"
-              title="Clear Local Storage Logs"
+              title={t('errorDebugModal.clearLocalStorageLogs')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
               <span>Clear</span>
@@ -204,10 +206,10 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="bg-slate-900 text-slate-300 border border-slate-800 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500/50 cursor-pointer"
             >
-              <option value="all">All Categories</option>
+              <option value="all">{t('errorDebugModal.allCategories')}</option>
               <option value="runtime">Runtime</option>
               <option value="navigation">Navigation</option>
-              <option value="profile_load">Profile Loading</option>
+              <option value="profile_load">{t('errorDebugModal.profileLoading')}</option>
               <option value="storage">Storage</option>
               <option value="render">Render / Boundary</option>
               <option value="validation">Validation</option>
@@ -220,7 +222,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               </span>
               <input
                 type="text"
-                placeholder="Search logs, messages, stack..."
+                placeholder={t('errorDebugModal.searchLogsMessagesStack')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="bg-slate-900 text-slate-200 pl-8 pr-3 py-1 rounded-lg border border-slate-800 text-xs w-48 sm:w-60 focus:outline-none focus:border-amber-500/50"
@@ -261,7 +263,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
               <span aria-hidden="true" className="material-symbols-outlined text-4xl text-slate-600 mb-2 block">
                 check_circle
               </span>
-              <p className="text-sm font-semibold text-slate-300">No error logs found</p>
+              <p className="text-sm font-semibold text-slate-300">{t('errorDebugModal.noErrorLogsFound')}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {logs.length === 0
                   ? 'All application runtime operations and navigation paths are running smoothly.'
@@ -270,6 +272,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
             </div>
           ) : (
             filteredLogs.map((log) => {
+  const { t } = useLanguage();
               const isExpanded = expandedLogId === log.id;
               const isFatal = log.severity === 'fatal';
               const isError = log.severity === 'error';
@@ -343,7 +346,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                       {/* URL context */}
                       {log.url && (
                         <div>
-                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">Origin URL:</span>
+                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">{t('errorDebugModal.originUrl')}</span>
                           <div className="p-2 bg-slate-950 rounded text-slate-300 text-[11px] break-all border border-slate-800/80">
                             {log.url}
                           </div>
@@ -363,7 +366,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                       {/* Stack Trace */}
                       {log.stack && (
                         <div>
-                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">Stack Trace:</span>
+                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">{t('errorDebugModal.stackTrace')}</span>
                           <pre className="p-2.5 bg-slate-950 rounded text-rose-300/90 text-[11px] overflow-x-auto border border-slate-800/80 leading-relaxed whitespace-pre-wrap max-h-44">
                             {log.stack}
                           </pre>
@@ -373,7 +376,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                       {/* Component Stack */}
                       {log.componentStack && (
                         <div>
-                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">Component Render Stack:</span>
+                          <span className="text-[11px] text-slate-400 font-bold block mb-0.5">{t('errorDebugModal.componentRenderStack')}</span>
                           <pre className="p-2.5 bg-slate-950 rounded text-emerald-300/90 text-[11px] overflow-x-auto border border-slate-800/80 leading-relaxed whitespace-pre-wrap max-h-44">
                             {log.componentStack}
                           </pre>
@@ -390,7 +393,7 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
                           className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-xs">content_copy</span>
-                          Copy this log
+                          {t('errorDebugModal.copyThisLog')}
                         </button>
                       </div>
                     </div>
@@ -404,9 +407,9 @@ export const ErrorDebugModal: React.FC<ErrorDebugModalProps> = ({ isOpen, onClos
         {/* Footer Bar */}
         <div className="px-6 py-2.5 bg-[#08101A] border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-sans">
           <span>
-            Storage: <strong className="text-slate-200 font-mono">localStorage['leap_error_logs_v1']</strong> (max 80 entries FIFO)
+            Storage: <strong className="text-slate-200 font-mono">localStorage['leap_error_logs_v1']</strong> {t('errorDebugModal.max80EntriesFifo')}
           </span>
-          <span>Press <kbd className="px-1 py-0.5 bg-slate-800 text-amber-300 rounded font-mono text-[10px]">Esc</kbd> to close</span>
+          <span>Press <kbd className="px-1 py-0.5 bg-slate-800 text-amber-300 rounded font-mono text-[10px]">Esc</kbd> {t('errorDebugModal.toClose')}</span>
         </div>
 
       </div>

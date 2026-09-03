@@ -35,7 +35,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   isAdmin = false,
   userRole,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const effectiveRole: UserRole = userRole || (isAdmin ? 'master_admin' : 'leader');
   const roleDef = getRoleDefinition(effectiveRole);
@@ -150,194 +150,162 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     {
       id: 'credentials',
       number: 1,
-      title: isAr ? '١. البيانات الشخصية' : '1. Personal Credentials',
-      shortTitle: isAr ? '١. البيانات' : '1. Credentials',
+      title: t('profileWizard.1PersonalCredentials'),
+      shortTitle: t('profileWizard.1Credentials'),
       percentage: '1%',
       weight: 1,
       icon: 'account_circle',
-      description: isAr
-        ? 'الصورة الشخصية، الأسماء، الجنس، تفاصيل الولادة، الرقم الوطني، العنوان، المدينة، البريد الإلكتروني ورقم الواتساب'
-        : 'Profile photo, names, gender, birth details, national ID, address, city, email, and mobile contact',
+      description: t('profileWizard.profilePhotoNamesGenderBirthDetails'),
     },
     {
       id: 'philosophy',
       number: 2,
-      title: isAr ? '٢. الفلسفة والقدوة القيادية' : '2. Philosophy & Model',
-      shortTitle: isAr ? '٢. الفلسفة' : '2. Philosophy',
+      title: t('profileWizard.2PhilosophyModel'),
+      shortTitle: t('profileWizard.2Philosophy'),
       percentage: '4%',
       weight: 4,
       icon: 'format_quote',
-      description: isAr
-        ? 'الآية أو المقولة القيادية الموجهة، والقدوة القيادية الشخصية'
-        : 'Guiding leadership quote or verse, and personal role model',
+      description: t('profileWizard.guidingLeadershipQuoteOrVerseAnd'),
     },
     {
       id: 'education',
       number: 3,
-      title: isAr ? '٣. المؤهل العلمي' : '3. Education',
-      shortTitle: isAr ? '٣. المؤهل' : '3. Education',
+      title: t('profileWizard.3Education'),
+      shortTitle: t('profileWizard.3Education2'),
       percentage: '5%',
       weight: 5,
       icon: 'school',
-      description: isAr
-        ? 'المؤهل العلمي / الشهادة، التخصص الدراسي، والسنة الدراسية'
-        : 'Academic qualification, field of study, and academic year',
+      description: t('profileWizard.academicQualificationFieldOfStudyAnd'),
     },
     {
       id: 'work',
       number: 4,
-      title: isAr ? '٤. الخبرات المهنية' : '4. Work Experience',
-      shortTitle: isAr ? '٤. الخبرات' : '4. Work Exp',
+      title: t('profileWizard.4WorkExperience'),
+      shortTitle: t('profileWizard.4WorkExp'),
       percentage: '5%',
       weight: 5,
       icon: 'work',
-      description: isAr
-        ? 'العمل الحالي، جهة العمل، الوصف الوظيفي، وتاريخ البدء وتاريخ العمل'
-        : 'Current job, workplace, job description, start date, and work history',
+      description: t('profileWizard.currentJobWorkplaceJobDescriptionStart'),
     },
     {
       id: 'training',
       number: 5,
-      title: isAr ? '٥. التدريب والشهادات' : '5. Training and Certs',
-      shortTitle: isAr ? '٥. التدريب' : '5. Training & Certs',
+      title: t('profileWizard.5TrainingAndCerts'),
+      shortTitle: t('profileWizard.5TrainingCerts'),
       percentage: '5%',
       weight: 5,
       icon: 'workspace_premium',
-      description: isAr
-        ? 'الدورات التدريبية، الجهة المنظمة، الأعوام والشهادات المكتسبة'
-        : 'Training courses, organizing entities, years, and certifications',
+      description: t('profileWizard.trainingCoursesOrganizingEntitiesYearsAnd'),
     },
     {
       id: 'leadership',
       number: 6,
-      title: isAr ? '٦. الأدوار القيادية' : '6. Leadership Roles',
-      shortTitle: isAr ? '٦. الأدوار' : '6. Roles',
+      title: t('profileWizard.6LeadershipRoles'),
+      shortTitle: t('profileWizard.6Roles'),
       percentage: '5%',
       weight: 5,
       icon: 'groups',
-      description: isAr
-        ? 'المواقع القيادية التطوعية، الأثر المجتمعي والمسؤوليات'
-        : 'Voluntary leadership positions, community impact, and responsibilities',
+      description: t('profileWizard.voluntaryLeadershipPositionsCommunityImpactAnd'),
     },
     {
       id: 'identity',
       number: 7,
-      title: isAr ? '٧. الهوية الشخصية' : '7. Personal Identity',
-      shortTitle: isAr ? '٧. الهوية' : '7. Personal Identity',
+      title: t('profileWizard.7PersonalIdentity'),
+      shortTitle: t('profileWizard.7PersonalIdentity2'),
       percentage: '15%',
       weight: 15,
       icon: 'badge',
-      description: isAr
-        ? 'التعريف بالنفس (من أنا)، المجال القيادي الحالي، التطور القيادي، اختبار القيم، والسمات المميزة'
-        : 'Self-definition (Who Am I), current area of leadership, leadership evolution, core values, and distinguishing traits',
+      description: t('profileWizard.selfDefinitionWhoAmICurrent'),
     },
     {
       id: 'spiritual',
       number: 8,
-      title: isAr ? '٨. النمو والتنشئة الروحية' : '8. Spiritual Growth',
-      shortTitle: isAr ? '٨. النمو الروحي' : '8. Spiritual',
+      title: t('profileWizard.8SpiritualGrowth'),
+      shortTitle: t('profileWizard.8Spiritual'),
       percentage: '15%',
       weight: 15,
       icon: 'auto_awesome',
-      description: isAr
-        ? 'المواهب الروحية، الإرسالية الروحية SHAPE، القائد المسيحي المدروس، ومخطط النمو الروحي'
-        : 'Spiritual gifts, SHAPE spiritual mission, Christian leader studied, and growth map diagram',
+      description: t('profileWizard.spiritualGiftsShapeSpiritualMissionChristian'),
     },
     {
       id: 'team',
       number: 9,
-      title: isAr ? '٩. أداء الفريق والمبادرة' : '9. Team Performance',
-      shortTitle: isAr ? '٩. الفريق' : '9. Team',
+      title: t('profileWizard.9TeamPerformance'),
+      shortTitle: t('profileWizard.9Team'),
       percentage: '15%',
       weight: 15,
       icon: 'diversity_3',
-      description: isAr
-        ? 'اسم ووصف المبادرة، الدور في المبادرة، والأثر الشخصي المضاف'
-        : 'Initiative name and description, role in initiative, and personal impact added',
+      description: t('profileWizard.initiativeNameAndDescriptionRoleIn'),
     },
     {
       id: 'strategic',
       number: 10,
-      title: isAr ? '١٠. الجانب الاستراتيجي والرؤية' : '10. The Strategic Aspect',
-      shortTitle: isAr ? '١٠. الاستراتيجي' : '10. Strategic',
+      title: t('profileWizard.10TheStrategicAspect'),
+      shortTitle: t('profileWizard.10Strategic'),
       percentage: '15%',
       weight: 15,
       icon: 'ads_click',
-      description: isAr
-        ? 'الفئة المستهدفة، التطبيق العملي، الرؤية القيادية الشخصية، وخطة الأهداف الذكية SMART PDF'
-        : 'Target audience, practical application steps, personal leadership vision, and SMART goals PDF',
+      description: t('profileWizard.targetAudiencePracticalApplicationStepsPersonal'),
     },
     {
       id: 'acquired',
       number: 11,
-      title: isAr ? '١١. الخبرات والمهارات المكتسبة' : '11. Acquired Experiences',
-      shortTitle: isAr ? '١١. المكتسبات' : '11. Acquired Exp',
+      title: t('profileWizard.11AcquiredExperiences'),
+      shortTitle: t('profileWizard.11AcquiredExp'),
       percentage: '10%',
       weight: 10,
       icon: 'stars',
-      description: isAr
-        ? 'مخرجات البرنامج، المهارات المكتسبة، نقاط التحول، المواقف القيادية المؤثرة، وأجمل اللحظات'
-        : 'Program learnings, acquired skills, turning points, impactful situations, and favorite moments',
+      description: t('profileWizard.programLearningsAcquiredSkillsTurningPoints'),
     },
     {
       id: 'reflection',
       number: 12,
-      title: isAr ? '١٢. التأمل الشخصي (مغلق)' : '12. Personal Reflection (closed)',
-      shortTitle: isAr ? '١٢. التأمل (مغلق)' : '12. Reflection (closed)',
+      title: t('profileWizard.12PersonalReflectionClosed'),
+      shortTitle: t('profileWizard.12ReflectionClosed'),
       percentage: '5%',
       weight: 5,
       isClosed: true,
       icon: 'psychology',
-      description: isAr
-        ? 'ملاحظات التأمل الشخصي والتقييم الذاتي السري (مرئي للمتدرب والمرشدين)'
-        : 'Closed personal reflection notes and private self-evaluation (visible to leader & mentors)',
+      description: t('profileWizard.closedPersonalReflectionNotesAndPrivate'),
     },
     {
       id: 'assessments',
       number: 13,
-      title: isAr ? '١٣. اكتشاف الذات والتقييمات' : '13. Self-Discovery & Assessments',
-      shortTitle: isAr ? '١٣. التقييمات' : '13. Assessments',
+      title: t('profileWizard.13SelfDiscoveryAssessments'),
+      shortTitle: t('profileWizard.13Assessments'),
       percentage: null,
       icon: 'analytics',
-      description: isAr
-        ? 'وصف الشخصية بحسب DISC، التحليل الشخصي، ومرفق ملف اختبار Crystal PDF'
-        : 'DISC personality description, DISC personality analysis, and Crystal test PDF attachment',
+      description: t('profileWizard.discPersonalityDescriptionDiscPersonalityAnalysis'),
     },
     {
       id: 'performance',
       number: 14,
-      title: isAr ? '١٤. الحضور والأداء (مغلق)' : '14. Attendance & Performance (closed)',
-      shortTitle: isAr ? '١٤. الحضور (مغلق)' : '14. Attendance (closed)',
+      title: t('profileWizard.14AttendancePerformanceClosed'),
+      shortTitle: t('profileWizard.14AttendanceClosed'),
       percentage: null,
       isClosed: true,
       icon: 'fact_check',
-      description: isAr
-        ? 'سجلات الأداء السرية متضمنة نسبة الحضور %، الإجازات السنوية، ودرجات المهام'
-        : 'Confidential performance records including attendance rate %, annual leaves, and task grades',
+      description: t('profileWizard.confidentialPerformanceRecordsIncludingAttendanceRate'),
     },
     {
       id: 'evaluation',
       number: 15,
-      title: isAr ? '١٥. التقييم القيادي الشخصي (مغلق)' : '15. Personal Leadership Evaluation (closed)',
-      shortTitle: isAr ? '١٥. التقييم القيادي' : '15. Evaluation (closed)',
+      title: t('profileWizard.15PersonalLeadershipEvaluationClosed'),
+      shortTitle: t('profileWizard.15EvaluationClosed'),
       percentage: null,
       isClosed: true,
       icon: 'verified_user',
-      description: isAr
-        ? 'نقاط القوة، مجالات التحسين، وتوصيات الإدارة للتطوير القيادي'
-        : 'Strengths, areas for improvement, and administration recommendations for development',
+      description: t('profileWizard.strengthsAreasForImprovementAndAdministration'),
     },
     {
       id: 'admin-notes',
       number: 16,
-      title: isAr ? '١٦. ملاحظات الإدارة السرية (مغلق)' : '16. Private Admin Notes (closed)',
-      shortTitle: isAr ? '١٦. ملاحظات الإدارة' : '16. Admin Notes (closed)',
+      title: t('profileWizard.16PrivateAdminNotesClosed'),
+      shortTitle: t('profileWizard.16AdminNotesClosed'),
       percentage: null,
       isClosed: true,
       icon: 'lock_person',
-      description: isAr
-        ? 'ملاحظات التقييم الإداري السري وملاحظات المدربين (مخفية بالكامل عن المتدرب)'
-        : 'Confidential management evaluation notes and trainers observations (completely hidden from leader)',
+      description: t('profileWizard.confidentialManagementEvaluationNotesAndTrainers'),
     },
   ];
 
@@ -349,7 +317,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
   const leaveDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (leaveRequest) leaveDialog.current?.showModal(); else leaveDialog.current?.close(); }, [leaveRequest]);
   useEffect(() => navigationGuard.register(proceed => {
-    if(saveLock.current) { setSaveError(isAr ? 'انتظر انتهاء الحفظ قبل المغادرة.' : 'Wait for the save to finish before leaving.'); return false; }
+    if(saveLock.current) { setSaveError(t('profileWizard.waitForTheSaveToFinish')); return false; }
     const snapshot=JSON.stringify(formData);
     if(snapshot===savedFormSnapshot.current) return true;
     setLeaveRequest(() => proceed);
@@ -361,7 +329,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
     try {
       await onSaveProfile({ ...formData, status: profile.status }, false);
       savedFormSnapshot.current = JSON.stringify(formData);
-      setSaveSuccessMsg(isAr ? 'تم حفظ الملف على الخادم.' : 'Profile saved on the server.');
+      setSaveSuccessMsg(t('profileWizard.profileSavedOnTheServer'));
     } catch (error) { setSaveError(error instanceof Error ? error.message : 'Save failed. Your changes have not been saved.'); }
     finally { saveLock.current = false; setIsSaving(false); }
   };
@@ -808,11 +776,11 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
       <dialog ref={leaveDialog} aria-labelledby="leave-editor-title" aria-describedby="leave-editor-description"
         onCancel={event => { event.preventDefault(); setLeaveRequest(null); }}
         className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-2xl border border-slate-300 p-6 shadow-xl backdrop:bg-black/50">
-        <h2 id="leave-editor-title" className="text-lg font-bold">{isAr ? 'تغييرات غير محفوظة' : 'Unsaved changes'}</h2>
-        <p id="leave-editor-description" className="my-4 text-sm">{isAr ? 'احفظ التغييرات قبل المغادرة أو تخلّ عنها.' : 'Save your changes before leaving, or discard them.'}</p>
+        <h2 id="leave-editor-title" className="text-lg font-bold">{t('profileWizard.unsavedChanges')}</h2>
+        <p id="leave-editor-description" className="my-4 text-sm">{t('profileWizard.saveYourChangesBeforeLeavingOr')}</p>
         <div className="flex flex-wrap gap-3">
           <button autoFocus type="button" onClick={() => setLeaveRequest(null)} className="rounded-lg bg-[#073D55] text-white px-4 py-2">
-            {isAr ? 'متابعة التعديل' : 'Keep editing'}
+            {t('profileWizard.keepEditing')}
           </button>
           <button type="button" onClick={() => {
             savedFormSnapshot.current = JSON.stringify(formData);
@@ -820,12 +788,12 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             setLeaveRequest(null);
             proceed?.();
           }} className="rounded-lg border border-red-400 text-red-800 px-4 py-2">
-            {isAr ? 'تجاهل التغييرات والمغادرة' : 'Discard changes and leave'}
+            {t('profileWizard.discardChangesAndLeave')}
           </button>
         </div>
       </dialog>
       {saveError && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">{saveError}</p>}
-      {isSaving && <p role="status" className="p-2 text-center">Saving securely… / جارٍ الحفظ</p>}
+      {isSaving && <p role="status" className="p-2 text-center">{t('profileWizard.savingSecurelyجارالحفظ')}</p>}
       {/* Settings Header Banner */}
       <div className="relative bg-[#073D55] text-white p-6 md:p-8 rounded-2xl border-b-4 border-[#3AA5AF] overflow-hidden mb-8 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 min-h-[160px]">
         {/* Background Watermark */}
@@ -837,18 +805,18 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
           {/* The page already has its own h1; this is the panel's title, so h2. Two h1
               elements leave a screen reader with no single answer to "what is this page". */}
           <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight font-['Cinzel'] tracking-tight">
-            Leader Profile Information
+            {t('profileWizard.leaderProfileInformation')}
           </h2>
 
           <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium mt-2">
-            Structured in designated 16-section sequence with exact completion weights for <strong className="text-white">{formData.fullName || 'Leader'}</strong>.
+            {t('profileWizard.structuredInDesignated16SectionSequence')} <strong className="text-white">{formData.fullName || 'Leader'}</strong>.
           </p>
         </div>
 
         {/* Completion Widget & Server save status */}
         <div className="relative z-10 w-full md:w-80 bg-[#052b3c] border border-[#3AA5AF]/40 rounded-xl p-3.5 shadow-sm shrink-0">
           <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider mb-2">
-            <span className="text-[#C0C0C0]">{isAr ? 'اكتمال الملف' : 'Profile Completion'}</span>
+            <span className="text-[#C0C0C0]">{t('profileWizard.profileCompletion')}</span>
             <span className="text-[#3AA5AF] font-extrabold font-mono text-sm">{currentCompletion}%</span>
           </div>
           <div className="w-full h-2.5 bg-[#002638] rounded-full overflow-hidden border border-[#3AA5AF]/30">
@@ -858,15 +826,15 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             />
           </div>
           <div className="mt-2 text-[10px] text-slate-300 font-medium flex justify-between items-center">
-            <span>{isAr ? '١٢ قسماً أساسياً' : '12 Core Weighted Sections'}</span>
-            <span className="text-teal-300 font-bold">{isAr ? '١٠٠٪ الهدف الكلي' : '100% Total Target'}</span>
+            <span>{t('profileWizard.12CoreWeightedSections')}</span>
+            <span className="text-teal-300 font-bold">{t('profileWizard.100TotalTarget')}</span>
           </div>
 
           {/* Auto-Save Live Status Indicator */}
           <div className="mt-2 pt-2 border-t border-[#3AA5AF]/20 flex items-center justify-between text-[10px]">
             <div className="flex items-center gap-1.5 text-slate-300 font-medium">
               <span className={`w-2 h-2 rounded-full ${isSaving ? 'bg-amber-400 animate-ping' : 'bg-emerald-400'}`}></span>
-              <span>{isSaving ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'اضغط حفظ لتخزين التغييرات على الخادم' : 'Use Save to store changes on the server')}</span>
+              <span>{isSaving ? (t('profileWizard.saving')) : (t('profileWizard.useSaveToStoreChangesOn'))}</span>
             </div>
           </div>
         </div>
@@ -905,22 +873,22 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] uppercase tracking-widest font-bold text-[#3AA5AF] font-mono">
-                  {isAr ? `القسم ${WIZARD_STEPS[currentStep].number} من ${WIZARD_STEPS.length}` : `Section ${WIZARD_STEPS[currentStep].number} of ${WIZARD_STEPS.length}`}
+                  {t('profileWizard.sectionNumberOfLength', { number: WIZARD_STEPS[currentStep].number, length: WIZARD_STEPS.length })}
                 </span>
                 {WIZARD_STEPS[currentStep].percentage && (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF] text-[#073D55] font-mono">
-                    {isAr ? `الوزن: ${WIZARD_STEPS[currentStep].percentage}` : `Weight: ${WIZARD_STEPS[currentStep].percentage}`}
+                    {t('profileWizard.weightPercentage', { percentage: WIZARD_STEPS[currentStep].percentage })}
                   </span>
                 )}
                 {WIZARD_STEPS[currentStep].isClosed && (
                   <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-[#073D55] uppercase tracking-wider">
-                    {isAr ? 'مغلق / سري' : 'Closed / Private'}
+                    {t('profileWizard.closedPrivate')}
                   </span>
                 )}
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#052b3c] text-[#3AA5AF] border border-[#3AA5AF]/30 uppercase">
                   {viewMode === 'phased'
-                    ? (isAr ? 'نمط الأقسام المتسلسلة' : 'Phased Step Mode')
-                    : (isAr ? 'نمط كل الأقسام' : 'All Sections Mode')}
+                    ? (t('profileWizard.phasedStepMode'))
+                    : (t('profileWizard.allSectionsMode'))}
                 </span>
               </div>
               <h2 className="text-base md:text-lg font-bold text-white font-['Cinzel'] flex items-center gap-2 mt-0.5">
@@ -938,15 +906,15 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               type="button"
               onClick={() => setViewMode(viewMode === 'phased' ? 'all' : 'phased')}
               className="px-3 py-2 bg-[#052b3c] hover:bg-[#002638] text-[#3AA5AF] border border-[#3AA5AF]/40 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
-              title={isAr ? 'تبديل طريقة العرض' : 'Toggle view mode'}
+              title={t('profileWizard.toggleViewMode')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">
                 {viewMode === 'phased' ? 'view_agenda' : 'splitscreen'}
               </span>
               <span>
                 {viewMode === 'phased'
-                  ? (isAr ? 'عرض كافة الـ ١٦ قسماً' : 'Show All 16 Sections')
-                  : (isAr ? 'نمط المراحل المتتالية' : 'Phased Mode')}
+                  ? (t('profileWizard.showAll16Sections'))
+                  : (t('profileWizard.phasedMode'))}
               </span>
             </button>
 
@@ -954,20 +922,20 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               type="button"
               onClick={handleSaveDraft}
               className="px-3.5 py-2 bg-[#052b3c] hover:bg-[#084a68] text-white border border-[#3AA5AF]/50 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
-              title={isAr ? 'حفظ المسودة ومتابعة التعديل' : 'Save draft without leaving editor'}
+              title={t('profileWizard.saveDraftWithoutLeavingEditor')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-[#3AA5AF]">save_as</span>
-              <span>{isAr ? 'حفظ مسودة' : 'Save Draft'}</span>
+              <span>{t('profileWizard.saveDraft')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleSaveAndUpdate}
               className="px-3.5 py-2 bg-[#3AA5AF] hover:bg-[#4cbcc7] text-[#073D55] font-extrabold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm"
-              title={isAr ? 'حفظ كافة التغييرات وتحديث الملف فوراً' : 'Save all changes and update profile immediately'}
+              title={t('profileWizard.saveAllChangesAndUpdateProfile')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">published_with_changes</span>
-              <span>{isAr ? 'حفظ وتحديث الملف' : 'Save & Update'}</span>
+              <span>{t('profileWizard.saveUpdate')}</span>
             </button>
 
             <button
@@ -977,7 +945,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
               className="px-3.5 py-2 bg-[#052b3c] disabled:opacity-40 hover:bg-[#084a68] text-white border border-[#3AA5AF]/30 rounded-lg text-xs font-bold transition-all flex items-center gap-1"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
-              <span>{isAr ? 'السابق' : 'Previous'}</span>
+              <span>{t('profileWizard.previous')}</span>
             </button>
 
             <button
@@ -988,8 +956,8 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
             >
               <span>
                 {currentStep === WIZARD_STEPS.length - 1
-                  ? (isAr ? 'حفظ وإنهاء' : 'Save & Complete')
-                  : (isAr ? 'التالي' : 'Next')}
+                  ? (t('profileWizard.saveComplete'))
+                  : (t('profileWizard.next'))}
               </span>
               <span aria-hidden="true" className="material-symbols-outlined text-sm">
                 {currentStep === WIZARD_STEPS.length - 1 ? 'check_circle' : 'arrow_forward'}
@@ -1151,20 +1119,20 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                 type="button"
                 onClick={handleSaveDraft}
                 className="px-4 py-2.5 border border-[#3AA5AF] text-[#073D55] hover:bg-[#E6F4F6] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5"
-                title="Save changes without leaving wizard"
+                title={t('profileWizard.saveChangesWithoutLeavingWizard')}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">description</span>
-                <span>Save Draft</span>
+                <span>{t('profileWizard.saveDraft')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSaveAndUpdate}
                 className="px-5 py-2.5 bg-[#3AA5AF] text-[#073D55] hover:bg-[#4cbcc7] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm flex items-center gap-1.5"
-                title="Save all changes and update profile now"
+                title={t('profileWizard.saveAllChangesAndUpdateProfile2')}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">published_with_changes</span>
-                <span>Save & Update Profile</span>
+                <span>{t('profileWizard.saveUpdateProfile')}</span>
               </button>
 
               {viewMode === 'phased' && currentStep > 0 && (
@@ -1184,7 +1152,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   onClick={handleNextStep}
                   className="px-5 py-2.5 bg-[#073D55] text-white hover:bg-[#0a5272] rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm flex items-center gap-1.5"
                 >
-                  <span>Next Step</span>
+                  <span>{t('profileWizard.nextStep')}</span>
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">east</span>
                 </button>
               ) : (
@@ -1193,7 +1161,7 @@ export const ProfileWizard: React.FC<ProfileWizardProps> = ({
                   className="px-6 py-2.5 bg-[#3AA5AF] text-[#073D55] rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#4cbcc7] transition-colors shadow-sm flex items-center justify-center gap-2"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">save</span>
-                  <span>Save & Complete Profile</span>
+                  <span>{t('profileWizard.saveCompleteProfile')}</span>
                 </button>
               )}
             </div>

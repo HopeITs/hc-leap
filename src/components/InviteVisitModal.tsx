@@ -25,7 +25,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
   allProfiles,
   onSendInvitation,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   const dialogRef=useRef<HTMLDivElement>(null);useModalAccessibility(dialogRef,isOpen,onClose);
 
@@ -65,7 +65,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073D55]/60 backdrop-blur-xs animate-fade-in font-['Be_Vietnam_Pro']">
       <div
-        ref={dialogRef} role="dialog" aria-modal="true" aria-label={isAr?'دعوة لزيارة الملف':'Invite profile visit'} tabIndex={-1}
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('inviteVisitModal.inviteProfileVisit')} tabIndex={-1}
         className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-[#073D55]/15 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -77,16 +77,14 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-base font-['Cinzel'] tracking-wide">
-                {isAr ? 'دعوة لزيارة ملفي القيادي' : 'Invite to Visit My Profile'}
+                {t('inviteVisitModal.inviteToVisitMyProfile')}
               </h3>
               <p className="text-xs text-slate-300">
-                {isAr
-                  ? 'منح تصريح زيارة مباشر لقائد أو مسؤول مع تحديد مدة الصلاحية'
-                  : 'Grant a direct visit pass to a leader or admin with chosen validity'}
+                {t('inviteVisitModal.grantADirectVisitPassTo')}
               </p>
             </div>
           </div>
-          <button aria-label={isAr ? 'إغلاق' : 'Close'}
+          <button aria-label={t('inviteVisitModal.close')}
             onClick={onClose}
             className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
@@ -100,7 +98,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
           {/* Step 1: Select Recipient */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-2">
-              {isAr ? '١. اختر القائد أو المسؤول المراد دعوته' : '1. Select Leader or Admin to Invite'}
+              {t('inviteVisitModal.1SelectLeaderOrAdminTo')}
             </label>
             
             {/* Search Input */}
@@ -112,7 +110,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
                 type="text"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder={isAr ? 'بحث بالاسم، البريد أو المدينة...' : 'Search by name, email or city...'}
+                placeholder={t('inviteVisitModal.searchByNameEmailOrCity')}
                 className="w-full text-xs pl-9 pr-3 rtl:pr-9 rtl:pl-3 py-2.5 bg-[#F4FAFC] border border-[#073D55]/20 rounded-xl focus:border-[#3AA5AF] outline-none text-[#073D55]"
               />
             </div>
@@ -156,7 +154,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
                 })
               ) : (
                 <div className="text-center py-4 text-xs text-slate-500">
-                  {isAr ? 'لم يتم العثور على قادة مطابقين للبحث' : 'No leaders matching filter'}
+                  {t('inviteVisitModal.noLeadersMatchingFilter')}
                 </div>
               )}
             </div>
@@ -165,7 +163,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
           {/* Step 2: Duration / Validity Picker */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-2">
-              {isAr ? '٢. حدد مدة صلاحية تصريح الزيارة' : '2. Select Visit Pass Duration'}
+              {t('inviteVisitModal.2SelectVisitPassDuration')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {DURATION_OPTIONS.map((opt) => {
@@ -194,16 +192,14 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
           {/* Step 3: Optional Invitation Message */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55] mb-1.5">
-              {isAr ? '٣. رسالة ترحيبية بالدعوة (اختياري)' : '3. Welcome Invitation Message (Optional)'}
+              {t('inviteVisitModal.3WelcomeInvitationMessageOptional')}
             </label>
             <textarea
               rows={2}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={
-                isAr
-                  ? 'أدعوك للاطلاع على ملفي الشخصي ومشاريعي القيادية لتعزيز التعاون وتبادل الأفكار...'
-                  : 'I invite you to review my leadership initiatives and reflection profile for mutual growth...'
+                t('inviteVisitModal.iInviteYouToReviewMy')
               }
               className="w-full text-xs p-3 bg-white border border-[#073D55]/20 rounded-xl focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF] outline-none text-[#073D55] transition-all resize-none"
             />
@@ -216,7 +212,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-[#073D55] hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              {isAr ? 'إلغاء' : 'Cancel'}
+              {t('inviteVisitModal.cancel')}
             </button>
             <button
               type="submit"
@@ -224,7 +220,7 @@ export const InviteVisitModal: React.FC<InviteVisitModalProps> = ({
               className="px-5 py-2.5 rounded-xl bg-[#073D55] text-white hover:bg-[#0A5676] disabled:opacity-50 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">send</span>
-              <span>{isAr ? 'إرسال الدعوة ومنح التصريح' : 'Send Invitation & Grant Pass'}</span>
+              <span>{t('inviteVisitModal.sendInvitationGrantPass')}</span>
             </button>
           </div>
         </form>

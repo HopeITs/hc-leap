@@ -152,7 +152,7 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 };
 
 export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configuredQuotes}) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
 
   // Shuffled on initial mount
@@ -212,7 +212,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
               <span aria-hidden="true" className="material-symbols-outlined text-base">format_quote</span>
             </span>
             <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#3AA5AF] font-['Cinzel']">
-              {isAr ? 'تأملات وكلمات قيادية' : 'Leadership Reflections'}
+              {t('quotesSlider.leadershipReflections')}
             </h2>
           </div>
 
@@ -269,7 +269,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
             <button
               onClick={handlePrev}
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#3AA5AF] hover:text-[#073D55] text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 active:scale-95"
-              aria-label="Previous quote"
+              aria-label={t('quotesSlider.previousQuote')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">chevron_left</span>
             </button>
@@ -277,7 +277,7 @@ export const QuotesSlider: React.FC<{quotes?:QuoteItem[]}> = ({quotes:configured
             <button
               onClick={handleNext}
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#3AA5AF] hover:text-[#073D55] text-white flex items-center justify-center transition-all cursor-pointer border border-white/10 active:scale-95"
-              aria-label="Next quote"
+              aria-label={t('quotesSlider.nextQuote')}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">chevron_right</span>
             </button>

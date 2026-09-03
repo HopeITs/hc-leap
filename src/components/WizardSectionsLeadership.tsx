@@ -48,7 +48,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
   handleSpiritualChange,
   handleTeamPerformanceChange,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isAr = language === 'ar';
   return (
     <>
@@ -57,7 +57,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">workspace_premium</span>
-                5. Training and Certs
+                {t('wizardSectionsLeadership.5TrainingAndCerts')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 5%
@@ -90,19 +90,19 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div className="sm:col-span-2">
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Course Name
+                        {t('wizardSectionsLeadership.courseName')}
                       </label>
                       <input
                         type="text"
                         value={course.courseName}
                         onChange={(e) => handleCourseChange(course.id, 'courseName', e.target.value)}
-                        placeholder="e.g. Agile Project Leadership"
+                        placeholder={t('wizardSectionsLeadership.eGAgileProjectLeadership')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Organizing Entity
+                        {t('wizardSectionsLeadership.organizingEntity')}
                       </label>
                       <input
                         type="text"
@@ -134,7 +134,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
-                <span>+ Add Training Course / Certificate</span>
+                <span>{t('wizardSectionsLeadership.addTrainingCourseCertificate')}</span>
               </button>
             </div>
           </div>
@@ -148,7 +148,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">groups</span>
-                6. Leadership Roles
+                {t('wizardSectionsLeadership.6LeadershipRoles')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 5%
@@ -166,7 +166,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                       <span className="w-5 h-5 rounded-full bg-[#3AA5AF] text-[#073D55] text-[10px] font-extrabold flex items-center justify-center">
                         {idx + 1}
                       </span>
-                      Leadership Role Record
+                      {t('wizardSectionsLeadership.leadershipRoleRecord')}
                     </span>
                     <button
                       type="button"
@@ -181,13 +181,13 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Leadership Role / Position
+                        {t('wizardSectionsLeadership.leadershipRolePosition')}
                       </label>
                       <input
                         type="text"
                         value={exp.title}
                         onChange={(e) => handleLeadershipChange(exp.id, 'title', e.target.value)}
-                        placeholder="e.g. Youth Initiative Coordinator"
+                        placeholder={t('wizardSectionsLeadership.eGYouthInitiativeCoordinator')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
@@ -205,13 +205,13 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                     </div>
                     <div className="sm:col-span-3">
                       <label className="block text-[11px] font-bold text-[#073D55] uppercase mb-1">
-                        Role Description & Impact
+                        {t('wizardSectionsLeadership.roleDescriptionImpact')}
                       </label>
                       <textarea
                         rows={2}
                         value={exp.description}
                         onChange={(e) => handleLeadershipChange(exp.id, 'description', e.target.value)}
-                        placeholder="Description of duties, team size, and community outcomes..."
+                        placeholder={t('wizardSectionsLeadership.descriptionOfDutiesTeamSizeAnd')}
                         className="w-full p-2 bg-white border border-[#073D55]/20 rounded-lg text-xs font-semibold"
                       />
                     </div>
@@ -225,7 +225,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                 className="w-full py-2.5 border-2 border-dashed border-[#3AA5AF]/40 hover:border-[#3AA5AF] hover:bg-[#E6F4F6] text-[#073D55] rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">add_circle</span>
-                <span>+ Add Leadership Role Entry</span>
+                <span>{t('wizardSectionsLeadership.addLeadershipRoleEntry')}</span>
               </button>
             </div>
           </div>
@@ -239,7 +239,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">badge</span>
-                7. Personal Identity
+                {t('wizardSectionsLeadership.7PersonalIdentity')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 15%
@@ -250,17 +250,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Who Am I */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Who Am I (Definition of Myself & Core Traits)
+                  {t('wizardSectionsLeadership.whoAmIDefinitionOfMyself')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  My definition of myself and the core traits I possess as a leader.
+                  {t('wizardSectionsLeadership.myDefinitionOfMyselfAndThe')}
                 </p>
                 <textarea
                   name="whoAmI"
                   rows={3}
                   value={formData.personalIdentity?.whoAmI || formData.personalReflection?.whoAmI || ''}
                   onChange={handleIdentityChange}
-                  placeholder="I am a resilient and driven servant leader who believes in..."
+                  placeholder={t('wizardSectionsLeadership.iAmAResilientAndDriven')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -268,17 +268,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Current Area of Leadership */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Current Area of Leadership
+                  {t('wizardSectionsLeadership.currentAreaOfLeadership')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The current leadership or service roles and responsibilities I hold.
+                  {t('wizardSectionsLeadership.theCurrentLeadershipOrServiceRoles')}
                 </p>
                 <textarea
                   name="currentAreaOfLeadership"
                   rows={2}
                   value={formData.personalIdentity?.currentAreaOfLeadership || formData.personalReflection?.currentAreaOfLeadership || ''}
                   onChange={handleIdentityChange}
-                  placeholder="e.g. Leading youth operations, directing community restoration workshops..."
+                  placeholder={t('wizardSectionsLeadership.eGLeadingYouthOperationsDirecting')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -286,17 +286,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Leadership Evolution */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Leadership Evolution
+                  {t('wizardSectionsLeadership.leadershipEvolution')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  How did I view leadership previously? And how has my understanding evolved through training and practice?
+                  {t('wizardSectionsLeadership.howDidIViewLeadershipPreviously')}
                 </p>
                 <textarea
                   name="leadershipEvolution"
                   rows={3}
                   value={formData.personalIdentity?.leadershipEvolution || formData.personalReflection?.leadershipEvolution || ''}
                   onChange={handleIdentityChange}
-                  placeholder="Previously I viewed leadership as authority; now I realize it is empowering others and serving..."
+                  placeholder={t('wizardSectionsLeadership.previouslyIViewedLeadershipAsAuthority')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -305,7 +305,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                    Personal Values Test Results
+                    {t('wizardSectionsLeadership.personalValuesTestResults')}
                   </label>
                   <textarea
                     name="personalValuesTest"
@@ -319,14 +319,14 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
 
                 <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                    Personal Values Cross-Referenced
+                    {t('wizardSectionsLeadership.personalValuesCrossReferenced')}
                   </label>
                   <textarea
                     name="personalValuesCrossReferenced"
                     rows={2}
                     value={formData.personalIdentity?.personalValuesCrossReferenced || formData.personalReflection?.personalValuesCrossReferenced || ''}
                     onChange={handleIdentityChange}
-                    placeholder="e.g. Service, Authentic Humility, Continuous Growth"
+                    placeholder={t('wizardSectionsLeadership.eGServiceAuthenticHumilityContinuous')}
                     className="w-full p-2.5 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                   />
                 </div>
@@ -335,17 +335,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Distinguishing Traits */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Distinguishing Leadership Traits
+                  {t('wizardSectionsLeadership.distinguishingLeadershipTraits')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The leadership traits I discovered during the training.
+                  {t('wizardSectionsLeadership.theLeadershipTraitsIDiscoveredDuring')}
                 </p>
                 <textarea
                   name="distinguishingTraits"
                   rows={2}
                   value={formData.personalIdentity?.distinguishingTraits || formData.personalReflection?.distinguishingTraits || ''}
                   onChange={handleIdentityChange}
-                  placeholder="e.g. Calm under pressure, structured problem solver, empathetic active listener..."
+                  placeholder={t('wizardSectionsLeadership.eGCalmUnderPressureStructured')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -361,7 +361,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">auto_awesome</span>
-                8. Spiritual Growth
+                {t('wizardSectionsLeadership.8SpiritualGrowth')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 15%
@@ -372,10 +372,10 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Spiritual Gifts */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Spiritual Gifts
+                  {t('wizardSectionsLeadership.spiritualGifts')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The gifts I believe God has granted me to serve others and build the church and community.
+                  {t('wizardSectionsLeadership.theGiftsIBelieveGodHas')}
                 </p>
                 <textarea
                   name="spiritualGifts"
@@ -390,17 +390,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Spiritual Mission (SHAPE) */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Spiritual Mission (SHAPE Training)
+                  {t('wizardSectionsLeadership.spiritualMissionShapeTraining')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The spiritual mission I was able to define after completing the SHAPE training.
+                  {t('wizardSectionsLeadership.theSpiritualMissionIWasAble')}
                 </p>
                 <textarea
                   name="spiritualMission"
                   rows={3}
                   value={formData.spiritualGrowth?.spiritualMission || ''}
                   onChange={handleSpiritualChange}
-                  placeholder="e.g. To cultivate servant leadership in youth through authentic mentorship..."
+                  placeholder={t('wizardSectionsLeadership.eGToCultivateServantLeadership')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -408,17 +408,17 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Christian Leader Studied */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Christian Leader Studied & Key Takeaways
+                  {t('wizardSectionsLeadership.christianLeaderStudiedKeyTakeaways')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The name of the figure I studied and what they added to my perspective and life.
+                  {t('wizardSectionsLeadership.theNameOfTheFigureI')}
                 </p>
                 <textarea
                   name="christianLeaderStudied"
                   rows={3}
                   value={formData.spiritualGrowth?.christianLeaderStudied || ''}
                   onChange={handleSpiritualChange}
-                  placeholder="e.g. Nehemiah — Strategic vision, prayerful endurance, and practical community restoration..."
+                  placeholder={t('wizardSectionsLeadership.eGNehemiahStrategicVisionPrayerful')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
@@ -426,24 +426,24 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
               {/* Spiritual Growth Map Image Upload */}
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-3">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  Spiritual Growth Map (Image Attachment)
+                  {t('wizardSectionsLeadership.spiritualGrowthMapImageAttachment')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  Visual roadmap illustration of personal spiritual milestones and growth steps.
+                  {t('wizardSectionsLeadership.visualRoadmapIllustrationOfPersonalSpiritual')}
                 </p>
 
                 {formData.spiritualGrowth?.spiritualGrowthMapUrl ? (
                   <div className="flex items-center gap-4 p-3 bg-white rounded-lg border border-[#073D55]/15">
                     <img
                       src={formData.spiritualGrowth.spiritualGrowthMapUrl}
-                      alt="Growth Map"
+                      alt={t('wizardSectionsLeadership.growthMap')}
                       className="w-16 h-16 object-cover rounded-lg border"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-[#073D55] truncate">
                         {formData.spiritualGrowth.spiritualGrowthMapName || 'Growth_Map_Image.jpg'}
                       </p>
-                      <p className="text-[10px] text-emerald-600 font-bold">Image Attached</p>
+                      <p className="text-[10px] text-emerald-600 font-bold">{t('wizardSectionsLeadership.imageAttached')}</p>
                     </div>
                     <button
                       type="button"
@@ -456,7 +456,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
                 ) : (
                   <label className="cursor-pointer flex items-center justify-center gap-2 p-3 bg-white border border-dashed border-[#3AA5AF] rounded-lg text-xs font-bold text-[#073D55] hover:bg-[#E6F4F6]">
                     <span aria-hidden="true" className="material-symbols-outlined text-base text-[#3AA5AF]">upload</span>
-                    <span>Upload Spiritual Growth Map Image</span>
+                    <span>{t('wizardSectionsLeadership.uploadSpiritualGrowthMapImage')}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -478,7 +478,7 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#073D55]/10 mb-6">
               <h2 className="text-xs font-bold font-['Cinzel'] text-[#3AA5AF] uppercase tracking-widest flex items-center gap-2">
                 <span aria-hidden="true" className="material-symbols-outlined text-base">diversity_3</span>
-                9. Team Performance
+                {t('wizardSectionsLeadership.9TeamPerformance')}
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#3AA5AF]/15 text-[#073D55] border border-[#3AA5AF]/40 font-mono">
                 Weight: 15%
@@ -488,51 +488,51 @@ export const WizardSectionsLeadership: React.FC<WizardSectionsLeadershipProps> =
             <div className="space-y-5">
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  The Initiative I am Working On
+                  {t('wizardSectionsLeadership.theInitiativeIAmWorkingOn')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The name of the initiative and a clear description of its community objectives.
+                  {t('wizardSectionsLeadership.theNameOfTheInitiativeAnd')}
                 </p>
                 <textarea
                   name="initiativeNameAndDescription"
                   rows={3}
                   value={formData.teamPerformance?.initiativeNameAndDescription || ''}
                   onChange={handleTeamPerformanceChange}
-                  placeholder="e.g. Aleppo Community Youth Restoration Guild — Project engaging youth volunteers..."
+                  placeholder={t('wizardSectionsLeadership.eGAleppoCommunityYouthRestoration')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
 
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  My Role in this Initiative
+                  {t('wizardSectionsLeadership.myRoleInThisInitiative')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  The specific role and functional duties I undertake within the initiative.
+                  {t('wizardSectionsLeadership.theSpecificRoleAndFunctionalDuties')}
                 </p>
                 <textarea
                   name="roleInInitiative"
                   rows={2}
                   value={formData.teamPerformance?.roleInInitiative || ''}
                   onChange={handleTeamPerformanceChange}
-                  placeholder="e.g. Initiative Lead & Operations Director — Coordinating site logistics..."
+                  placeholder={t('wizardSectionsLeadership.eGInitiativeLeadOperationsDirector')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>
 
               <div className="bg-[#F4FAFC] p-4 rounded-xl border border-[#073D55]/15 space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#073D55]">
-                  What this Initiative Added to Me Personally
+                  {t('wizardSectionsLeadership.whatThisInitiativeAddedToMe')}
                 </label>
                 <p className="text-[11px] text-[#778C8E] font-medium">
-                  Reflect on the personal growth, team lessons, and impact this initiative provided.
+                  {t('wizardSectionsLeadership.reflectOnThePersonalGrowthTeam')}
                 </p>
                 <textarea
                   name="personalImpactAdded"
                   rows={3}
                   value={formData.teamPerformance?.personalImpactAdded || ''}
                   onChange={handleTeamPerformanceChange}
-                  placeholder="e.g. Strengthened my ability to lead interdisciplinary teams and negotiate community consensus..."
+                  placeholder={t('wizardSectionsLeadership.eGStrengthenedMyAbilityTo')}
                   className="w-full p-3 bg-white border border-[#073D55]/20 rounded-lg text-xs text-[#073D55] font-semibold focus:outline-none focus:border-[#3AA5AF] mt-1"
                 />
               </div>

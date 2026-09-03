@@ -1,6 +1,6 @@
 import { test, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { installDom } from './helpers/dom';
+import { installDom, preloadTranslations } from './helpers/dom';
 import { DEFAULT_SITE_SETTINGS } from '../src/data/defaultSettings';
 
 let teardown: () => void;
@@ -11,6 +11,7 @@ let LanguageProvider: typeof import('../src/context/LanguageContext')['LanguageP
 let AdminContentPanel: typeof import('../src/components/AdminContentPanel')['AdminContentPanel'];
 
 before(async () => {
+  await preloadTranslations();
   teardown = installDom();
   React = await import('react');
   ({ render, cleanup } = await import('@testing-library/react'));
@@ -62,6 +63,9 @@ for (const [tab, expected] of [
   ['quotes', /quote/i],
 ] as const) {
   test(`the ${tab} sub-tab renders`, () => {
+    // The panel's copy is translated now, and the app starts in Arabic — so pick the
+    // language the expectation below is written in. A separate test covers Arabic.
+    localStorage.setItem('leap_language', 'en');
     const { container } = render(panel(tab));
     const text = container.textContent ?? '';
     assert.ok(text.trim().length > 0, `${tab} rendered nothing`);
