@@ -29,6 +29,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@vercel/blob": "^2.8.0",
     "canvas-confetti": "^1.9.4",
     "chess.js": "^1.4.0",
     "compression": "^1.8.1",

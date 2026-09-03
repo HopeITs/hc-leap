@@ -39,15 +39,40 @@ const SESSION_SETUP = [
   'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED',
 ];
 
-export function poolOptions(url: string) {
+/**
+ * The certificate authority to verify a remote database's TLS certificate against.
+ *
+ * Every managed MySQL host worth using presents a certificate signed by its own CA
+ * rather than a public one, so verification against the system trust store fails and
+ * the connection is refused. The two ways out of that are to supply the CA or to turn
+ * verification off; only one of them is still TLS. `rejectUnauthorized` therefore stays
+ * true and the CA is configuration.
+ *
+ * Accepts the PEM directly or base64-encoded, because environment-variable editors in
+ * hosting dashboards routinely mangle the newlines in a pasted certificate and the
+ * failure that produces is opaque.
+ */
+export function resolveDatabaseCa(raw: string | undefined): string | undefined {
+  const value = (raw ?? '').trim();
+  if (!value) return undefined;
+  if (value.includes('-----BEGIN')) return value;
+  const decoded = Buffer.from(value, 'base64').toString('utf8');
+  if (!decoded.includes('-----BEGIN')) {
+    throw new Error('DATABASE_CA_CERT must be a PEM certificate, either raw or base64-encoded.');
+  }
+  return decoded;
+}
+
+export function poolOptions(url: string, env: NodeJS.ProcessEnv = process.env) {
   const parsed = new URL(url);
   const loopback = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
+  const ca = resolveDatabaseCa(env.DATABASE_CA_CERT);
   return {
     uri: url,
     // Every query acquires its own connection, so pool pressure tracks request rate
     // rather than concurrent user count. 16 suits a single host; raise it with the
     // database server's own max_connections in mind, not just the app's load.
-    connectionLimit: Math.min(64, Math.max(4, Number(process.env.DATABASE_POOL_SIZE ?? 16))),
+    connectionLimit: Math.min(64, Math.max(4, Number(env.DATABASE_POOL_SIZE ?? 16))),
     connectTimeout: 5000,
     waitForConnections: true,
     // Widening the parser to multiple statements would turn any injection into a
@@ -65,7 +90,7 @@ export function poolOptions(url: string) {
       }
       return next();
     },
-    ...(loopback ? {} : { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
+    ...(loopback ? {} : { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true, ...(ca ? { ca } : {}) } }),
   };
 }
 

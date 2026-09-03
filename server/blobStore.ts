@@ -84,3 +84,78 @@ export function createBlobStore(storageDir: string): BlobStore {
     },
   };
 }
+
+/**
+ * The same contract as `createBlobStore`, backed by Vercel Blob.
+ *
+ * Serverless functions have no persistent disk — only an ephemeral `/tmp` that is not
+ * shared between invocations — so the disk store above cannot be used on Vercel without
+ * silently losing every photo and PDF the moment a function is recycled. This adapter
+ * exists so the deployment target is an environment variable rather than a rewrite.
+ *
+ * Blobs are written `access: 'private'`. That is not a detail: attachments are
+ * authorization-gated by `GET /api/program/attachments/:id`, which checks ownership or
+ * city administration before streaming the bytes. A public blob URL would answer to
+ * anyone holding it and route around that check entirely, so the store keeps the bytes
+ * behind the API's own authorization exactly as the disk store does.
+ *
+ * The SDK is imported dynamically so a deployment that does not use it — every local run
+ * and the long-lived server deployment — never loads it at all.
+ */
+export function createVercelBlobStore(token?: string): BlobStore {
+  const client = () => import('@vercel/blob');
+  // Vercel Blob addresses objects by pathname. Reject anything that could climb out of
+  // the prefix for the same reason `safeJoin` does: these strings travel through the
+  // database and come back as untrusted input.
+  const pathFor = (storagePath: string): string => {
+    if (typeof storagePath !== 'string' || !storagePath || storagePath.startsWith('/') ||
+      storagePath.split('/').some(segment => segment === '..' || segment === '.')) {
+      throw new Error('Invalid blob path.');
+    }
+    return storagePath;
+  };
+  return {
+    async put(id, body) {
+      // Same sharding as the disk store, so a store migrated between the two keeps its
+      // layout and the recorded paths stay meaningful either way.
+      const shard = id.replace(/[^0-9a-f]/gi, '').slice(0, 2).toLowerCase().padEnd(2, '0');
+      const relative = `${shard}/${id}.bin`;
+      const { put } = await client();
+      await put(relative, body, {
+        access: 'private',
+        token,
+        addRandomSuffix: false,
+        // The disk store overwrites; a replaced profile photo re-puts under the same id.
+        allowOverwrite: true,
+        contentType: 'application/octet-stream',
+      });
+      return relative;
+    },
+    async get(storagePath) {
+      const { get } = await client();
+      const result = await get(pathFor(storagePath), { access: 'private', token });
+      if (!result || result.statusCode !== 200) throw new Error('Blob not found.');
+      return Buffer.from(await new Response(result.stream).arrayBuffer());
+    },
+    async remove(storagePath) {
+      const { del } = await client();
+      // Removing something already gone is not an error, matching the disk store.
+      await del(pathFor(storagePath), { token }).catch(() => {});
+    },
+  };
+}
+
+/**
+ * Picks the blob store this deployment should use.
+ *
+ * `BLOB_READ_WRITE_TOKEN` is injected by Vercel when a Blob store is attached to the
+ * project, so its presence is the signal that there is no durable disk to write to.
+ * Everywhere else — local development, the test suite, a long-lived server — falls
+ * through to the disk store and its fail-closed `LEAP_STORAGE_DIR` validation, which is
+ * deliberately left untouched.
+ */
+export function resolveBlobStore(env: NodeJS.ProcessEnv = process.env): BlobStore {
+  const token = env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (token) return createVercelBlobStore(token);
+  return createBlobStore(resolveStorageDir(env.LEAP_STORAGE_DIR));
+}

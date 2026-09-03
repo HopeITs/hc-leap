@@ -28,6 +28,7 @@
     "src",
     "server",
     "server.ts",
+    "api",
     "scripts/**/*.ts",
     "tests",
     "vite.config.ts"

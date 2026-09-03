@@ -1,0 +1,28 @@
+# Never upload local secrets. Vercel reads configuration from project environment
+# variables; a .env in the deployment would silently win over them for anything read
+# through dotenv, which is how a staging build ends up talking to a local database.
+.env
+.env.*
+!.env.example
+
+# Build outputs are produced by the build command, not uploaded.
+dist/
+build/
+node_modules/
+
+# Not part of the running application.
+tests/
+audit/
+docs/
+deploy/
+.github/
+.claude/
+.superpowers/
+.data/
+.font-cache/
+coverage/
+*.log
+
+# Apache configuration for the XAMPP checkout. Meaningless on Vercel and misleading
+# to anyone reading the deployment.
+.htaccess

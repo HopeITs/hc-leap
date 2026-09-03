@@ -13,6 +13,21 @@ import type {CalendarEvent, InitiativeItem, ProfileVisitPass, SiteSettings, Visi
 import {findSession} from './accounts';
 import {citySchema, HttpError, requestToken} from './security';
 
+/**
+ * Largest PDF this deployment accepts, in bytes.
+ *
+ * 5 MB everywhere by default, which is what the upload was written and tested against.
+ * It is configurable because a serverless host can impose a lower ceiling of its own —
+ * Vercel rejects a request body over 4.5 MB at the platform edge, before any of this
+ * code runs. Left at 5 MB there, a participant uploading a 4.8 MB scan would get an
+ * opaque platform error with no explanation and no way to act on it. Set below the
+ * platform limit, the refusal comes from here instead and says what is wrong.
+ */
+const MAX_ATTACHMENT_BYTES = Math.min(
+  5 * 1024 * 1024,
+  Math.max(256 * 1024, Number(process.env.MAX_ATTACHMENT_BYTES ?? 5 * 1024 * 1024)),
+);
+
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
@@ -120,7 +135,52 @@ function presentResult(row:ChessRoomRow){
 function chessTimeMs(value:'none'|'1m'|'3m'|'5m'|'10m'){return value==='none'?null:{'1m':60_000,'3m':180_000,'5m':300_000,'10m':600_000}[value];}
 function chessOutcome(game:Chess):{winner:'w'|'b'|'draw';reason:string}|null{if(!game.isGameOver())return null;if(game.isCheckmate())return{winner:game.turn()==='w'?'b':'w',reason:'checkmate'};if(game.isStalemate())return{winner:'draw',reason:'stalemate'};if(game.isThreefoldRepetition())return{winner:'draw',reason:'threefold_repetition'};if(game.isInsufficientMaterial())return{winner:'draw',reason:'insufficient_material'};return{winner:'draw',reason:'fifty_move_rule'};}
 
-export function programRoutes(db:Database,production:boolean,storage:BlobStore,stream:ChessStream=createChessStream()){
+/**
+ * Completes every game whose clock ran out while nobody was looking.
+ *
+ * Lifted out of `programRoutes` so it has two callers with one body. A long-lived server
+ * runs it on a 5-second timer; a serverless deployment has no timer that survives between
+ * requests and calls it from a scheduled request instead. The predicate is re-checked
+ * inside the UPDATE, so two callers racing cannot both complete the same room.
+ *
+ * `onCompleted` is how the timer variant pushes the finished board to anyone streaming
+ * it. A scheduled caller has no subscribers of its own and passes nothing.
+ */
+export async function sweepChessTimeouts(
+  db: Database,
+  onCompleted?: (roomId: string) => Promise<void>,
+): Promise<number> {
+  const due = await db.query<{id:string}>(`SELECT id FROM chess_rooms WHERE ${CHESS_TIMEOUT_PREDICATE}`);
+  let completed = 0;
+  for (const row of due.rows) {
+    await db.query(`UPDATE chess_rooms SET status='completed',winner=CASE turn WHEN 'w' THEN 'b' ELSE 'w' END,end_reason='timeout',revision=revision+1,updated_at=UTC_TIMESTAMP(3),completed_at=UTC_TIMESTAMP(3) WHERE id=? AND ${CHESS_TIMEOUT_PREDICATE}`,[row.id]);
+    completed++;
+    if (onCompleted) await onCompleted(row.id);
+  }
+  return completed;
+}
+
+/**
+ * Removes uploads that were never attached to a profile.
+ *
+ * A PDF is written to storage before the profile save that would bind it, so an abandoned
+ * upload leaves a row and a blob behind. Blobs go first: a row deleted before its blob
+ * would leave an orphan nothing can ever find again to reclaim.
+ *
+ * Lifted out of `programRoutes` for the same reason as the sweep above — one body, two
+ * schedulers.
+ */
+export async function sweepUnboundAttachments(db: Database, storage: BlobStore): Promise<number> {
+  const stale = await db.query<{id:string;storage_path:string|null}>(
+    'SELECT id,storage_path FROM attachments WHERE bound=FALSE AND created_at<UTC_TIMESTAMP(3) - INTERVAL 24 HOUR LIMIT 200');
+  if (!stale.rows.length) return 0;
+  for (const row of stale.rows) if (row.storage_path) await storage.remove(row.storage_path).catch(() => {});
+  const ids = inList(stale.rows.map(row => row.id));
+  await db.query(`DELETE FROM attachments WHERE bound=FALSE AND id IN ${ids.clause}`, ids.values);
+  return stale.rows.length;
+}
+
+export function programRoutes(db:Database,production:boolean,storage:BlobStore,stream:ChessStream=createChessStream(),options:{backgroundTasks?:boolean}={}){
   const router=express.Router();
 
   /** Pushes the current room state to everyone watching it. */
@@ -135,34 +195,17 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
   // The timeout sweep used to run inside every room read, which only worked because
   // clients polled. With clients holding a stream instead, nothing would ever notice an
   // expired clock, so it runs on its own timer and pushes the result.
-  const sweep=setInterval(()=>{void(async()=>{
-    try{
-      const due=await db.query<{id:string}>(`SELECT id FROM chess_rooms WHERE ${CHESS_TIMEOUT_PREDICATE}`);
-      for(const row of due.rows){
-        await db.query(`UPDATE chess_rooms SET status='completed',winner=CASE turn WHEN 'w' THEN 'b' ELSE 'w' END,end_reason='timeout',revision=revision+1,updated_at=UTC_TIMESTAMP(3),completed_at=UTC_TIMESTAMP(3) WHERE id=? AND ${CHESS_TIMEOUT_PREDICATE}`,[row.id]);
-        await publishRoom(row.id);
-      }
-    }catch(error){console.error('chess timeout sweep failed',{name:error instanceof Error?error.name:'UnknownError'});}
-  })();},5_000);
-  sweep.unref?.();
-  /**
-   * Removes uploads that were never attached to a profile.
-   *
-   * A PDF is written to disk before the profile save that would bind it, so an abandoned
-   * upload leaves a row and a file behind. Files go first: a row deleted before its blob
-   * would leave an orphan nothing can ever find again to reclaim.
-   */
-  const sweepUnboundAttachments=async()=>{
-    const stale=await db.query<{id:string;storage_path:string|null}>(
-      'SELECT id,storage_path FROM attachments WHERE bound=FALSE AND created_at<UTC_TIMESTAMP(3) - INTERVAL 24 HOUR LIMIT 200');
-    if(!stale.rows.length)return;
-    for(const row of stale.rows)if(row.storage_path)await storage.remove(row.storage_path).catch(()=>{});
-    const ids=inList(stale.rows.map(row=>row.id));
-    await db.query(`DELETE FROM attachments WHERE bound=FALSE AND id IN ${ids.clause}`,ids.values);
-  };
-  const attachmentSweep=setInterval(()=>{void sweepUnboundAttachments().catch(error=>
-    console.error('attachment sweep failed',{name:error instanceof Error?error.name:'UnknownError'}));},60*60*1000);
-  attachmentSweep.unref?.();
+  //
+  // `backgroundTasks: false` is for a serverless host, where a timer created during one
+  // request is frozen with the process the moment that request ends and will not fire.
+  // There the same body runs from a scheduled request instead — see sweepChessTimeouts.
+  const backgroundTasks = options.backgroundTasks !== false;
+  const sweep = backgroundTasks ? setInterval(()=>{void sweepChessTimeouts(db,publishRoom).catch(error=>
+    console.error('chess timeout sweep failed',{name:error instanceof Error?error.name:'UnknownError'}));},5_000) : undefined;
+  sweep?.unref?.();
+  const attachmentSweep = backgroundTasks ? setInterval(()=>{void sweepUnboundAttachments(db,storage).catch(error=>
+    console.error('attachment sweep failed',{name:error instanceof Error?error.name:'UnknownError'}));},60*60*1000) : undefined;
+  attachmentSweep?.unref?.();
 
   /**
    * Resolves attendee ids to display names.
@@ -255,13 +298,13 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
     }const id=randomUUID();const status=input.type==='invitation'?'approved':'pending';const expires=status==='approved'?durationDate(input.duration):null;await db.transaction(async tx=>{await tx.query(`INSERT INTO visit_passes(id,requester_id,target_id,pass_type,status,duration,message,approved_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=VALUES(id),pass_type=VALUES(pass_type),status=VALUES(status),duration=VALUES(duration),message=VALUES(message),requested_at=UTC_TIMESTAMP(3),approved_at=VALUES(approved_at),expires_at=VALUES(expires_at)`,[id,requester,target,input.type,status,input.duration,input.message,status==='approved'?new Date():null,expires]);await audit(tx,actor.profileId,`visit.${input.type}`,id);});res.status(201).json({success:true});}));
   router.patch('/visits/:id',run(async(req,res,actor)=>{const input=z.object({status:z.enum(['approved','rejected','revoked']),duration:durationSchema.optional()}).strict().parse(req.body);const result=await db.query<VisitRow>('SELECT * FROM visit_passes WHERE id=?',[req.params.id]);const pass=result.rows[0];if(!pass)throw new HttpError(404,'Visit pass not found.');if(input.status==='revoked'){if(actor.profileId!==pass.requester_id&&actor.profileId!==pass.target_id)throw new HttpError(403,'Cannot revoke this pass.');}else if(actor.profileId!==pass.target_id)throw new HttpError(403,'Only the profile owner can decide this request.');const duration=input.duration??pass.duration??'1_week';const expires=input.status==='approved'?durationDate(duration):null;await db.transaction(async tx=>{await tx.query('UPDATE visit_passes SET status=?,duration=?,approved_at=?,expires_at=? WHERE id=?',[input.status,duration,input.status==='approved'?new Date():null,expires,pass.id]);await audit(tx,actor.profileId,`visit.${input.status}`,pass.id);});res.json({success:true});}));
   router.post('/submissions',run(async(req,res,actor)=>{const input=submissionSchema.parse(req.body);const id=randomUUID();await db.transaction(async tx=>{await tx.query('INSERT INTO submissions(id,actor_id,kind,payload) VALUES(?,?,?,?)',[id,actor.profileId,input.kind,JSON.stringify(input)]);await audit(tx,actor.profileId,'submission.received',id);});res.status(202).json({receiptId:id,status:'received'});}));
-  router.post('/attachments',express.raw({type:'application/pdf',limit:'5mb'}),run(async(req,res,actor)=>{
+  router.post('/attachments',express.raw({type:'application/pdf',limit:MAX_ATTACHMENT_BYTES}),run(async(req,res,actor)=>{
     const kind=z.enum(['smart_goals','crystal_assessment']).parse(req.get('X-Leap-Attachment-Kind'));
     const ownerId=z.string().uuid().parse(req.get('X-Leap-Attachment-Owner')??actor.profileId);
     if(ownerId!==actor.profileId){const owner=await db.query<{city:string;is_owner:boolean}>('SELECT city,is_owner FROM accounts WHERE id=? AND status=?',[ownerId,'Approved']);const target=owner.rows[0];if(!target)throw new HttpError(404,'Profile owner not found.');if(target.is_owner||actor.role!=='master_admin'&&(actor.role!=='system_admin'||actor.city!==target.city))throw new HttpError(403,'You cannot upload attachments for this profile.');}
     let name='document.pdf';try{name=decodeURIComponent(req.get('X-Leap-Filename')??name);}catch{throw new HttpError(400,'Invalid file name.');}
     name=z.string().trim().min(1).max(160).refine(value=>value.toLowerCase().endsWith('.pdf'),'Use a PDF filename.').parse(name.replace(/[\u0000-\u001f\u007f]/g,''));
-    if(!Buffer.isBuffer(req.body)||req.body.length<5||req.body.length>5*1024*1024||req.body.subarray(0,5).toString('ascii')!=='%PDF-')throw new HttpError(400,'The file is not a valid PDF or exceeds 5 MB.');
+    if(!Buffer.isBuffer(req.body)||req.body.length<5||req.body.length>MAX_ATTACHMENT_BYTES||req.body.subarray(0,5).toString('ascii')!=='%PDF-')throw new HttpError(400,`The file is not a valid PDF or exceeds ${Math.floor(MAX_ATTACHMENT_BYTES/(1024*1024))} MB.`);
     const active=findActiveContent(req.body);
     if(active)throw new HttpError(400,`Active or embedded PDF content is not accepted (found /${active}).`);
     const id=randomUUID(),hash=createHash('sha256').update(req.body).digest('hex');

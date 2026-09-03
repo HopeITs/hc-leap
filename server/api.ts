@@ -14,7 +14,7 @@ import { programRoutes } from './program';
 import { localCluster, type Cluster } from './cluster';
 import { createChessStream, type ChessStream } from './chessStream';
 
-export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore; logger?: Logger; cluster?: Cluster; chessStream?: ChessStream }) {
+export function createApi(db: Database, options: { production: boolean; origin: string; storage: BlobStore; logger?: Logger; cluster?: Cluster; chessStream?: ChessStream; backgroundTasks?: boolean }) {
   const api = express.Router();
   // Rate limits are shared state. With the in-process default every ceiling is silently
   // multiplied by the number of instances behind the balancer, and a restart forgets
@@ -115,7 +115,7 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   api.use('/profiles', rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: 'draft-8', legacyHeaders: false,
     store: cluster.rateLimitStore('profiles'),
     message: { error: 'Too many profile requests. Please retry shortly.' } }), profileRoutes(db, options.production, options.storage));
-  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,store:cluster.rateLimitStore('program'),message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage, options.chessStream ?? createChessStream(cluster.shared ? cluster : undefined)));
+  api.use('/program',rateLimit({windowMs:60_000,limit:120,standardHeaders:'draft-8',legacyHeaders:false,store:cluster.rateLimitStore('program'),message:{error:'Too many program requests. Please retry shortly.'}}),programRoutes(db, options.production, options.storage, options.chessStream ?? createChessStream(cluster.shared ? cluster : undefined), {backgroundTasks: options.backgroundTasks}));
   api.use((_req, _res, next) => next(new HttpError(404, 'API endpoint not found.')));
   api.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
     const requestId = req.requestId;
