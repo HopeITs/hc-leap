@@ -143,3 +143,85 @@ test('the modal renders in Arabic with the document in RTL', () => {
   assert.equal(document.documentElement.getAttribute('dir'), 'rtl');
   assert.ok((container.textContent ?? '').trim().length > 0);
 });
+
+/**
+ * Account recovery, from the participant's side (finding L-02).
+ *
+ * There was no recovery path at all. An administrator can now issue a token, but a token
+ * nobody can redeem is the same failure as the visit-pass subsystem: a working server
+ * behind an interface that never reaches it. These tests cover the form the participant
+ * actually meets.
+ */
+test('the sign-in form offers a way out for somebody who cannot sign in', () => {
+  inEnglish();
+  const { container } = render(modal());
+  const trigger = Array.from(container.querySelectorAll('button'))
+    .find(button => /forgot|recover/i.test(button.textContent ?? ''));
+  assert(trigger, 'a participant who has forgotten their password must be offered something');
+});
+
+test('the recovery form asks for the token and a new password, both labelled', async () => {
+  inEnglish();
+  const { container } = render(modal());
+  const trigger = Array.from(container.querySelectorAll('button'))
+    .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
+  await act(async () => { trigger.click(); });
+
+  const token = container.querySelector('#reset-token') as HTMLInputElement | null;
+  const password = container.querySelector('#reset-password') as HTMLInputElement | null;
+  assert(token, 'there must be a field for the token the administrator handed over');
+  assert(password, 'there must be a field for the new password');
+  assert(container.querySelector('label[for="reset-token"]'), 'the token field needs a label');
+  assert(container.querySelector('label[for="reset-password"]'), 'the password field needs a label');
+});
+
+test('the recovery form states the password rule before enforcing it', async () => {
+  inEnglish();
+  const { container } = render(modal());
+  const trigger = Array.from(container.querySelectorAll('button'))
+    .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
+  await act(async () => { trigger.click(); });
+
+  assert.match(container.textContent ?? '', /15/,
+    'the fifteen-character minimum was already invisible once at registration; recovery must not repeat it');
+  const password = container.querySelector('#reset-password') as HTMLInputElement;
+  assert.equal(password.getAttribute('minLength'), '15');
+});
+
+test('a rejected token is reported rather than failing silently', async () => {
+  inEnglish();
+  const restore = stubApi(() => ({ status: 400, body: { error: 'This reset link is not valid. Ask an administrator for a new one.' } }));
+  try {
+    const { container } = render(modal());
+    const trigger = Array.from(container.querySelectorAll('button'))
+      .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
+    await act(async () => { trigger.click(); });
+
+    setValue(container.querySelector('#reset-token') as HTMLElement, 'a'.repeat(64));
+    setValue(container.querySelector('#reset-password') as HTMLElement, 'A brand new long password 2026!');
+    const form = container.querySelector('form')!;
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+
+    assert.match(container.textContent ?? '', /not valid/i,
+      'a participant staring at an unchanged form has no idea whether it worked');
+  } finally { restore(); }
+});
+
+test('a successful reset tells the participant to sign in with the new password', async () => {
+  inEnglish();
+  const restore = stubApi(() => ({ status: 200, body: { success: true } }));
+  try {
+    const { container } = render(modal());
+    const trigger = Array.from(container.querySelectorAll('button'))
+      .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
+    await act(async () => { trigger.click(); });
+
+    setValue(container.querySelector('#reset-token') as HTMLElement, 'a'.repeat(64));
+    setValue(container.querySelector('#reset-password') as HTMLElement, 'A brand new long password 2026!');
+    const form = container.querySelector('form')!;
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+
+    assert.match(container.textContent ?? '', /sign in/i,
+      'the reset issues no session, so the next step has to be stated');
+  } finally { restore(); }
+});

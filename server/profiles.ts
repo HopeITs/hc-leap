@@ -9,6 +9,8 @@ import { findSession, type AccountRow } from './accounts';
 import { HttpError, isManager, requestToken, citySchema } from './security';
 import { calculateProfileCompleteness } from '../src/utils/completeness';
 import { profileChangesSchema } from './profileSchema';
+import { createSummaryCache } from './directorySummary';
+import { issueResetToken, RESET_TOKEN_TTL_MINUTES } from './passwordReset';
 import { clearPhoto, isEmbeddedPhoto, photoUrl, readPhoto, storePhoto } from './photoStorage';
 // Re-exported from its new home so existing importers keep working.
 export { decodePhoto } from './photoStorage';
@@ -48,7 +50,70 @@ function photoReference(profile: { id: string; photo?: string }, sha256?: string
   return isEmbeddedPhoto(photo) ? `/api/profiles/${profile.id}/photo` : photo;
 }
 
-function present(row: ProfileRow, actor: AuthSession): LeaderProfile & { revision: number } {
+/**
+ * Reads the set of profile ids this actor currently holds an approved visit pass on.
+ *
+ * Expiry is evaluated in SQL rather than after the fact, so a pass that is still marked
+ * `approved` but has run out grants nothing — the browser's clock never gets a vote.
+ * Constrained to the ids actually being presented, so the directory pays for one small
+ * lookup per page rather than for every pass the actor has ever been granted.
+ */
+async function loadVisitGrants(db: Database, actorId: string, targetIds: readonly string[]): Promise<Set<string>> {
+  if (!targetIds.length) return new Set();
+  const targets = inList(targetIds);
+  const { rows } = await db.query<{ target_id: string }>(
+    `SELECT target_id FROM visit_passes
+     WHERE requester_id = ? AND status = 'approved'
+       AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP(3))
+       AND target_id IN ${targets.clause}`,
+    [actorId, ...targets.values]);
+  return new Set(rows.map(row => row.target_id));
+}
+
+/**
+ * The record a holder of an approved visit pass receives.
+ *
+ * A pass is consent to read someone's leadership story, not their contact file: the gate
+ * calls the target a "Protected Profile" and asks for access to it, and a participant
+ * approving that request is not handing over their national id and home address. So the
+ * professional and formation content opens and everything identifying or confidential
+ * stays shut, including the closed reflection, the leadership evaluation, performance
+ * metrics and assessments.
+ *
+ * Built as an explicit allowlist for the same reason the directory record is: the
+ * alternative — a full record with a delete list — leaks every field somebody forgets to
+ * add to that list, and this projection has to hold as the profile schema grows.
+ */
+function visitorRecord(profile: LeaderProfile & { revision: number }): LeaderProfile & { revision: number } {
+  return {
+    // Identity the directory already shows.
+    id: profile.id, name: profile.name, surname: profile.surname, fullName: profile.fullName,
+    city: profile.city, photo: profile.photo, role: profile.role, status: profile.status,
+    group: profile.group, gender: profile.gender, revision: profile.revision,
+    completionPercentage: profile.completionPercentage,
+    createdAt: profile.createdAt, updatedAt: profile.updatedAt,
+
+    // What the pass exists to unlock.
+    executiveBiography: profile.executiveBiography,
+    leadershipQuote: profile.leadershipQuote,
+    leadershipRoleModel: profile.leadershipRoleModel,
+    leadershipPhilosophy: profile.leadershipPhilosophy,
+    education: profile.education,
+    trainingCourses: profile.trainingCourses,
+    workExperiences: profile.workExperiences,
+    leadershipExperiences: profile.leadershipExperiences,
+    personalIdentity: profile.personalIdentity,
+    spiritualGrowth: profile.spiritualGrowth,
+    churchOrMinistry: profile.churchOrMinistry,
+
+    // Contact and identity fields are answered as empty rather than omitted, so a client
+    // rendering them shows a blank field instead of crashing on an absent one.
+    fatherName: '', motherName: '', birthLocation: '', birthDate: '',
+    address: '', email: '', nationalId: '', mobileWhatsapp: '',
+  };
+}
+
+function present(row: ProfileRow, actor: AuthSession, grants: ReadonlySet<string> = new Set()): LeaderProfile & { revision: number } {
   const profile = { ...row.data, role: row.role, status: row.status, city: row.city, revision: row.revision };
   profile.photo = photoReference(profile, row.photo_sha256);
   if (isManager(actor, profile.city)) return profile;
@@ -62,6 +127,10 @@ function present(row: ProfileRow, actor: AuthSession): LeaderProfile & { revisio
       personalReflection: { ...profile.personalReflection, personalReflectionNotes: undefined },
       privateAdminNotes: { trainersNotes: profile.privateAdminNotes?.trainersNotes } };
   }
+  // An approved, unexpired pass from this actor to this profile. Checked here rather
+  // than in the browser: finding L-01 was that the interface opened the gate on a pass
+  // the server had never been told about, so the visitor reached a page of blank fields.
+  if (actor.status === 'Approved' && grants.has(profile.id)) return visitorRecord(profile);
   // Directory records are an explicit allowlist, never a full record with a few hidden fields.
   return { id: profile.id, name: profile.name, surname: profile.surname, fullName: profile.fullName,
     city: profile.city, photo: profile.photo, role: profile.role, status: profile.status, group: profile.group,
@@ -86,8 +155,87 @@ function validateJson(value: unknown, depth = 0): void {
   }
 }
 
+export interface DirectorySummary {
+  statusCounts: { pending: number; approved: number; rejected: number };
+  roleCounts: Record<'master_admin' | 'system_admin' | 'leader' | 'trainer' | 'volunteer' | 'guest', number>;
+  cities: string[];
+  groups: string[];
+  groupCounts: Record<string, { pending: number; approved: number; rejected: number; total: number }>;
+}
+
+/**
+ * The programme-wide summary for one authorization scope.
+ *
+ * Scoped by authorization but deliberately not by the current page's filters, so the
+ * client can render truthful totals and complete filter options without downloading every
+ * profile document to count it. Extracted from the route so it can be handed to the cache
+ * as a plain thunk — see the note at the call site and server/directorySummary.ts.
+ */
+async function loadSummary(db: Database, scope: string, scopeValues: unknown[]): Promise<DirectorySummary> {
+  const [statuses, roles, cities, groups, groupStatuses] = await Promise.all([
+    db.query<{ status: string; n: number }>(
+      `SELECT a.status,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.status`, scopeValues),
+    db.query<{ role: string; n: number }>(
+      `SELECT a.role,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.role`, scopeValues),
+    db.query<{ city: string }>(
+      `SELECT DISTINCT a.city FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} ORDER BY a.city`, scopeValues),
+    db.query<{ group_name: string | null }>(
+      `SELECT DISTINCT p.group_name FROM profiles p JOIN accounts a ON a.id=p.id
+       WHERE ${scope} AND p.group_name IS NOT NULL AND p.group_name <> ''
+       ORDER BY p.group_name`, scopeValues),
+    // The administration dashboard charts participants per group by status. Counted here
+    // for the same reason as the totals above: computed from a page it described 24
+    // people while the tiles beside it described the whole programme, so the chart and
+    // the numbers next to it disagreed.
+    db.query<{ group_name: string | null; status: string; n: number }>(
+      `SELECT p.group_name,a.status,COUNT(*) AS n
+       FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope}
+       GROUP BY p.group_name,a.status`, scopeValues),
+  ]);
+
+  const statusCounts = Object.fromEntries(statuses.rows.map(entry => [entry.status, Number(entry.n)]));
+  const roleCounts = Object.fromEntries(roles.rows.map(entry => [entry.role, Number(entry.n)]));
+  // An absent or empty group is reported under a single 'Unassigned' key rather than
+  // being dropped, so the chart's rows add up to the programme total.
+  const groupCounts: DirectorySummary['groupCounts'] = {};
+  for (const entry of groupStatuses.rows) {
+    const key = (entry.group_name ?? '').trim() || 'Unassigned';
+    const bucket = groupCounts[key] ??= { pending: 0, approved: 0, rejected: 0, total: 0 };
+    const count = Number(entry.n);
+    if (entry.status === 'Pending Approval') bucket.pending += count;
+    else if (entry.status === 'Approved') bucket.approved += count;
+    else if (entry.status === 'Rejected') bucket.rejected += count;
+    bucket.total += count;
+  }
+
+  return {
+    statusCounts: {
+      pending: statusCounts['Pending Approval'] ?? 0,
+      approved: statusCounts.Approved ?? 0,
+      rejected: statusCounts.Rejected ?? 0,
+    },
+    roleCounts: {
+      master_admin: roleCounts.master_admin ?? 0,
+      system_admin: roleCounts.system_admin ?? 0,
+      leader: roleCounts.leader ?? 0,
+      trainer: roleCounts.trainer ?? 0,
+      volunteer: roleCounts.volunteer ?? 0,
+      guest: roleCounts.guest ?? 0,
+    },
+    cities: cities.rows.map(entry => entry.city),
+    groups: groups.rows.map(entry => entry.group_name).filter((value): value is string => Boolean(value)),
+    groupCounts,
+  };
+}
+
 export function profileRoutes(db: Database, production: boolean, storage: BlobStore) {
   const router = express.Router();
+  // Per-router, so each mounted API gets its own — which is what keeps the test suite's
+  // many short-lived servers from sharing counts with each other.
+  const summaryCache = createSummaryCache<DirectorySummary>();
+  const totalCache = createSummaryCache<number>();
+  /** Called by every route that changes something the directory counts. */
+  const invalidateSummaries = () => { summaryCache.invalidate(); totalCache.invalidate(); };
   const run = (fn: (req: express.Request, res: express.Response, actor: AuthSession) => Promise<unknown>) =>
     (req: express.Request, res: express.Response, next: express.NextFunction) => {
       void (async () => {
@@ -134,7 +282,9 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     if (query.roleGroup === 'admins') filters.push("a.role IN ('master_admin','system_admin')");
     if (query.roleGroup === 'volunteers') filters.push("a.role IN ('volunteer','guest')");
     if (query.group) {
-      filters.push("JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.group')) = ?");
+      // `p.group_name` is a stored generated column over the document (migration 0006),
+      // so this is an index lookup rather than a scan that parses every profile.
+      filters.push('p.group_name = ?');
       filterValues.push(query.group);
     }
     if (query.q) {
@@ -159,68 +309,36 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     // Summary data is scoped by authorization but deliberately not by the current page's
     // filters. The client can render truthful totals and complete filter options without
     // downloading every profile document just to count it.
-    const [total, statuses, roles, cities, groups, groupStatuses] = await Promise.all([
-      db.query<{ n: number }>(
-        `SELECT COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id = p.id WHERE ${where}`, whereValues),
-      db.query<{ status: string; n: number }>(
-        `SELECT a.status,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.status`, scopeValues),
-      db.query<{ role: string; n: number }>(
-        `SELECT a.role,COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} GROUP BY a.role`, scopeValues),
-      db.query<{ city: string }>(
-        `SELECT DISTINCT a.city FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope} ORDER BY a.city`, scopeValues),
-      db.query<{ group_name: string | null }>(
-        `SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.group')) AS group_name
-         FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope}
-         HAVING group_name IS NOT NULL AND group_name <> '' ORDER BY group_name`, scopeValues),
-      // The administration dashboard charts participants per group by status. Counted
-      // here for the same reason as the totals above: computed from a page it described
-      // 24 people while the tiles beside it described the whole programme, so the chart
-      // and the numbers next to it disagreed.
-      db.query<{ group_name: string | null; status: string; n: number }>(
-        `SELECT JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.group')) AS group_name,a.status,COUNT(*) AS n
-         FROM profiles p JOIN accounts a ON a.id=p.id WHERE ${scope}
-         GROUP BY group_name,a.status`, scopeValues),
+    //
+    // Both halves are cached (finding L-04). Every one of these describes something wider
+    // than the page — the matching total varies with the filters but not with the offset,
+    // and the rest vary with neither — yet all six were recomputed on every page turn, so
+    // paging a large roster re-counted the whole roster once per page. The keys carry the
+    // full authorization scope, because these are scoped answers and a key that lost that
+    // would serve one administrator another's numbers. See server/directorySummary.ts.
+    const scopeKey = JSON.stringify(scopeValues);
+    const [total, summary] = await Promise.all([
+      totalCache.resolve(JSON.stringify(whereValues), async () => {
+        const result = await db.query<{ n: number }>(
+          `SELECT COUNT(*) AS n FROM profiles p JOIN accounts a ON a.id = p.id WHERE ${where}`, whereValues);
+        return Number(result.rows[0]?.n ?? 0);
+      }),
+      summaryCache.resolve(scopeKey, () => loadSummary(db, scope, scopeValues)),
     ]);
 
-    const statusCounts = Object.fromEntries(statuses.rows.map(entry => [entry.status, Number(entry.n)]));
-    const roleCounts = Object.fromEntries(roles.rows.map(entry => [entry.role, Number(entry.n)]));
-    // An absent or empty group is reported under a single 'Unassigned' key rather than
-    // being dropped, so the chart's rows add up to the programme total.
-    const groupCounts: Record<string, { pending: number; approved: number; rejected: number; total: number }> = {};
-    for (const entry of groupStatuses.rows) {
-      const key = (entry.group_name ?? '').trim() || 'Unassigned';
-      const bucket = groupCounts[key] ??= { pending: 0, approved: 0, rejected: 0, total: 0 };
-      const count = Number(entry.n);
-      if (entry.status === 'Pending Approval') bucket.pending += count;
-      else if (entry.status === 'Approved') bucket.approved += count;
-      else if (entry.status === 'Rejected') bucket.rejected += count;
-      bucket.total += count;
-    }
+    // Loaded for the page's rows only. The roster and the profile view must agree about
+    // what a pass unlocks, or a leader sees a biography on one screen and a blank on the
+    // other for the same person.
+    const parsed = page.map(row => ({ ...row, data: parseJson<LeaderProfile>(row.data) }));
+    const grants = await loadVisitGrants(db, actor.profileId, parsed.map(row => row.data.id));
 
     res.json({
-      profiles: page.map(row => present({ ...row, data: parseJson(row.data) }, actor)),
+      profiles: parsed.map(row => present(row, actor, grants)),
       nextOffset: rows.length > query.limit ? query.offset + query.limit : null,
       offset: query.offset,
-      total: Number(total.rows[0]?.n ?? page.length),
+      total,
       limit: query.limit,
-      summary: {
-        statusCounts: {
-          pending: statusCounts['Pending Approval'] ?? 0,
-          approved: statusCounts.Approved ?? 0,
-          rejected: statusCounts.Rejected ?? 0,
-        },
-        roleCounts: {
-          master_admin: roleCounts.master_admin ?? 0,
-          system_admin: roleCounts.system_admin ?? 0,
-          leader: roleCounts.leader ?? 0,
-          trainer: roleCounts.trainer ?? 0,
-          volunteer: roleCounts.volunteer ?? 0,
-          guest: roleCounts.guest ?? 0,
-        },
-        cities: cities.rows.map(entry => entry.city),
-        groups: groups.rows.map(entry => entry.group_name).filter((value): value is string => Boolean(value)),
-        groupCounts,
-      },
+      summary,
     });
   }));
   router.get('/:id/photo', run(async (req, res, actor) => {
@@ -259,7 +377,8 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
     if (!row) throw new HttpError(404, 'Profile not found.');
     const own = actor.profileId === id;
     if (!own && actor.status !== 'Approved') throw new HttpError(403, 'Account approval is required.');
-    res.json({ profile: present({ ...row, data: parseJson(row.data) }, actor) });
+    const grants = own ? new Set<string>() : await loadVisitGrants(db, actor.profileId, [id]);
+    res.json({ profile: present({ ...row, data: parseJson(row.data) }, actor, grants) });
   }));
   router.patch('/:id', run(async (req, res, actor) => {
     const input = z.object({ revision: z.number().int().positive(), changes: z.record(z.string(), z.unknown()) }).strict().parse(req.body);
@@ -344,6 +463,8 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
       return present({ ...row, data, city: data.city, revision: row.revision + 1, photo_sha256: photoSha }, actor);
     });
     for (const storagePath of detachedPaths) await storage.remove(storagePath).catch(() => {});
+    // A save can move somebody between groups or cities, both of which the summary counts.
+    invalidateSummaries();
     res.json({ profile: updated });
   }));
   router.patch('/:id/approval', run(async (req, res, actor) => {
@@ -359,7 +480,39 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
       if (status === 'Rejected') await tx.query('DELETE FROM sessions WHERE account_id=?', [target.id]);
       await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES (?,?,?)", [actor.profileId,`account.${status.toLowerCase()}`,target.id]);
     });
+    // An administrator who approves somebody and still sees the old pending tally will
+    // approve them again, so this is invalidated rather than left to expire.
+    invalidateSummaries();
     res.json({ success: true });
+  }));
+  /**
+   * Issues a single-use recovery token for an account (finding L-02).
+   *
+   * Scoped exactly like approval: a city administrator may recover accounts in their own
+   * city, the programme owner is protected, and a city administrator may not recover a
+   * peer administrator. Recovery is a way into an account, so anything looser here would
+   * quietly undo the approval scoping next door.
+   *
+   * The token is in the response body and nowhere else — not the log, not the audit row.
+   * The audit records that a reset was issued, by whom, for whom; that is what an
+   * investigation needs, and the token itself would be a credential sitting in a table.
+   */
+  router.post('/:id/password-reset', run(async (req, res, actor) => {
+    const id = z.string().uuid().parse(req.params.id);
+    const issued = await db.transaction(async tx => {
+      const { rows } = await tx.query<AccountRow>('SELECT * FROM accounts WHERE id=? FOR UPDATE', [id]);
+      const target = rows[0];
+      if (!target) throw new HttpError(404, 'Account not found.');
+      if (!isManager(actor, target.city) || target.is_owner ||
+        (actor.role === 'system_admin' && ['master_admin', 'system_admin'].includes(target.role))) {
+        throw new HttpError(403, 'You cannot issue a password reset for this account.');
+      }
+      const result = await issueResetToken(tx, target.id, actor.profileId);
+      await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES (?,'account.password_reset_issued',?)",
+        [actor.profileId, target.id]);
+      return result;
+    });
+    res.status(201).json({ ...issued, expiresInMinutes: RESET_TOKEN_TTL_MINUTES });
   }));
   router.patch('/:id/role', run(async (req, res, actor) => {
     const { role } = z.object({ role: z.enum(['master_admin','system_admin','leader','trainer','volunteer','guest']) }).strict().parse(req.body);
@@ -374,6 +527,7 @@ export function profileRoutes(db: Database, production: boolean, storage: BlobSt
       await tx.query('DELETE FROM sessions WHERE account_id=?', [target.id]);
       await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES (?,'account.role',?)", [actor.profileId,target.id]);
     });
+    invalidateSummaries();
     res.json({ success: true });
   }));
   return router;

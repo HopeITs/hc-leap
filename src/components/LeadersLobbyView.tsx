@@ -108,7 +108,7 @@ export const LeadersLobbyView: React.FC<LeadersLobbyViewProps> = ({ onNavigateLo
 
         {/* DISCUSSION FEEDS PREVIEW */}
         <section className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
             {mockDiscussions.map((item, idx) => (
               <div key={idx} className="bg-white rounded-2xl p-6 border border-[#073D55]/10 shadow-sm space-y-3">
                 <div className="flex items-center justify-between text-xs">

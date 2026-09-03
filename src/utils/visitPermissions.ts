@@ -32,11 +32,19 @@ export function isPassActive(pass: ProfileVisitPass): boolean {
 
 /**
  * Determine if a user can visit a target profile.
- * - Master Admin & System Admin -> Always allowed.
- * - Trainer & Companion -> Always allowed without permission (like admins).
- * - Volunteer -> Always allowed.
+ *
+ * This mirrors the branches in `present()` on the server, which is the authority. Where
+ * the two disagreed the browser was wrong in a way that could not be seen: it admitted
+ * volunteers unconditionally, and the server — which had no idea passes existed — sent
+ * back the directory record, so a volunteer walked through an open gate onto a profile
+ * with an empty biography, an empty history and no explanation (finding L-01). Both
+ * halves are now covered by tests, `visit-policy.test.ts` here and
+ * `visit-pass-contract.test.ts` against the real endpoint.
+ *
+ * - Master Admin & System Admin -> Always allowed; the server returns the full record.
+ * - Trainer -> Always allowed; the server returns its redacted staff view.
  * - Owner (Self) -> Always allowed.
- * - Leaders & Guests -> Allowed ONLY if an active approved pass exists.
+ * - Everyone else, volunteers included -> Only with an active approved pass.
  */
 export function canUserVisitProfile(
   userRole: UserRole | string | undefined,
@@ -47,16 +55,14 @@ export function canUserVisitProfile(
   // 1. Admins have direct access
   if (isAnyAdmin(userRole)) return true;
 
-  // 2. Trainers and Companions have direct access (like admins)
+  // 2. Trainers have direct access; the server has a matching redaction branch for them
   if (userRole === 'trainer') return true;
 
-  // 3. Volunteers have direct access
-  if (userRole === 'volunteer') return true;
-
-  // 4. Profile Owner can always access own profile
+  // 3. Profile Owner can always access own profile
   if (loggedInUserId && loggedInUserId === targetProfileId) return true;
 
-  // 5. Check for active approved pass
+  // 4. Everyone else needs an active approved pass — volunteers included. They were
+  //    admitted here unconditionally and the server never agreed; see the note above.
   if (!loggedInUserId) return false;
 
   const activePass = passes.find(

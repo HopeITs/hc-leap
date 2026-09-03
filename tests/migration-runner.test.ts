@@ -19,9 +19,13 @@ before(async () => { assert(url, 'TEST_DATABASE_URL must be set.'); db = await o
 after(async () => {
   if (!db) return;
   await db.query('SET FOREIGN_KEY_CHECKS=0');
+  // Every real table, so the schema can be rebuilt from nothing. A table missing here
+  // survives the sweep and then collides with its own CREATE on the rebuild, which shows
+  // up as this file failing after its own tests have all passed — so a new table belongs
+  // here in the same change that creates it, exactly as in tests/helpers/database.ts.
   for (const table of ['widgets','chess_messages','chess_rooms','chess_invitations','attachments',
-    'submissions','visit_passes','site_settings','program_entries','audit_events','sessions',
-    'profiles','accounts','schema_migrations']) {
+    'submissions','password_resets','visit_passes','site_settings','program_entries','audit_events',
+    'sessions','profile_photos','profiles','accounts','schema_migrations']) {
     await db.query(`DROP TABLE IF EXISTS ${table}`);
   }
   await db.query('SET FOREIGN_KEY_CHECKS=1');

@@ -5,6 +5,7 @@ import { LeapLogoSvg } from './LeapLogoSvg';
 import {
   authenticateUser,
   registerNewAccount,
+  redeemPasswordReset,
   AuthSession,
 } from '../utils/authManager';
 import { PUBLIC_REGISTRATION_ROLES, getRoleDefinition } from '../utils/roles';
@@ -28,6 +29,40 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
   useEffect(()=>{if(!isOpen)return;const gate=document.getElementById('leap-auth-portal-gate');const siblings=Array.from(gate?.parentElement?.children??[]).filter(node=>node!==gate) as HTMLElement[];siblings.forEach(node=>{node.setAttribute('aria-hidden','true');node.inert=true;});return()=>siblings.forEach(node=>{node.removeAttribute('aria-hidden');node.inert=false;});},[isOpen]);
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
+
+  /**
+   * Account recovery (finding L-02).
+   *
+   * A third mode rather than a fourth tab: recovery is a rare, remedial path reached from
+   * the sign-in form, not a peer of signing in and registering, and putting it in the tab
+   * bar would advertise it to everyone who is simply signing in.
+   */
+  const [recovering, setRecovering] = useState(false);
+  const [resetToken, setResetToken] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetDone, setResetDone] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const handleResetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetLoading) return;
+    setResetError('');
+    if (resetPassword.trim().length < 15) {
+      setResetError(isAr ? 'استخدم كلمة مرور من 15 حرفاً على الأقل.' : 'Use a password with at least 15 characters.');
+      return;
+    }
+    setResetLoading(true);
+    try {
+      await redeemPasswordReset(resetToken.trim(), resetPassword);
+      setResetDone(true);
+      setResetToken(''); setResetPassword('');
+    } catch (error) {
+      setResetError(error instanceof Error ? error.message
+        : (isAr ? 'تعذّر استخدام هذا الرمز.' : 'This reset token could not be used.'));
+    } finally { setResetLoading(false); }
+  };
+
 
   // Login Form State
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -248,6 +283,93 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                 </button>
               </div>
             </div>
+          ) : recovering ? (
+            <form onSubmit={handleResetSubmit} className="space-y-4 animate-fade-in">
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-[#073D55] space-y-1">
+                <div className="font-bold flex items-center gap-1.5">
+                  <span aria-hidden="true" className="material-symbols-outlined text-amber-600 text-base">key</span>
+                  <span>{isAr ? 'استعادة كلمة المرور' : 'Password Recovery'}</span>
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  {isAr
+                    ? 'اطلب من أحد المشرفين إصدار رمز استعادة لك، ثم الصقه هنا مع كلمة المرور الجديدة. الرمز يُستخدم مرة واحدة وينتهي خلال 30 دقيقة.'
+                    : 'Ask an administrator to issue you a recovery token, then paste it here with your new password. The token works once and expires after 30 minutes.'}
+                </p>
+              </div>
+
+              {resetDone ? (
+                <div role="status" className="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-xs text-emerald-900 space-y-2">
+                  <p className="font-bold">{isAr ? 'تم تغيير كلمة المرور.' : 'Your password has been changed.'}</p>
+                  <p>
+                    {isAr
+                      ? 'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة. تم إنهاء كل الجلسات المفتوحة على حسابك.'
+                      : 'You can now sign in with your new password. Every session that was open on your account has been ended.'}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="reset-token" className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                      {isAr ? 'رمز الاستعادة' : 'Recovery token'}
+                    </label>
+                    <input
+                      id="reset-token"
+                      type="text"
+                      autoComplete="off"
+                      value={resetToken}
+                      onChange={(e) => setResetToken(e.target.value)}
+                      placeholder={isAr ? 'الصق الرمز الذي زوّدك به المشرف' : 'Paste the token your administrator gave you'}
+                      required
+                      className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono text-[#073D55] focus:outline-none focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="reset-password" className="block text-xs font-bold text-[#073D55] uppercase tracking-wider mb-1">
+                      {isAr ? 'كلمة المرور الجديدة' : 'New password'}
+                    </label>
+                    <input
+                      id="reset-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={15}
+                      value={resetPassword}
+                      onChange={(e) => setResetPassword(e.target.value)}
+                      required
+                      aria-describedby="reset-password-rule"
+                      className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs text-[#073D55] focus:outline-none focus:border-[#3AA5AF] focus:ring-1 focus:ring-[#3AA5AF]"
+                    />
+                    <p id="reset-password-rule" className="text-[11px] text-slate-500 mt-1">
+                      {isAr ? 'استخدم 15 حرفاً على الأقل.' : 'Use at least 15 characters.'}
+                    </p>
+                  </div>
+
+                  {resetError && (
+                    <div role="alert" className="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs text-rose-900">
+                      {resetError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={resetLoading}
+                    className="w-full py-2.5 rounded-xl bg-[#3AA5AF] text-white text-sm font-bold hover:bg-[#2f8b94] disabled:opacity-60 transition-colors"
+                  >
+                    {resetLoading
+                      ? (isAr ? 'جارٍ الحفظ…' : 'Saving…')
+                      : (isAr ? 'تعيين كلمة المرور' : 'Set new password')}
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => { setRecovering(false); setResetError(''); setResetDone(false); }}
+                className="block mx-auto text-xs font-bold text-[#3AA5AF] hover:text-[#073D55] underline transition-colors cursor-pointer"
+              >
+                {isAr ? 'العودة إلى تسجيل الدخول' : 'Back to sign in'}
+              </button>
+            </form>
           ) : activeTab === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4 animate-fade-in">
               {/* Username or Email */}
@@ -338,6 +460,16 @@ export const AuthPortalModal: React.FC<AuthPortalModalProps> = ({
                   className="text-xs font-bold text-[#3AA5AF] hover:text-[#073D55] underline transition-colors cursor-pointer"
                 >
                   {isAr ? 'ليس لديك حساب؟ اضغط هنا لإنشاء حساب جديد' : "Don't have an account? Sign up here"}
+                </button>
+
+                {/* Recovery (finding L-02). Placed here rather than in the tab bar: it is
+                    the remedial path, reached by the person who has just failed to sign in. */}
+                <button
+                  type="button"
+                  onClick={() => { setRecovering(true); setResetError(''); setResetDone(false); }}
+                  className="block mx-auto mt-2 text-[11px] font-bold text-[#073D55]/70 hover:text-[#073D55] underline transition-colors cursor-pointer"
+                >
+                  {isAr ? 'نسيت كلمة المرور؟ استخدم رمز الاستعادة' : 'Forgot your password? Use a recovery token'}
                 </button>
               </div>
             </form>

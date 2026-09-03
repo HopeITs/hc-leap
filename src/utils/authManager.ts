@@ -30,3 +30,13 @@ export async function clearCurrentSession(): Promise<void> {
 }
 export const updateAccountStatus = (id: string, status: 'Approved' | 'Rejected') => apiRequest(`/profiles/${encodeURIComponent(id)}/approval`, { method: 'PATCH', body: { status } });
 export const promoteUserRole = (id: string, role: UserRole) => apiRequest(`/profiles/${encodeURIComponent(id)}/role`, { method: 'PATCH', body: { role } });
+
+/**
+ * Redeems an administrator-issued recovery token and sets a new password (finding L-02).
+ *
+ * No session is returned. Holding the token proves possession of a slip of paper, not of
+ * the account, so the participant signs in normally afterwards — and every session that
+ * was already open on the account has been destroyed by the time this resolves.
+ */
+export const redeemPasswordReset = (token: string, password: string) =>
+  apiRequest<{ success: true }>('/auth/reset-password', { method: 'POST', body: { token, password } });

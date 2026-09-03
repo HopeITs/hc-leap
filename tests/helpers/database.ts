@@ -5,7 +5,7 @@ import { runMigrations } from '../../server/migrate';
 // Every application table, children before parents. A table missing from this list
 // leaks rows between tests, which shows up as a test that passes alone and fails in the
 // suite — so a new table belongs here in the same change that creates it.
-const TABLES = ['chess_messages','chess_rooms','chess_invitations','attachments','submissions',
+const TABLES = ['chess_messages','chess_rooms','chess_invitations','attachments','submissions','password_resets',
   'visit_passes','site_settings','program_entries','audit_events','sessions','profile_photos',
   'profiles','accounts'];
 

@@ -1,0 +1,39 @@
+# Nightly database backup for LEAP Profiles.
+#
+# Install alongside leap-backup.timer:
+#   sudo cp deploy/leap-backup.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now leap-backup.timer
+#
+# The backup script existed and was never scheduled, and BACKUP_DIR was commented out in
+# the example environment — so nothing had ever run on its own.
+
+[Unit]
+Description=LEAP Profiles database backup
+After=mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=oneshot
+User=leap
+Group=leap
+WorkingDirectory=/opt/leap
+EnvironmentFile=/etc/leap/leap.env
+
+# BACKUP_DIR must be a mount that survives this host. A backup written to the same disk
+# as the database protects against a mistaken DELETE and against nothing else — not disk
+# failure, not the host being lost, not ransomware. Point it at an off-host mount.
+ExecStart=/usr/bin/npm run db:backup
+
+# Each run writes leap-<timestamp>.sql and a .sha256 beside it. The restore script
+# refuses a file whose digest does not match, so the checksum is not decoration.
+# Retention: keep 30 days. Deletion is separate from the backup itself so a failure to
+# prune can never delete the thing it failed to replace.
+ExecStartPost=/usr/bin/find ${BACKUP_DIR} -name 'leap-*.sql' -mtime +30 -delete
+ExecStartPost=/usr/bin/find ${BACKUP_DIR} -name 'leap-*.sql.sha256' -mtime +30 -delete
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/leap

@@ -68,3 +68,23 @@ export async function saveProfile(previous: LeaderProfile, next: LeaderProfile):
   const result = await apiRequest<{ profile: LeaderProfile }>(`/profiles/${encodeURIComponent(previous.id)}`, { method: 'PATCH', body: { revision: previous.revision, changes } });
   return result.profile;
 }
+
+export interface IssuedPasswordReset {
+  /** The single-use recovery token. The server returns it once and never stores it. */
+  token: string;
+  expiresAt: string;
+  expiresInMinutes: number;
+}
+
+/**
+ * Asks the server for a recovery token for an account (finding L-02).
+ *
+ * Administrator-issued rather than emailed, because no address in this system was ever
+ * verified — see `server/passwordReset.ts` for the full reasoning. The caller is
+ * responsible for showing the token exactly once and never persisting it.
+ */
+export async function issuePasswordReset(profileId: string): Promise<IssuedPasswordReset> {
+  return apiRequest<IssuedPasswordReset>(`/profiles/${encodeURIComponent(profileId)}/password-reset`, {
+    method: 'POST', body: {},
+  });
+}

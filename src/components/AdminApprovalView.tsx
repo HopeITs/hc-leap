@@ -14,7 +14,8 @@ import {
 import { DEFAULT_OWNER_ACCOUNT, DEFAULT_OWNER_PROFILE } from '../data/ownerAccount';
 import { normalizeGroupName, migrateGroupList, sortGroupNames } from '../utils/groupUtils';
 import { compressImage } from '../utils/imageCompressor';
-import type { DirectoryPage, DirectoryQuery } from '../utils/profileApi';
+import { issuePasswordReset, type DirectoryPage, type DirectoryQuery } from '../utils/profileApi';
+import { PasswordResetModal, type PasswordResetState } from './PasswordResetModal';
 import { DirectoryPagination } from './DirectoryPagination';
 import { useAdminQuotes } from './useAdminQuotes';
 import { AdminContentPanel } from './AdminContentPanel';
@@ -71,6 +72,25 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
   const [mainTab, setMainTab] = useState<AdminMainTab>('statistics');
   const [leadersSubTab, setLeadersSubTab] = useState<LeadersSubTab>('approvals');
   const [contentSubTab, setContentSubTab] = useState<ContentSubTab>('home-content');
+
+  /**
+   * The account recovery panel (finding L-02).
+   *
+   * The token lives here only while the panel is open and is never written to storage:
+   * it is a credential with a thirty-minute life, and the server cannot show it twice.
+   */
+  const [passwordReset, setPasswordReset] = useState<{ name: string; state: PasswordResetState } | null>(null);
+
+  const handleIssuePasswordReset = async (profileId: string, participantName: string) => {
+    setPasswordReset({ name: participantName, state: { status: 'issuing' } });
+    try {
+      const issued = await issuePasswordReset(profileId);
+      setPasswordReset({ name: participantName, state: { status: 'issued', token: issued.token, expiresInMinutes: issued.expiresInMinutes } });
+    } catch (error) {
+      setPasswordReset({ name: participantName, state: { status: 'failed',
+        message: error instanceof Error ? error.message : (isAr ? 'تعذر إصدار رمز الاستعادة.' : 'The recovery token could not be issued.') } });
+    }
+  };
 
   const quotesController = useAdminQuotes({ siteSettings, onUpdateSiteSettings });
   const {
@@ -1640,6 +1660,18 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                                 <span aria-hidden="true" className="material-symbols-outlined text-base">visibility</span>
                               </button>
 
+                              {/* Account recovery (finding L-02). There was no way back into
+                                  an account at all, against a fifteen-character password
+                                  minimum — the only remedy was editing a hash by hand. */}
+                              <button
+                                onClick={() => handleIssuePasswordReset(p.id, p.fullName || `${p.name} ${p.surname}`)}
+                                className="p-1.5 text-amber-700 bg-amber-50 hover:bg-amber-600 hover:text-white rounded-lg border border-amber-300 transition-colors"
+                                title={isAr ? 'إصدار رمز استعادة كلمة المرور' : 'Issue password recovery token'}
+                                aria-label={isAr ? 'إصدار رمز استعادة كلمة المرور' : 'Issue password recovery token'}
+                              >
+                                <span aria-hidden="true" className="material-symbols-outlined text-base">key</span>
+                              </button>
+
                               {p.status === 'Pending Approval' && (
                                 <>
                                   <button
@@ -1772,6 +1804,13 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
           </React.Suspense>
         </div>
       )}
+
+      <PasswordResetModal
+        open={passwordReset !== null}
+        participantName={passwordReset?.name ?? ''}
+        state={passwordReset?.state ?? { status: 'issuing' }}
+        onClose={() => setPasswordReset(null)}
+      />
     </div>
   );
 };

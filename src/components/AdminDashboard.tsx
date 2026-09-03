@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
+/**
+ * Charts load on their own (finding L-07).
+ *
+ * Importing Recharts here put 415,405 bytes — the largest asset in the build, bigger than
+ * the application entry — into this component's chunk. Splitting it at the bundler level
+ * makes things worse: Rollup hoists a manual vendor chunk into a static import of the
+ * entry, so every home-page visitor downloads charts only administrators see. See the
+ * note in vite.config.ts for the measurement. The dashboard's numbers, tiles and roster
+ * therefore render immediately and each chart arrives when its module does.
+ */
+const GroupStatusChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({ default: m.GroupStatusChart })));
+const StatusPieChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({ default: m.StatusPieChart })));
+const CityChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({ default: m.CityChart })));
+const CohortChart = React.lazy(() => import('./AdminDashboardCharts').then(m => ({ default: m.CohortChart })));
+
+/** Holds the chart's space while its module loads, so the card does not jump. */
+const ChartFallback: React.FC = () => (
+  <div className="h-full w-full flex items-center justify-center text-xs text-[#778C8E]" role="status">
+    Loading chart…
+  </div>
+);
 import { LeaderProfile } from '../types';
 import { calculateProfileCompleteness } from '../utils/completeness';
 import { LeaderAvatar } from './GhostAvatar';
@@ -195,44 +203,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
               lands on an unlabelled graphic. Naming the wrapper and describing the figures
               in words gives a screen reader the same information the chart shows. */}
           <div className="h-72 w-full pt-2" role="img" aria-label={`Participants by group and status. ${groupChartData.map(row => `${row.groupName}: ${row.Total} total, ${row.Approved} approved, ${row.Pending} pending, ${row.Rejected} rejected`).join('. ')}.`}>
-            <ResponsiveContainer width="100%" height="100%">
-              {/* See the note on tabIndex below: the wrapper is the accessible route. */}
-              <BarChart
-                tabIndex={-1}
-                data={groupChartData}
-                margin={{ top: 10, right: 30, left: 0, bottom: 10 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis
-                  dataKey="groupName"
-                  tick={{ fill: '#073D55', fontSize: 12, fontWeight: 700 }}
-                  axisLine={{ stroke: '#CBD5E1' }}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: '#778C8E', fontSize: 11 }}
-                  axisLine={{ stroke: '#CBD5E1' }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#073D55',
-                    borderRadius: '12px',
-                    color: '#FFF',
-                    fontSize: '12px',
-                    border: 'none',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                  }}
-                  itemStyle={{ color: '#E2E8F0' }}
-                  cursor={{ fill: 'rgba(7, 61, 85, 0.05)' }}
-                />
-                <Legend
-                  wrapperStyle={{ paddingTop: '10px', fontSize: '12px', fontWeight: 600 }}
-                />
-                <Bar dataKey="Approved" stackId="a" fill="#10B981" radius={[0, 0, 4, 4]} />
-                <Bar dataKey="Pending" stackId="a" fill="#F59E0B" />
-                <Bar dataKey="Rejected" stackId="a" fill="#F43F5E" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <React.Suspense fallback={<ChartFallback />}>
+              <GroupStatusChart data={groupChartData} />
+            </React.Suspense>
           </div>
         </div>
 
@@ -250,37 +223,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
 
           <div className="h-64 w-full flex items-center justify-center" role="img" aria-label={`Roster by status. ${statusPieData.map(slice => `${slice.name}: ${slice.value}`).join('. ')}.`}>
             {statusPieData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart tabIndex={-1}>
-                  <Pie
-                    data={statusPieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={4}
-                    dataKey="value"
-                  >
-                    {statusPieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#073D55',
-                      borderRadius: '10px',
-                      color: '#FFF',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend
-                    verticalAlign="bottom"
-                    align="center"
-                    iconType="circle"
-                    wrapperStyle={{ fontSize: '11px', fontWeight: 600, paddingTop: '10px' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <React.Suspense fallback={<ChartFallback />}>
+                <StatusPieChart data={statusPieData} />
+              </React.Suspense>
             ) : (
               <p className="text-xs text-[#778C8E]">No status data available.</p>
             )}
@@ -306,32 +251,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           </div>
 
           <div className="h-64 w-full pt-2" role="img" aria-label={`Loaded profiles by city. ${cityChartData.map(row => `${row.city}: ${row.count}`).join('. ')}.`}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                tabIndex={-1}
-                layout="vertical"
-                data={cityChartData}
-                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-                <XAxis type="number" allowDecimals={false} tick={{ fill: '#778C8E', fontSize: 11 }} />
-                <YAxis
-                  type="category"
-                  dataKey="city"
-                  tick={{ fill: '#073D55', fontSize: 11, fontWeight: 700 }}
-                  width={80}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#073D55',
-                    borderRadius: '10px',
-                    color: '#FFF',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="count" fill="#3AA5AF" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <React.Suspense fallback={<ChartFallback />}>
+              <CityChart data={cityChartData} />
+            </React.Suspense>
           </div>
         </div>
 
@@ -351,25 +273,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ profiles, groups
           </div>
 
           <div className="h-64 w-full pt-2" role="img" aria-label={`Loaded profiles by cohort. ${cohortChartData.map(row => `${row.cohort}: ${row.count}`).join('. ')}.`}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart tabIndex={-1} data={cohortChartData} margin={{ top: 10, right: 30, left: 0, bottom: 10 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis
-                  dataKey="cohort"
-                  tick={{ fill: '#073D55', fontSize: 11, fontWeight: 700 }}
-                />
-                <YAxis allowDecimals={false} tick={{ fill: '#778C8E', fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#073D55',
-                    borderRadius: '10px',
-                    color: '#FFF',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="count" fill="#073D55" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <React.Suspense fallback={<ChartFallback />}>
+              <CohortChart data={cohortChartData} />
+            </React.Suspense>
           </div>
         </div>
       </div>

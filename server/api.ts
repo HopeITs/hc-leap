@@ -7,7 +7,8 @@ import type { Database } from './database';
 import type { BlobStore } from './blobStore';
 import { requestLogging, type Logger } from './logging';
 import { createSession, findSession, registerAccount, sessionFor, type AccountRow } from './accounts';
-import { cookieName, hashToken, HttpError, requestToken, verifyPassword } from './security';
+import { cookieName, hashToken, HttpError, passwordSchema, requestToken, verifyPassword } from './security';
+import { consumeResetToken } from './passwordReset';
 import { profileRoutes } from './profiles';
 import { programRoutes } from './program';
 import { localCluster, type Cluster } from './cluster';
@@ -43,7 +44,13 @@ export function createApi(db: Database, options: { production: boolean; origin: 
   // traffic. The per-IP limiter stays as a much looser ceiling on one host's total
   // volume. A request must pass both.
   const authIdentifier = (req: Request): string | undefined => {
-    const value = (req.body as { identifier?: unknown; email?: unknown } | undefined);
+    const value = (req.body as { identifier?: unknown; email?: unknown; token?: unknown } | undefined);
+    // A recovery request carries a token rather than an identifier. Without this it fell
+    // through to the IP key below, which put every reset on one shared bucket — ten of
+    // them from a school or church gateway and the whole building was locked out of
+    // recovery. Keyed by the digest, not the token, so a secret never becomes a key in
+    // the rate-limit store.
+    if (typeof value?.token === 'string' && value.token) return `reset:${hashToken(value.token.trim())}`;
     const raw = typeof value?.identifier === 'string' ? value.identifier : typeof value?.email === 'string' ? value.email : undefined;
     return raw?.trim().toLowerCase().slice(0, 254) || undefined;
   };
@@ -80,6 +87,22 @@ export function createApi(db: Database, options: { production: boolean; origin: 
     const token = await db.transaction(tx => createSession(tx, account.id, requestToken(req, options.production)));
     setCookie(res, token);
     res.json({ success: true, session: sessionFor(account) });
+  }));
+  /**
+   * Redeems an administrator-issued recovery token (finding L-02).
+   *
+   * Public, because someone who cannot sign in is exactly who needs it. It carries the
+   * same two limiters as login: the token is high-entropy, but an unlimited endpoint that
+   * ends in a password write is not something to leave open. The per-account limiter keys
+   * on the token's digest (see `authIdentifier`), so one person's recovery attempts cannot
+   * spend the budget of everyone else behind the same gateway.
+   */
+  api.post('/auth/reset-password', authLimit, run(async (req, res) => {
+    const input = z.object({ token: z.string().trim().max(64), password: passwordSchema }).strict().parse(req.body);
+    await consumeResetToken(db, input.token, input.password);
+    // No session is issued. Redeeming a token proves possession of a slip of paper, not
+    // of the account, so the next step is a normal sign-in with the new password.
+    res.json({ success: true });
   }));
   api.post('/auth/logout', run(async (req, res) => {
     const token = requestToken(req, options.production);

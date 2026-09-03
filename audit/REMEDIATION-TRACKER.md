@@ -1,13 +1,134 @@
 # LEAP remediation tracker
 
-Updated 2 September 2026. Baseline: [full audit](<C:/xampp/htdocs/Leap Profile/audit/PROJECT-AUDIT-2026-08-31.md>), plus the second-pass review recorded in [Second pass](#second-pass-2-september-2026) below.
+Updated 3 September 2026. Baseline: [full audit](<C:/xampp/htdocs/Leap Profile/audit/PROJECT-AUDIT-2026-08-31.md>), plus the reviews recorded in [Third pass](#third-pass-3-september-2026) and [Second pass](#second-pass-2-september-2026) below.
 
-**Application code is in good order; the deployment is not yet.** The most serious defect
-found in this whole programme of work was found last, by writing render tests before a
-refactor rather than by reading code: the profile wizard was stuck on its first section,
-so no participant could complete a profile at all. It had been shipped, it typechecked,
-and 224 passing tests did not see it, because until this pass nothing in the project
-could render a component. The quality gate now runs — 203 tests against a real MariaDB service in CI, strict TypeScript, both bundle budgets and a clean dependency audit — so "verified" finally means verified somewhere other than one laptop. Every critical and high finding from both passes is closed. What is left is infrastructure and process: production hosting and TLS, a restore drill actually performed, monitoring, account recovery and MFA, historical-data review, and real-device responsive and accessibility testing. A finding marked verified is still not a certification of production hosting, privacy compliance or exhaustive device compatibility.
+**Application code is in good order; the deployment is still not done.** The third pass found two features that had been built end to end and never worked — visit passes granted nothing, and there was no way to recover an account at all — both the same client/server seam defect as the wizard. Both are closed, and the contract tests that would have caught them now exist. What remains is a deployment that has been designed and never performed.
+
+Three defects of one kind have now been found in this codebase, and it is worth stating
+the pattern rather than only the instances. The profile wizard was stuck on its first
+section, so no participant could complete a profile at all. Every profile section tab was
+inert. And a granted visit pass showed the visitor a page of blank fields. All three
+shipped, all three typechecked, and all three sat inside a passing test suite — because
+the suite tested each side of the client/server boundary and nothing tested the contract
+across it. The render tests added in the second pass caught the first two; the contract
+tests added in the third caught the last and exist to catch the next.
+
+The quality gate now runs and passes: 343 tests against a real MariaDB service in CI,
+strict TypeScript, both bundle budgets and a clean dependency audit. Every critical and
+high finding from all three passes is closed except the deployment itself. What is left is
+infrastructure and process: production hosting and TLS actually stood up, a restore drill
+performed against real data, monitoring wired to something that wakes a person, MFA,
+historical-data review, and real-device responsive and accessibility testing. A finding
+marked verified is still not a certification of production hosting, privacy compliance or
+exhaustive device compatibility.
+
+## Third pass, 3 September 2026
+
+An independent audit read `server/` and `src/` in full and ran the type checker, the test
+suite, the production build, the bundle budgets, the dependency audit and live latency
+measurements. It found the server security engineering in good order — no injection, no
+IDOR, no CSRF gap, no authorization bypass — and two features that did not work.
+
+Both were the same defect as S24, the wizard stuck on section one: shipped, typechecking,
+inside a green suite, and broken at the seam between client and server. That is the
+pattern this pass set out to close, not just the two instances of it.
+
+| Finding | Severity | Status | What it was |
+|---|---|---|---|
+| L01 Visit passes granted nothing | **Critical** | Closed | The privacy model of the whole directory. A table, four endpoints, three modals and a gate component — and `present()` never consulted `visit_passes`. Approving a pass dismissed the gate and rendered the directory allowlist: empty email, address, birth date and national id, zero completion, and no education, work, leadership or reflection sections at all. The participant waited for approval and received a page of blanks. It failed safe — no data leaked, the server was stricter than the browser believed — but the feature had no code path by which it could work. Volunteers had it worse: the browser waved them through as "direct visitors", so they skipped the gate and landed on the blank page with no explanation. |
+| L02 No account recovery of any kind | **Critical** | Closed | No reset flow, no recovery mail, no administrator path, no email verification — against a fifteen-character password minimum. The only remedy for a forgotten password was writing a scrypt hash into `accounts` by hand. Across seven cities that is a weekly event, not a rare one. |
+| L03 The quality gate was red | High | Closed | `npm run check` includes `npm audit --audit-level=low`, which exited 1 on three moderate advisories (`qs` via `body-parser` via `express`). The command the project defines as its own proof of readiness did not pass, so "verified" had quietly stopped meaning verified — the exact condition S01 was written to eliminate. |
+| L04 The directory scanned every profile document | High | Closed | `profiles.data` is a JSON column with no index but the primary key, and the directory reached inside it with `JSON_UNQUOTE(JSON_EXTRACT(...))` three times per request — the group filter, the DISTINCT behind the filter options, and the GROUP BY behind the administration chart. Each was a full scan that deserialised every profile in the table. A page load also ran seven queries, five of them programme-wide aggregates recomputed on every page turn. The answers were always right, which is what made it invisible. |
+| L05 No deployment existed | High | Partly closed | No TLS, no reverse proxy, no process supervisor, no monitoring, no scheduled backup — `BACKUP_DIR` was commented out. The application is written to be deployed well and none of it had been exercised. Deployment artefacts and a runbook now exist; **the deployment itself has not been performed**, and this stays open until it has. |
+| L07 Charting welded into the dashboard | Medium | Closed | `AdminDashboard` compiled to 415,405 bytes, the largest asset in the build — bigger than the application entry and three times React — at 83% of its own budget with no headroom. |
+| L08 The tracker contradicted the code | Medium | Closed | M06 was listed "Open — requires real shared game transport" while chess had been fully server-authoritative for some time; C01 and H10 understated what had landed. The document someone would read to decide whether to ship was wrong in both directions. Corrected below. |
+| L09 No layout above 1536 px | Low | Closed | Nine `2xl:` rules in 33,000 lines, and all nine were the same rule — a wider page shell added to close S16. Nothing inside those shells used the width, so on a large display the cards simply stretched. |
+| L10 `localhost` cost 200 ms per request in development | Low | Closed | The dev server binds `127.0.0.1` only; an IPv6-preferring client resolves `::1` first, fails and falls back. Measured at 209 ms against 1.8 ms on the same endpoint via `127.0.0.1`. No production impact, but anyone timing the application through `localhost` concludes the server is slow when it is not. |
+| L11 Two small correctness defects | Low | Closed | A cancelled or completed event still accepted attendees, so an organiser's list said people were coming to something that was not happening. And the publication route issued its `UPDATE` before confirming the row existed — correct, because the 404 rolled it back, but it locked a row it had not verified. |
+| L06 Font payload | Medium | **Open — measured, deferred** | 900,196 bytes across 40 files. Correctly `unicode-range` split, so a browser fetches two or three faces and the per-visitor cost is a fraction of that; the raw total is disk, not download. The real saving is fewer weights per family — Be Vietnam Pro ships weight 300 for a single `font-light` in the whole application, at 47,464 bytes of files. Deferred because regenerating requires `scripts/build-fonts.py` to re-fetch every family, and dropping a weight is a design decision about how the headings read, not a mechanical one. |
+
+### What was actually done
+
+**Visit passes (L01).** `present()` resolves an approved, unexpired pass in SQL and returns
+a pass-scoped record. Expiry is evaluated in SQL rather than after the fact, so the
+browser's clock never gets a vote. The scope was a product decision, and the one taken is
+that a pass is consent to read someone's *leadership story*, not their contact file:
+education, training, work and leadership history, biography, quote, philosophy, role model,
+spiritual growth, personal identity and ministry open; contact details, national id, birth
+data, the closed reflection, the leadership evaluation, performance metrics and assessments
+stay shut. It is built as an explicit allowlist, like the directory record beside it,
+because the alternative — a full record with a delete list — leaks every field somebody
+later forgets to add to that list. The browser's `canUserVisitProfile` was corrected to
+match: volunteers hold passes like any other peer.
+
+**Account recovery (L02).** Migration 0005 adds `password_resets`, holding a SHA-256 digest
+rather than the token, one live token per account, thirty-minute expiry, single use. An
+administrator issues a token for an account in their own city — scoped exactly like
+approval, with the programme owner protected — and hands it over out of band. Redeeming it
+rehashes the password and destroys every session on the account.
+
+Recovery is administrator-issued rather than emailed on purpose. **No address in this
+system has ever been verified**: registration does not confirm one, so a mailed reset link
+would travel to an address nobody proved they own, which is a weaker position than having
+no reset at all. The administrators here already approve every account by hand and know the
+participants, so handing over a token in person or over WhatsApp is stronger identity
+evidence than an email round trip — and it works with no mail infrastructure. Nothing in
+the token model is coupled to that choice; adding a delivery function later is an addition,
+not a schema change.
+
+One bug was found by these tests during the work and is worth recording: the recovery
+endpoint initially fell through to the IP-keyed rate-limit bucket, so ten resets from one
+shared gateway would have locked out a whole building — the same defect S07 fixed for
+sign-in. It now keys on the token's digest.
+
+**Directory scale (L04).** Migration 0006 adds a STORED generated column over the
+document's `$.group` with an index on it. Generated rather than application-maintained,
+because a column the save path has to remember to update is a column that eventually
+disagrees with the document it describes. The programme-wide aggregates are cached per
+authorization scope — the key carries the full scope, since these are scoped answers and a
+narrower key would serve one administrator another's numbers — and invalidated on every
+write that changes a count, so an administrator never sees a tally that disagrees with the
+action they just took.
+
+**Deployment (L05).** `deploy/` now holds an nginx TLS configuration, a systemd unit and a
+backup timer; `docs/deployment.md` is the runbook. Several values in them are load-bearing
+and say so: nginx's upstream keepalive must expire before Node's, or nginx sends requests
+down sockets Node has already closed and answers visitors with 502s; proxy buffering is
+disabled on the chess SSE path only, or moves arrive in bursts; `APP_TRUST_PROXY` must
+equal the real hop count. The runbook also states the sign-in ceiling — roughly seven per
+second per instance at the current scrypt parameters — because that is the number to
+measure before a cohort arrives, not after.
+
+**The structural fix.** Contract tests that drive the real HTTP API and assert on what a
+real user receives. `visit-pass-contract.test.ts` is the model: eight of its ten tests
+assert that a pass grants *nothing* in each of the ways it should not — pending, revoked,
+expired, directional, on a different profile, held by a volunteer — so the feature cannot
+later over-grant while being fixed. Unit tests on either side of the client/server boundary
+could not have caught L01, and did not, for as long as it existed.
+
+### Verification at this checkpoint
+
+`npm run check` passes end to end — strict TypeScript clean, **343 tests passing** (251
+before this pass), production build, both bundle budgets, and **zero dependency
+advisories**. Measured on the same machine as the audit:
+
+| | Before | After |
+|---|---|---|
+| Tests | 251 | 343 |
+| `npm audit` | 3 moderate, exit 1 | 0, exit 0 |
+| `AdminDashboard` chunk | 415,405 B | 13,110 B |
+| Largest chunk | 415,405 B | 403,404 B |
+| Home graph (gzip) | 115,770 B | 116,872 B |
+| Group filter | full scan of every document | indexed lookup |
+| Aggregates per page turn | 5 | 0 after the first |
+
+The home graph grew by about 1 kB, which is the recovery form and the administrator's
+reset panel. That is the cost of the feature and it is worth paying.
+
+**Not done, and not claimed:** the deployment has not been performed, no load test has been
+run against real hardware, no restore has been performed against real data, and the
+large-display and Arabic RTL work has still only been measured by automated audit rather
+than seen on a real screen by a real user.
 
 ## Second pass, 2 September 2026
 
@@ -104,7 +225,7 @@ See the [Phase 2 report](<C:/xampp/htdocs/Leap Profile/audit/PHASE-2-REPORT.md>)
 
 | Finding | Status | Evidence / remaining work |
 |---|---|---|
-| C01 Trusted authorization | In progress | Server authentication/profile policies tested. Visits, settings, calendar and other mutations still need server authority. |
+| C01 Trusted authorization | Verified locally | Closed by the third pass. Visit passes were the last authorization decision still made in the browser; `present()` now resolves them in SQL, with expiry enforced there rather than against the browser clock. Settings, calendar entries, RSVPs and chess are all server-authoritative. Covered by `visit-pass-contract.test.ts` and `visit-policy.test.ts`. |
 | C02 Exposed/plaintext credentials | Verified locally | Credentials removed from client, hashes and HTTP-only sessions implemented, obsolete auth keys retired. Provision a real owner securely; rotate previously exposed/reused credentials. Recovery/MFA remain release work. |
 | C03 Sensitive records | In progress | New profiles are server-backed and responses filtered; no new local profile/draft persistence. Legacy-device cleanup, reviewed field policies, attachments and other data paths remain. |
 | H01 Shared persistence | In progress | Accounts/profiles persisted. Other modules remain browser-local; production PostgreSQL and legacy migration not verified. |
@@ -116,14 +237,14 @@ See the [Phase 2 report](<C:/xampp/htdocs/Leap Profile/audit/PHASE-2-REPORT.md>)
 | H07 False save success / attachments | In progress | Profile save awaits acknowledgement and displays errors. Protected file storage and remaining local saves unfinished. |
 | H08 Stale drafts / concurrent writes | Verified locally | Server conflict checks plus explicit unsaved-edit dialog. Browser Keep editing preserves data; Discard resumes navigation; save-in-flight protection and guard tests pass. |
 | H09 Print HTML injection | Verified locally | Two print-security tests pass. |
-| H10 Acting vs viewed identity | Partial | Authenticated ID propagated through calendar/chess; no first-profile fallback; RSVP IDs and read-only actor fields. Remaining local mutations still need server-derived identity. |
+| H10 Acting vs viewed identity | Verified locally | Every mutation now derives its actor from the session on the server. The last gap was the visit pass, where the browser decided who could read a profile; that decision moved to `present()` in the third pass. |
 | H11 Development production start | Verified locally | Build/start checks fail closed; production server bundle outside dist. |
 | M01 Route behavior | Verified locally | Three utility tests; browser refresh/Back/Forward passed. Later lazy-loading smoke checks remain M11. |
 | M02 Arabic/duplicate slugs | Verified locally | New links use immutable unique IDs; ambiguous legacy name links fail safely. |
 | M03 Empty collections / seed revival | Verified locally | Explicit empty collections preserved; no default-group revival; empty quote rendering safe. Loader/render tests pass. |
 | M04 Calendar export times | Verified locally | Actual zoned times; overnight/all-day, invalid input, escaping and UTF-8 folding tested. |
 | M05 Calendar dates / progress | Verified locally | Current-month date/progress controls and synthetic initiative creation/reload at 0% verified. Submitted dates read directly; no fabricated milestones. Browser-local persistence remains H01. |
-| M06 Online chess | Open | Requires real shared game transport/authority. |
+| M06 Online chess | Verified locally | **Stale entry, corrected in the third pass.** This was closed by the code long before it was closed on paper: games are server-authoritative with `FOR UPDATE` locking, moves validated server-side through chess.js, clocks computed on the server, and positions streamed over SSE with an optional Redis relay between instances. Covered by `chess-lifecycle`, `chess-stream` and `cluster-stream`. |
 | M07 Chess lifecycle/history | Verified locally | PGN history/final move preserved, delayed work cancelled, elapsed clocks and duplicate-result protection; five lifecycle tests. Online transport remains M06. |
 | M08 Puzzle definitions | Verified locally | Eight puzzle solution/objective tests pass; seven corrected definitions versioned; invalid replies cannot award completion. |
 | M09 Fabricated statistics | Verified locally | No generated match history or name-based ratings; sample exclusion/deduplication/chronology tested; unverified practice scores labeled clearly. |

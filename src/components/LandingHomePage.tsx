@@ -444,7 +444,7 @@ export const LandingHomePage: React.FC<LandingHomePageProps> = ({
 
             {/* Compact Governorates Leaders Grid: Exactly 1 current leader per governorate */}
             {cityLeadersList.length > 0 && (
-              <div className={`grid grid-cols-1 ${cityLeadersList.length <= 2 ? 'md:grid-cols-2 max-w-4xl' : 'md:grid-cols-2 lg:grid-cols-3'} gap-4`}>
+              <div className={`grid grid-cols-1 ${cityLeadersList.length <= 2 ? 'md:grid-cols-2 max-w-4xl' : 'md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'} gap-4`}>
                 {cityLeadersList.map((item) => {
                   const p = item.profile;
                   const completionPct = p.completionPercentage ?? 100;

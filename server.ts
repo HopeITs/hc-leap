@@ -69,8 +69,19 @@ async function startServer() {
     app.use(productionWeb(path.resolve('dist')));
   }
 
-  const server = app.listen(PORT, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
-    console.log(`Server running on port ${PORT}`);
+  const host = process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1');
+  const server = app.listen(PORT, host, () => {
+    // The bound address, not just the port. In development this binds to 127.0.0.1 only,
+    // and an IPv6-preferring client asked for `localhost` resolves ::1 first, fails, and
+    // falls back — measured at 209 ms per request against 1.8 ms on the same endpoint via
+    // 127.0.0.1. Nothing is wrong with the server, but anyone timing it through
+    // `localhost` concludes otherwise, so it prints the address that is actually listening
+    // (finding L-10). The bind itself stays narrow: widening it to reach ::1 as well would
+    // put a development server on every interface.
+    console.log(`Server running on http://${host === '0.0.0.0' ? 'localhost' : host}:${PORT}`);
+    if (!production && host === '127.0.0.1') {
+      console.log('Use http://127.0.0.1:%d — "localhost" may resolve to ::1 first and add a connection-retry delay.', PORT);
+    }
   });
   let resourceClose: Promise<void> | undefined;
   const closeResources = () => resourceClose ??= (async () => {

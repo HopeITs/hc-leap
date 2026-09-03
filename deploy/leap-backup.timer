@@ -1,0 +1,14 @@
+[Unit]
+Description=Nightly LEAP Profiles database backup
+Documentation=file:///opt/leap/docs/deployment.md
+
+[Timer]
+# 02:30 Asia/Damascus, the programme's own time zone — the quietest hour for a cohort
+# that is asleep rather than for a server on UTC.
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+# Spread the write so a host running several timers does not start them all at once.
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

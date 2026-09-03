@@ -8,11 +8,23 @@ export class HttpError extends Error {
 }
 
 export const citySchema = z.enum(['Aleppo', 'Damascus', 'Homs', 'Lattakia', 'Tartus', 'Hama', 'Al-Hasakah', 'Syria']);
+
+/**
+ * The one password rule, shared by registration and recovery.
+ *
+ * It lived inline in `registrationSchema`, which was fine while registration was the only
+ * way a password could be set. Account recovery is a second way in (finding L-02), and a
+ * recovery path with its own weaker rule is a hole in this one — so both parse the same
+ * schema and the minimum cannot drift between them.
+ */
+export const passwordSchema = z.string().min(15).max(128)
+  .refine(value => value.trim().length >= 15, 'Use at least 15 non-padding characters.');
+
 export const registrationSchema = z.object({
   name: z.string().trim().min(1).max(80), surname: z.string().trim().min(1).max(80),
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/),
   email: z.email().trim().toLowerCase().max(254),
-  password: z.string().min(15).max(128).refine(value => value.trim().length >= 15, 'Use at least 15 non-padding characters.'),
+  password: passwordSchema,
   role: z.enum(['leader', 'trainer', 'volunteer', 'guest']),
   city: citySchema,
   gender: z.enum(['Male', 'Female']).optional(),

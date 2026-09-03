@@ -219,17 +219,28 @@ export function programRoutes(db:Database,production:boolean,storage:BlobStore,s
   router.patch('/entries/:id/publication',run(async(req,res,actor)=>{
     if(!manager(actor))throw new HttpError(403,'Administrator approval is required.');
     const {status}=z.object({status:z.enum(['published','rejected'])}).strict().parse(req.body);
-    // MySQL has no RETURNING; the row is read back inside the same transaction.
     await db.transaction(async tx=>{
-      await tx.query(`UPDATE program_entries SET publication_status=?,revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[status,req.params.id]);
-      const {rows}=await tx.query<EntryRow>('SELECT id FROM program_entries WHERE id=?',[req.params.id]);
+      // Read and lock before writing. The previous order issued the UPDATE first and only
+      // then checked whether the row existed — correct, because the 404 rolled the
+      // transaction back, but it took a write lock on a row it had not confirmed and read
+      // backwards to anyone maintaining it (finding L-11).
+      const {rows}=await tx.query<EntryRow>('SELECT id FROM program_entries WHERE id=? FOR UPDATE',[req.params.id]);
       if(!rows[0])throw new HttpError(404,'Entry not found.');
+      await tx.query(`UPDATE program_entries SET publication_status=?,revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[status,req.params.id]);
       await audit(tx,actor.profileId,`program.entry.${status}`,req.params.id);
     });
     res.json({success:true});
   }));
   router.post('/events/:id/rsvp',run(async(req,res,actor)=>{
-    const updated=await db.transaction(async tx=>{const result=await tx.query<EntryRow>(`SELECT * FROM program_entries WHERE id=? AND kind='event' AND publication_status='published' FOR UPDATE`,[req.params.id]);const raw=result.rows[0];if(!raw)throw new HttpError(404,'Published event not found.');const row={...raw,data:parseJson<Record<string,unknown>>(raw.data)};const current=Array.isArray(row.data.rsvps)?(row.data.rsvps as unknown[]).filter(id=>typeof id==='string') as string[]:[];const next=current.includes(actor.profileId)?current.filter(id=>id!==actor.profileId):[...new Set([...current,actor.profileId])];await tx.query(`UPDATE program_entries SET data=JSON_SET(data,'$.rsvps',JSON_EXTRACT(?,'$')),revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[JSON.stringify(next),row.id]);await audit(tx,actor.profileId,'program.event.rsvp',row.id);return next;});res.json({rsvps:updated,rsvpNames:await resolveRsvpNames([{rsvps:updated} as CalendarEvent])});
+    const updated=await db.transaction(async tx=>{const result=await tx.query<EntryRow>(`SELECT * FROM program_entries WHERE id=? AND kind='event' AND publication_status='published' FOR UPDATE`,[req.params.id]);const raw=result.rows[0];if(!raw)throw new HttpError(404,'Published event not found.');const row={...raw,data:parseJson<Record<string,unknown>>(raw.data)};const current=Array.isArray(row.data.rsvps)?(row.data.rsvps as unknown[]).filter(id=>typeof id==='string') as string[]:[];
+      const leaving=current.includes(actor.profileId);
+      // A cancelled or finished event stops taking attendees, but never traps the people
+      // already on its list: joining is refused, withdrawing stays open. Checking only
+      // for publication let a cancelled event keep collecting people who believed they
+      // were attending something that was not happening (finding L-11).
+      const closed=row.data.status==='Cancelled'||row.data.status==='Completed';
+      if(closed&&!leaving)throw new HttpError(409,row.data.status==='Cancelled'?'This event has been cancelled and is no longer taking attendees.':'This event has already finished and is no longer taking attendees.');
+      const next=leaving?current.filter(id=>id!==actor.profileId):[...new Set([...current,actor.profileId])];await tx.query(`UPDATE program_entries SET data=JSON_SET(data,'$.rsvps',JSON_EXTRACT(?,'$')),revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[JSON.stringify(next),row.id]);await audit(tx,actor.profileId,'program.event.rsvp',row.id);return next;});res.json({rsvps:updated,rsvpNames:await resolveRsvpNames([{rsvps:updated} as CalendarEvent])});
   }));
   router.get('/settings',run(async(_req,res)=>{const {rows}=await db.query<{data:unknown;revision:number}>('SELECT data,revision FROM site_settings WHERE singleton_id=1');res.json({settings:rows[0]?parseJson<SiteSettings>(rows[0].data):null,revision:rows[0]?.revision??0});}));
   router.put('/settings',run(async(req,res,actor)=>{if(actor.role!=='master_admin')throw new HttpError(403,'Only the program administrator can change global settings.');const input=z.object({settings:settingsSchema,revision:z.number().int().min(0)}).strict().parse(req.body);const result=await db.transaction(async tx=>{const existing=await tx.query<{revision:number}>('SELECT revision FROM site_settings WHERE singleton_id=1 FOR UPDATE');const revision=existing.rows[0]?.revision??0;if(revision!==input.revision)throw new HttpError(409,'Settings changed elsewhere. Reload before saving.');if(revision===0)await tx.query('INSERT INTO site_settings(singleton_id,data) VALUES(1,?)',[JSON.stringify(input.settings)]);else await tx.query('UPDATE site_settings SET data=?,revision=revision+1,updated_at=UTC_TIMESTAMP(3) WHERE singleton_id=1',[JSON.stringify(input.settings)]);await audit(tx,actor.profileId,'settings.update','1');return revision+1;});res.json({settings:input.settings,revision:result});}));

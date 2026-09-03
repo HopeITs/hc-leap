@@ -106,7 +106,10 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
   // Visit Permissions: Admins, Trainers & Volunteers have direct access. Leaders & Guests need an approved pass.
   const hasVisitAccess = canUserVisitProfile(effectiveRole, loggedInUserId, profile.id, visitPasses);
   const activePass = getVisitPassForUser(loggedInUserId, profile.id, visitPasses);
-  const isDirectVisitor = isAnyAdmin(effectiveRole) || effectiveRole === 'trainer' || effectiveRole === 'volunteer';
+  // Who reaches a profile without a pass. Volunteers were listed here and are not: the
+  // server grants them no more than any other peer, so they hold passes like everyone
+  // else and should see the active-pass banner when they do.
+  const isDirectVisitor = isAnyAdmin(effectiveRole) || effectiveRole === 'trainer';
   const isVisitingWithPass = !isProfileOwner && !isDirectVisitor && activePass?.status === 'approved';
 
   // Count pending visit requests for this profile owner
@@ -426,7 +429,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({
       </div>
 
       {/* Main Container */}
-      <main className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 md:pt-10">
+      <main className="max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 md:px-8 pt-6 md:pt-10">
         
         {/* Active Visit Pass Notice (Shown when visiting someone else's profile via an approved pass) */}
         {isVisitingWithPass && (

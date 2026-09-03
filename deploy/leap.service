@@ -1,0 +1,71 @@
+# systemd unit for LEAP Profiles.
+#
+# Install:
+#   sudo cp deploy/leap.service /etc/systemd/system/leap.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now leap
+#
+# Nothing restarted this application before. A crash, an out-of-memory kill or a host
+# reboot took the programme offline until somebody noticed and ran `npm start` by hand.
+
+[Unit]
+Description=LEAP Profiles
+Documentation=file:///opt/leap/docs/deployment.md
+After=network-online.target mariadb.service
+Wants=network-online.target
+# Not `Requires=`: if the database is briefly unavailable the application should fail its
+# readiness probe and be restarted, not be stopped along with the database.
+After=redis.service
+
+[Service]
+Type=simple
+User=leap
+Group=leap
+WorkingDirectory=/opt/leap
+
+# Secrets live in a root-owned file readable only by this unit's user, outside the
+# working directory and outside any web document root. The application refuses to start
+# in production if it finds a credential file beside itself.
+EnvironmentFile=/etc/leap/leap.env
+ExecStart=/usr/bin/node scripts/start-production.cjs
+
+# The application handles SIGTERM: it stops accepting connections, ends the chess event
+# streams so those intentionally long-lived responses do not hold the drain open, waits
+# for in-flight requests, then closes the database. It gives itself 15 seconds before
+# forcing the issue, so systemd must allow more than that or it will SIGKILL a shutdown
+# that was working.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+Restart=always
+RestartSec=5s
+# A process that dies five times in a minute is not going to be fixed by a sixth restart;
+# let it stay down so the alert is unambiguous.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Logs go to the journal as structured JSON lines. `journalctl -u leap -f` follows them;
+# `journalctl -u leap --since today | jq` reads them.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=leap
+
+# Hardening. The application needs to read its own directory and write uploaded files to
+# LEAP_STORAGE_DIR — nothing else on the filesystem.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+ReadWritePaths=/var/lib/leap/storage
+# Must match LEAP_STORAGE_DIR in /etc/leap/leap.env. The application refuses a storage
+# directory inside a web document root or inside its own project directory.
+
+[Install]
+WantedBy=multi-user.target

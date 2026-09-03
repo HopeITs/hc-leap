@@ -19,6 +19,7 @@
     "admin:create": "node --import tsx scripts/create-admin.ts",
     "db:migrate": "node --import tsx scripts/migrate-database.ts",
     "db:migrate:status": "node --import tsx scripts/migrate-status.ts",
+    "db:reset:test": "node --import tsx scripts/reset-test-database.ts",
     "db:migrate:attachments": "node --import tsx scripts/migrate-attachment-bytes.ts",
     "db:migrate:photos": "node --import tsx scripts/migrate-profile-photos.ts",
     "db:backup": "node scripts/backup-production.cjs",
@@ -43,6 +44,9 @@
     "recharts": "^3.10.1",
     "redis": "^5.12.1",
     "zod": "^4.5.4"
+  },
+  "overrides": {
+    "qs": "^6.16.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
