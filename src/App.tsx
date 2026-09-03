@@ -14,7 +14,7 @@ const AboutUsView = React.lazy(() => import('./components/AboutUsView').then(mod
 const LeadersLobbyView = React.lazy(() => import('./components/LeadersLobbyView').then(module => ({default:module.LeadersLobbyView})));
 const ResourceLibraryView = React.lazy(() => import('./components/ResourceLibraryView').then(module => ({default:module.ResourceLibraryView})));
 const MonthlyCalendarView = React.lazy(() => import('./components/MonthlyCalendarView').then(module => ({default:module.MonthlyCalendarView})));
-import { AuthPortalModal } from './components/AuthPortalModal';
+import { AuthPortalPage } from './components/AuthPortalPage';
 import { Footer } from './components/Footer';
 import { getProfileSlug } from './utils/slug';
 import { readNavigation, navigationUrl } from './utils/navigation';
@@ -45,7 +45,6 @@ function MainApp() {
 
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const directory = useProfileDirectory();
   const profiles = directory.profiles;
   const userRole = authSession?.role ?? 'guest';
@@ -122,7 +121,7 @@ function MainApp() {
   const showOperationError = (error: unknown) => setNavNotice(error instanceof Error ? error.message : 'The operation failed. Please try again.');
 
   const handleAuthSuccess = async (session: AuthSession, _newProfile?: LeaderProfile) => {
-    setAuthSession(session); setShowAuthModal(false); setActiveProfileId(session.profileId); setActiveTab('profile-view');
+    setAuthSession(session); setActiveProfileId(session.profileId); setActiveTab('profile-view');
     try {
       await reloadProfiles();
       await directory.ensureProfile(session.profileId);
@@ -135,14 +134,15 @@ function MainApp() {
       try {
         const session = await refreshCurrentSession();
         if (cancelled) return;
-        setAuthSession(session); setShowAuthModal(!session);
+        setAuthSession(session);
+        if (!session) window.history.replaceState({}, '', '/login');
         if (session) {
           await directory.loadPage();
           await directory.ensureProfile(session.profileId);
           if (!cancelled) setActiveProfileId(id => id || session.profileId);
           if(session.status==='Approved') await reloadProgramState();
         }
-      } catch (error) { if (!cancelled) { showOperationError(error); setShowAuthModal(true); } }
+      } catch (error) { if (!cancelled) { showOperationError(error); window.history.replaceState({}, '', '/login'); } }
       finally { if (!cancelled) setSessionLoading(false); }
     })();
     return () => { cancelled = true; };
@@ -152,14 +152,17 @@ function MainApp() {
     try {
       await clearCurrentSession();
       setAuthSession(null); directory.clear(); setVisitPasses([]); setActiveProfileId('');
-      setShowAuthModal(true); setActiveTab('home');
+      setActiveTab('home');
+      window.history.replaceState({}, '', '/login');
     } catch (error) { showOperationError(error); }
   };
-  const handleOpenAuthModal = () => setShowAuthModal(true);
-
   // History is read only on initial render and popstate, not on every data update.
   useEffect(() => {
       const restore = () => {
+        if (!authSession) {
+          window.history.replaceState({}, '', '/login');
+          return;
+        }
         const next = readNavigation(new URL(window.location.href));
         if(!navigationGuard.canLeave(() => { setActiveTab(next.tab); setActiveProfileId(next.profile); })) {
         window.history.pushState({},'',navigationUrl(routeRef.current.tab,routeRef.current.profile));
@@ -169,12 +172,16 @@ function MainApp() {
     };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [authSession]);
   useEffect(() => {
     if (sessionLoading) return;
+    if (!authSession) {
+      if (window.location.pathname !== '/login') window.history.replaceState({}, '', '/login');
+      return;
+    }
     const target = navigationUrl(activeTab, activeProfileId);
     if (window.location.pathname + window.location.search !== target) window.history.pushState({}, '', target);
-  }, [activeTab, activeProfileId, sessionLoading]);
+  }, [activeTab, activeProfileId, sessionLoading, authSession]);
   useEffect(() => {
     if (sessionLoading || !authSession || !activeProfileId) return;
     if (profiles.some(profile => profile.id === activeProfileId)) return;
@@ -289,6 +296,19 @@ function MainApp() {
 
   const loggedInProfile = profiles.find((p) => p.id === loggedInLeaderId) || null;
 
+  if (sessionLoading) {
+    return (
+      <main className="min-h-screen grid place-items-center bg-slate-950 px-6 text-center text-white">
+        <p role="status" className="text-sm font-bold tracking-wide">Connecting securely… / جارٍ الاتصال الآمن</p>
+      </main>
+    );
+  }
+
+  // Do not mount any application navigation or protected views until the server has
+  // confirmed an HTTP-only session. Client-side gating is only defence in depth; API
+  // authorization remains the security boundary for every protected record and action.
+  if (!authSession) return <AuthPortalPage onAuthSuccess={handleAuthSuccess} />;
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F4FAFC] text-[#073D55] font-['Be_Vietnam_Pro'] antialiased">
       {/* First tab stop on the page: lets keyboard and screen-reader users jump past the
@@ -315,13 +335,6 @@ function MainApp() {
         isVisitHubOpen={isVisitHubOpen}
         onSetVisitHubOpen={setIsVisitHubOpen}
         onLogout={handleLogout}
-        onOpenAuthModal={handleOpenAuthModal}
-      />
-
-      {/* Primary Authentication & Registration Portal Modal */}
-      <AuthPortalModal
-        isOpen={!sessionLoading && showAuthModal}
-        onAuthSuccess={handleAuthSuccess}
       />
 
       {/* Dismissible Navigation Notice Banner */}
@@ -359,7 +372,6 @@ function MainApp() {
 
       {/* Main App Content Views Protected by Unified Error Boundary */}
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {sessionLoading && <p role="status" className="p-8 text-center">Connecting securely… / جارٍ الاتصال الآمن</p>}
         <ErrorBoundary
           onOpenDebugModal={() => setIsDebugModalOpen(true)}
           onReset={() => {

@@ -28,13 +28,40 @@ button, [role="button"], a, input, select, textarea { touch-action: manipulation
 html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: start; }
 
 html[lang="ar"], html[dir="rtl"] {
-  font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+  font-family: 'Somar Sans', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
 }
 
 html[lang="ar"] .font-cinzel,
 html[dir="rtl"] .font-cinzel {
-  font-family: 'Cairo', 'Cinzel', serif;
+  font-family: 'Cinzel', 'Somar Sans', 'Cairo', serif;
   font-weight: 700;
+}
+
+html[dir="rtl"] .auth-page,
+html[lang="ar"] .auth-page,
+html[dir="rtl"] .auth-page *:not(.material-symbols-outlined),
+html[lang="ar"] .auth-page *:not(.material-symbols-outlined) {
+  font-family: 'Somar Sans', 'Cairo', 'Tajawal', system-ui, sans-serif;
+}
+
+html[dir="rtl"] .auth-page .material-symbols-outlined,
+html[lang="ar"] .auth-page .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+}
+
+/* Latin words on the auth page (LEAP, the wordmark, headings) stay in Cinzel;
+   Arabic glyphs in the same run fall through to the Arabic faces after it. */
+.auth-page .font-cinzel,
+html[dir="rtl"] .auth-page .font-cinzel,
+html[lang="ar"] .auth-page .font-cinzel {
+  font-family: 'Cinzel', 'Somar Sans', 'Cairo', serif;
+}
+
+.auth-page input:focus-visible,
+.auth-page select:focus-visible,
+.auth-page textarea:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
 }
 
 @layer base {
@@ -130,5 +157,3 @@ html[dir="rtl"] .font-cinzel {
   scrollbar-width: thin;
   scrollbar-color: #3AA5AF #052b3c;
 }
-
-

@@ -172,7 +172,7 @@ export function productionWeb(distDirectory: string) {
     res.setHeader('Cache-Control',filePath.startsWith(path.join(dist,'assets')+path.sep) ? 'public, max-age=31536000, immutable' : 'no-cache');
   }}));
   web.get('*',(req,res) => {
-    if (req.path !== '/' && !/^\/leaders\/[^/]+\/?$/.test(req.path)) {
+    if (!['/', '/login'].includes(req.path) && !/^\/leaders\/[^/]+\/?$/.test(req.path)) {
       res.status(404).type('text').send('Page not found. Return to / to continue.');
       return;
     }

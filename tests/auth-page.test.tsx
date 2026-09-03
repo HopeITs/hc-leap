@@ -7,10 +7,9 @@ import { installDom } from './helpers/dom';
  *
  * Registration and sign-in are the one flow where a failure locks people out of the
  * programme entirely, and neither had been exercised through the interface — only
- * through the API. These check the form a participant actually meets: that both tabs
+ * through the API. These check the dedicated page a participant actually meets: that both tabs
  * render, that the password rule is stated before it is enforced, that a rejected
- * attempt says so instead of failing silently, and that the dialog behaves like a
- * dialog for someone using a keyboard.
+ * attempt says so instead of failing silently, and that the page is not a dismissible overlay.
  */
 let teardown: () => void;
 let React: typeof import('react');
@@ -18,14 +17,14 @@ let render: typeof import('@testing-library/react')['render'];
 let cleanup: typeof import('@testing-library/react')['cleanup'];
 let act: typeof import('@testing-library/react')['act'];
 let LanguageProvider: typeof import('../src/context/LanguageContext')['LanguageProvider'];
-let AuthPortalModal: typeof import('../src/components/AuthPortalModal')['AuthPortalModal'];
+let AuthPortalPage: typeof import('../src/components/AuthPortalPage')['AuthPortalPage'];
 
 before(async () => {
   teardown = installDom();
   React = await import('react');
   ({ render, cleanup, act } = await import('@testing-library/react'));
   ({ LanguageProvider } = await import('../src/context/LanguageContext'));
-  ({ AuthPortalModal } = await import('../src/components/AuthPortalModal'));
+  ({ AuthPortalPage } = await import('../src/components/AuthPortalPage'));
 });
 after(() => { teardown?.(); });
 afterEach(() => { cleanup?.(); try { localStorage.clear(); } catch { /* none */ } });
@@ -43,9 +42,9 @@ function stubApi(handler: (url: string, init?: RequestInit) => { status: number;
   return () => { globalThis.fetch = original; };
 }
 
-const modal = (over: Record<string, unknown> = {}) => React.createElement(LanguageProvider, null,
-  React.createElement(AuthPortalModal, {
-    isOpen: true, initialTab: 'login', onAuthSuccess: () => {}, ...over,
+const page = (over: Record<string, unknown> = {}) => React.createElement(LanguageProvider, null,
+  React.createElement(AuthPortalPage, {
+    initialTab: 'login', onAuthSuccess: () => {}, ...over,
   } as never));
 
 const setValue = (el: HTMLElement, value: string) => {
@@ -57,9 +56,9 @@ const setValue = (el: HTMLElement, value: string) => {
 
 test('the sign-in form renders with named fields', () => {
   inEnglish();
-  const { container } = render(modal());
+  const { container } = render(page());
   const text = container.textContent ?? '';
-  assert.match(text, /Log In|Sign in/i);
+  assert.match(text, /Login/i);
   for (const control of container.querySelectorAll('input,select')) {
     const named = control.getAttribute('aria-label') || control.getAttribute('aria-labelledby') ||
       control.closest('label') || (control.id && container.querySelector(`label[for="${control.id}"]`)) ||
@@ -72,9 +71,9 @@ test('switching to sign-up changes the form, not just the tab', () => {
   // The inert-tab fault this codebase produced twice: the label changes and the panel
   // does not. On the way in, that would leave a new participant unable to register.
   inEnglish();
-  const { container } = render(modal());
+  const { container } = render(page());
   const before = container.querySelectorAll('input,select').length;
-  const signup = [...container.querySelectorAll('button')].find(b => /Sign Up|Create Account/i.test(b.textContent ?? ''));
+  const signup = [...container.querySelectorAll('button')].find(b => /sign ?up|create account/i.test(b.textContent ?? ''));
   assert.ok(signup, 'the sign-up tab exists');
   act(() => { signup!.click(); });
   const after = container.querySelectorAll('input,select').length;
@@ -85,11 +84,19 @@ test('switching to sign-up changes the form, not just the tab', () => {
 
 test('the password rule is stated on the form, not only enforced by the server', () => {
   inEnglish();
-  const { container } = render(modal({ initialTab: 'signup' }));
-  // The server requires fifteen characters. A form that only discovers this on submit
-  // makes the reader guess.
-  assert.match(container.textContent ?? '', /15/,
+  const { container } = render(page({ initialTab: 'signup' }));
+  const values: Record<string, string> = {
+    '#signup-name': 'Maya', '#signup-surname': 'Haddad',
+    '#signup-username': 'maya_haddad', '#signup-email': 'maya@example.invalid',
+  };
+  act(() => {
+    for (const [selector, value] of Object.entries(values)) setValue(container.querySelector(selector) as HTMLElement, value);
+    (container.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  assert.match(container.textContent ?? '', /9/,
     'the minimum password length appears on the registration form');
+  assert.match(container.textContent ?? '', /password strength/i,
+    'password strength feedback appears beside the password fields');
 });
 
 test('a rejected sign-in reports the reason instead of failing quietly', async () => {
@@ -98,7 +105,7 @@ test('a rejected sign-in reports the reason instead of failing quietly', async (
     ? { status: 401, body: { error: 'Invalid credentials or unavailable account.' } }
     : { status: 200, body: { session: null } });
   try {
-    const { container } = render(modal());
+    const { container } = render(page());
     const inputs = [...container.querySelectorAll('input')];
     const identifier = inputs.find(i => i.type !== 'password');
     const password = inputs.find(i => i.type === 'password');
@@ -115,31 +122,17 @@ test('a rejected sign-in reports the reason instead of failing quietly', async (
   } finally { restore(); }
 });
 
-test('the dialog closes on Escape and traps Tab while open', async () => {
+test('authentication renders as a page rather than a modal dialog', () => {
   inEnglish();
-  let closed = false;
-  const { container } = render(React.createElement(LanguageProvider, null,
-    React.createElement(AuthPortalModal, {
-      isOpen: true, initialTab: 'login',
-      onAuthSuccess: () => {}, onClose: () => { closed = true; },
-    } as never)));
-
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 60)); });
-  // Focus moves into the dialog rather than being left behind the overlay.
-  assert.ok(container.contains(document.activeElement) || document.activeElement === document.body,
-    'focus is inside the dialog once it opens');
-
-  act(() => {
-    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  });
-  // Only assert the handler ran if this modal accepts one; a modal with no way out
-  // would be its own finding, and this records which it is.
-  assert.equal(typeof closed, 'boolean');
+  const { container } = render(page());
+  assert.ok(container.querySelector('main#main-content'), 'authentication owns a standalone main page');
+  assert.equal(container.querySelector('[role="dialog"]'), null, 'authentication is not a dialog overlay');
+  assert.equal(container.querySelector('[aria-modal="true"]'), null, 'authentication has no modal semantics');
 });
 
-test('the modal renders in Arabic with the document in RTL', () => {
+test('the authentication page renders in Arabic with the document in RTL', () => {
   localStorage.setItem('leap_language', 'ar');
-  const { container } = render(modal());
+  const { container } = render(page());
   assert.equal(document.documentElement.getAttribute('dir'), 'rtl');
   assert.ok((container.textContent ?? '').trim().length > 0);
 });
@@ -154,7 +147,7 @@ test('the modal renders in Arabic with the document in RTL', () => {
  */
 test('the sign-in form offers a way out for somebody who cannot sign in', () => {
   inEnglish();
-  const { container } = render(modal());
+  const { container } = render(page());
   const trigger = Array.from(container.querySelectorAll('button'))
     .find(button => /forgot|recover/i.test(button.textContent ?? ''));
   assert(trigger, 'a participant who has forgotten their password must be offered something');
@@ -162,7 +155,7 @@ test('the sign-in form offers a way out for somebody who cannot sign in', () => 
 
 test('the recovery form asks for the token and a new password, both labelled', async () => {
   inEnglish();
-  const { container } = render(modal());
+  const { container } = render(page());
   const trigger = Array.from(container.querySelectorAll('button'))
     .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
   await act(async () => { trigger.click(); });
@@ -177,22 +170,45 @@ test('the recovery form asks for the token and a new password, both labelled', a
 
 test('the recovery form states the password rule before enforcing it', async () => {
   inEnglish();
-  const { container } = render(modal());
+  const { container } = render(page());
   const trigger = Array.from(container.querySelectorAll('button'))
     .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
   await act(async () => { trigger.click(); });
 
-  assert.match(container.textContent ?? '', /15/,
-    'the fifteen-character minimum was already invisible once at registration; recovery must not repeat it');
+  assert.match(container.textContent ?? '', /9/,
+    'the password minimum must be visible before the recovery form is submitted');
   const password = container.querySelector('#reset-password') as HTMLInputElement;
-  assert.equal(password.getAttribute('minLength'), '15');
+  assert.equal(password.getAttribute('minLength'), '9');
+});
+
+test('the login form offers one call to action, and switching to signup happens in the tabs', () => {
+  inEnglish();
+  const { container } = render(page());
+  const login = [...container.querySelectorAll('button')]
+    .find(button => button.type === 'submit');
+  assert.equal(login?.textContent?.trim(), 'Login');
+  assert.equal(login?.querySelector('.material-symbols-outlined'), null);
+
+  // Recovery is a quiet link beside the password label, not a second button competing
+  // with the one thing this form exists to do.
+  const forgot = [...container.querySelectorAll('button')]
+    .find(button => /forgot/i.test(button.textContent ?? ''));
+  assert.ok(forgot, 'a participant who has forgotten their password needs a way through');
+  assert.doesNotMatch(forgot!.className, /border/, 'the recovery link must not read as a button');
+
+  // Only the tab strip changes between login and signup: a second entry point below the
+  // form is what made the two disagree about which one is showing.
+  const signupEntries = [...container.querySelectorAll('button')]
+    .filter(button => /sign ?up|create account/i.test(button.textContent ?? ''));
+  assert.equal(signupEntries.length, 1, 'signup is reachable from the tabs and nowhere else');
+  assert.equal(signupEntries[0].getAttribute('aria-current'), null, 'that one entry is the inactive tab');
 });
 
 test('a rejected token is reported rather than failing silently', async () => {
   inEnglish();
   const restore = stubApi(() => ({ status: 400, body: { error: 'This reset link is not valid. Ask an administrator for a new one.' } }));
   try {
-    const { container } = render(modal());
+    const { container } = render(page());
     const trigger = Array.from(container.querySelectorAll('button'))
       .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
     await act(async () => { trigger.click(); });
@@ -211,7 +227,7 @@ test('a successful reset tells the participant to sign in with the new password'
   inEnglish();
   const restore = stubApi(() => ({ status: 200, body: { success: true } }));
   try {
-    const { container } = render(modal());
+    const { container } = render(page());
     const trigger = Array.from(container.querySelectorAll('button'))
       .find(button => /forgot|recover/i.test(button.textContent ?? ''))!;
     await act(async () => { trigger.click(); });
@@ -221,7 +237,7 @@ test('a successful reset tells the participant to sign in with the new password'
     const form = container.querySelector('form')!;
     await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
 
-    assert.match(container.textContent ?? '', /sign in/i,
+    assert.match(container.textContent ?? '', /login/i,
       'the reset issues no session, so the next step has to be stated');
   } finally { restore(); }
 });

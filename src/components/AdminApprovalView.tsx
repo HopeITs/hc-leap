@@ -1661,8 +1661,8 @@ export const AdminApprovalView: React.FC<AdminApprovalViewProps> = ({
                               </button>
 
                               {/* Account recovery (finding L-02). There was no way back into
-                                  an account at all, against a fifteen-character password
-                                  minimum — the only remedy was editing a hash by hand. */}
+                                  an account at all despite the password minimum — the only
+                                  remedy was editing a hash by hand. */}
                               <button
                                 onClick={() => handleIssuePasswordReset(p.id, p.fullName || `${p.name} ${p.surname}`)}
                                 className="p-1.5 text-amber-700 bg-amber-50 hover:bg-amber-600 hover:text-white rounded-lg border border-amber-300 transition-colors"

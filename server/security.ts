@@ -2,6 +2,13 @@ import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { AuthSession } from '../src/types/auth';
 import type { Request } from 'express';
+import {
+  accountEmailSchema,
+  accountNameSchema,
+  accountPasswordSchema,
+  accountPhoneSchema,
+  usernameSchema,
+} from '../src/utils/authValidation';
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -17,18 +24,17 @@ export const citySchema = z.enum(['Aleppo', 'Damascus', 'Homs', 'Lattakia', 'Tar
  * recovery path with its own weaker rule is a hole in this one — so both parse the same
  * schema and the minimum cannot drift between them.
  */
-export const passwordSchema = z.string().min(15).max(128)
-  .refine(value => value.trim().length >= 15, 'Use at least 15 non-padding characters.');
+export const passwordSchema = accountPasswordSchema;
 
 export const registrationSchema = z.object({
-  name: z.string().trim().min(1).max(80), surname: z.string().trim().min(1).max(80),
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/),
-  email: z.email().trim().toLowerCase().max(254),
+  name: accountNameSchema, surname: accountNameSchema,
+  username: usernameSchema,
+  email: accountEmailSchema,
   password: passwordSchema,
   role: z.enum(['leader', 'trainer', 'volunteer', 'guest']),
   city: citySchema,
   gender: z.enum(['Male', 'Female']).optional(),
-  mobileWhatsapp: z.string().trim().max(40).optional(),
+  mobileWhatsapp: accountPhoneSchema.optional(),
 }).strict();
 
 // Node's maintained scrypt implementation. At these parameters a derivation costs

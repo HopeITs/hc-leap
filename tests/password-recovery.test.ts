@@ -17,7 +17,7 @@ import { hashPassword, verifyPassword } from '../server/security';
  * Account recovery (finding L-02).
  *
  * There was none. No reset flow, no recovery mail, no admin path — while registration
- * enforces a fifteen-character minimum. A participant who forgot their password could
+ * enforces a password minimum. A participant who forgot their password could
  * only be helped by someone writing a scrypt hash into the database by hand.
  *
  * Recovery here is administrator-issued rather than emailed, because no address in this
@@ -160,7 +160,7 @@ test('issuing a new token invalidates the one issued before it', async () => {
 test('a reset password must satisfy the same rule as registration', async () => {
   const { data } = await issueToken('center', 'leader');
   const short = await request('/auth/reset-password', 'POST', { token: data.token, password: 'short' });
-  assert.equal(short.status, 400, 'recovery must not be a way around the fifteen-character minimum');
+  assert.equal(short.status, 400, 'recovery must not be a way around the password minimum');
 });
 
 test('a leader cannot issue a reset token for anybody, including themselves', async () => {

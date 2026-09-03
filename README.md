@@ -47,7 +47,7 @@ There is no default administrator password. Stop the development server before p
 ```text
 LEAP_ADMIN_EMAIL=<your administrator email>
 LEAP_ADMIN_USERNAME=<3–40 lowercase letters, digits or underscores>
-LEAP_ADMIN_PASSWORD=<a unique passphrase of at least 15 characters>
+LEAP_ADMIN_PASSWORD=<a unique passphrase of at least 9 characters>
 LEAP_ADMIN_NAME=<first name>
 LEAP_ADMIN_SURNAME=<surname>
 LEAP_ADMIN_CITY=Aleppo

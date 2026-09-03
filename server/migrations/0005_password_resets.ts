@@ -6,7 +6,7 @@ const TABLE = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
  * Single-use, expiring password reset tokens.
  *
  * Finding L-02: there was no way to recover an account at all — no reset flow, no
- * recovery mail, no administrator path — while registration enforces a fifteen-character
+ * recovery mail and no administrator path while registration enforces a password
  * minimum. The only remedy for a forgotten password was someone writing a scrypt hash
  * into `accounts` by hand.
  *

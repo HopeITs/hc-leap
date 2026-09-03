@@ -5,7 +5,7 @@ import { hashPassword, hashToken, HttpError } from './security';
 /**
  * Administrator-issued account recovery (finding L-02).
  *
- * There was no recovery path of any kind, against a fifteen-character password minimum.
+ * There was no recovery path of any kind despite the enforced password minimum.
  * The only remedy for a forgotten password was hand-editing a scrypt hash into the
  * database, which does not scale past the first cohort.
  *

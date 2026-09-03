@@ -109,8 +109,8 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, pa
 
               <p className="text-xs text-[#073D55]/70 leading-relaxed">
                 {isAr
-                  ? 'يفتح المشارك صفحة تعيين كلمة مرور جديدة، ويلصق الرمز، ويختار كلمة مرور من 15 حرفاً على الأقل. ستنتهي جميع جلساته المفتوحة.'
-                  : 'The participant opens the password reset page, pastes this token and chooses a password of at least 15 characters. Every session already open on their account will end.'}
+                  ? 'يفتح المشارك صفحة تعيين كلمة مرور جديدة، ويلصق الرمز، ويختار كلمة مرور من 9 أحرف على الأقل. ستنتهي جميع جلساته المفتوحة.'
+                  : 'The participant opens the password reset page, pastes this token and chooses a password of at least 9 characters. Every session already open on their account will end.'}
               </p>
             </>
           )}
