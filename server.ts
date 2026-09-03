@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { readdir } from 'node:fs/promises';
-import { securityHeaders, productionWeb, parseTrustProxy, findExposedSecrets } from './server/web';
+import { securityHeaders, productionWeb, parseTrustProxy, findExposedSecrets, portConflictMessage, resolveListenHosts, listenAll } from './server/web';
 import { openDatabase } from './server/database';
 import { runMigrations } from './server/migrate';
 import { createApi } from './server/api';
@@ -69,47 +69,65 @@ async function startServer() {
     app.use(productionWeb(path.resolve('dist')));
   }
 
-  const host = process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1');
-  const server = app.listen(PORT, host, () => {
-    // The bound address, not just the port. In development this binds to 127.0.0.1 only,
-    // and an IPv6-preferring client asked for `localhost` resolves ::1 first, fails, and
-    // falls back — measured at 209 ms per request against 1.8 ms on the same endpoint via
-    // 127.0.0.1. Nothing is wrong with the server, but anyone timing it through
-    // `localhost` concludes otherwise, so it prints the address that is actually listening
-    // (finding L-10). The bind itself stays narrow: widening it to reach ::1 as well would
-    // put a development server on every interface.
-    console.log(`Server running on http://${host === '0.0.0.0' ? 'localhost' : host}:${PORT}`);
-    if (!production && host === '127.0.0.1') {
-      console.log('Use http://127.0.0.1:%d — "localhost" may resolve to ::1 first and add a connection-retry delay.', PORT);
-    }
-  });
   let resourceClose: Promise<void> | undefined;
   const closeResources = () => resourceClose ??= (async () => {
     chessStream?.close();
     await cluster?.close();
     await db.close();
   })();
-  // A port collision must fail loudly: a stale process left bound to this port would
-  // otherwise keep answering, and anyone testing the site would be testing the ghost.
-  server.on('error', (error: NodeJS.ErrnoException) => {
-    if (error.code === 'EADDRINUSE') {
-      console.error(`Port ${PORT} is already in use. Stop the other process before starting LEAP.`);
-    } else {
-      console.error('Server failed to start:', error.message);
-    }
-    void closeResources().finally(() => process.exit(1));
-  });
-  server.requestTimeout=30_000;
-  server.headersTimeout=35_000;
-  server.keepAliveTimeout=5_000;
-  let shuttingDown=false;
+
+  // Development listens on 127.0.0.1 *and* ::1, so `http://localhost:3000` — the address
+  // everybody actually types — works directly. Binding only 127.0.0.1 meant an
+  // IPv6-preferring browser tried ::1 first, got nothing, and fell back: measured at
+  // 208 ms through `localhost` against 37 ms through 127.0.0.1. Both are loopback, so the
+  // server is no more exposed than it was. Production binds 0.0.0.0 behind its proxy.
+  const hosts = resolveListenHosts({ production, host: process.env.HOST });
+  let bound: Awaited<ReturnType<typeof listenAll>>;
+  try {
+    bound = await listenAll(app, PORT, hosts);
+  } catch (error) {
+    // A port collision must fail loudly: a stale process left bound to this port would
+    // otherwise keep answering, and anyone testing the site would be testing the ghost.
+    const failure = error as NodeJS.ErrnoException;
+    console.error(failure.code === 'EADDRINUSE'
+      ? portConflictMessage(PORT)
+      : `Server failed to start: ${failure.message}`);
+    await closeResources();
+    process.exit(1);
+  }
+
+  for (const server of bound.servers) {
+    server.requestTimeout = 30_000;
+    server.headersTimeout = 35_000;
+    server.keepAliveTimeout = 5_000;
+    // A listener that dies after startup must not take the process down silently.
+    server.on('error', (error: NodeJS.ErrnoException) => {
+      console.error('Server error:', error.message);
+    });
+  }
+
+  // `localhost` is printed because it now genuinely works — that is the whole point of
+  // binding both loopback addresses. The addresses themselves are listed underneath so a
+  // host that could not bind ::1 shows that plainly rather than leaving it to be guessed.
+  console.log(`Server running on http://localhost:${PORT}`);
+  if (!production) console.log(`Listening on ${bound.hosts.join(' and ')}.`);
+
+  let shuttingDown = false;
   const shutdown = () => {
-    if(shuttingDown)return;shuttingDown=true;
+    if (shuttingDown) return; shuttingDown = true;
     // End SSE responses before draining HTTP; otherwise those intentionally long-lived
     // connections force every graceful shutdown into the 15-second timeout.
     chessStream?.close();
-    server.close(() => { void closeResources().finally(() => process.exit(0)); });
-    setTimeout(()=>{server.closeAllConnections();void closeResources().finally(()=>process.exit(1));},15_000).unref();
+    // Every listener has to drain, not just the first, or the process lingers until the
+    // forced-exit timer fires on a shutdown that was otherwise clean.
+    let remaining = bound.servers.length;
+    for (const server of bound.servers) {
+      server.close(() => { if (--remaining === 0) void closeResources().finally(() => process.exit(0)); });
+    }
+    setTimeout(() => {
+      for (const server of bound.servers) server.closeAllConnections();
+      void closeResources().finally(() => process.exit(1));
+    }, 15_000).unref();
   };
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);

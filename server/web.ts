@@ -1,4 +1,5 @@
 import express from 'express';
+import type { Server } from 'node:http';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import helmet from 'helmet';
@@ -19,6 +20,109 @@ export function parseTrustProxy(raw: string | undefined): number {
     throw new Error('APP_TRUST_PROXY must be an integer hop count between 0 and 10, not a boolean.');
   }
   return value;
+}
+
+/**
+ * The addresses the server should listen on.
+ *
+ * Development binds **both** loopback addresses. It used to bind `127.0.0.1` alone, and
+ * on Windows — or any client that prefers IPv6 — `localhost` resolves `::1` first, where
+ * nothing was listening. Measured on the development machine: `127.0.0.1` answered in
+ * 37 ms, `localhost` took 208 ms after falling back to IPv4, and `[::1]` never answered
+ * at all. Every request through the address a developer actually types paid for a failed
+ * connection first.
+ *
+ * An earlier attempt at this printed a note on startup telling the developer to type
+ * `127.0.0.1` instead. That documented the defect rather than fixing it, and put a
+ * warning on every single start. Listening on both addresses fixes it and keeps the
+ * server exactly as unexposed as it was: two loopback bindings, nothing on the network.
+ *
+ * An explicit `HOST` is obeyed exactly and never widened — someone who names an address
+ * means that address.
+ */
+export function resolveListenHosts(options: { production: boolean; host?: string }): string[] {
+  const explicit = (options.host ?? '').trim();
+  if (explicit) return [explicit];
+  return options.production ? ['0.0.0.0'] : ['127.0.0.1', '::1'];
+}
+
+/**
+ * Listens on every requested address, sharing one application.
+ *
+ * The first address is required: failing to bind it is a real startup failure and the
+ * error is re-thrown so the caller can explain it. The rest are best-effort, because a
+ * host with IPv6 switched off has no `::1` to bind and must still be able to run the
+ * application. A machine like that simply gets one listener instead of two.
+ *
+ * `EADDRINUSE` on the primary address always propagates, so a port collision still fails
+ * loudly rather than leaving a half-bound server that answers on one family only — which
+ * would be the same "testing the ghost" problem in a new disguise.
+ */
+export async function listenAll(
+  app: express.Express,
+  port: number,
+  hosts: string[],
+): Promise<{ servers: Server[]; hosts: string[] }> {
+  const servers: Server[] = [];
+  const bound: string[] = [];
+
+  for (const [index, host] of hosts.entries()) {
+    try {
+      const server = await new Promise<Server>((resolve, reject) => {
+        const candidate = app.listen(port, host);
+        const onError = (error: Error) => { candidate.close(); reject(error); };
+        candidate.once('error', onError);
+        candidate.once('listening', () => { candidate.removeListener('error', onError); resolve(candidate); });
+      });
+      servers.push(server);
+      bound.push(host);
+    } catch (error) {
+      // The primary address is not optional. Anything after it is.
+      if (index === 0) {
+        for (const server of servers) server.close();
+        throw error;
+      }
+      const code = (error as NodeJS.ErrnoException).code;
+      console.warn(`Not listening on ${host} (${code ?? 'unavailable'}). ` +
+        `This is normal on a host without IPv6; ${bound[0]} is serving.`);
+    }
+  }
+  return { servers, hosts: bound };
+}
+
+/**
+ * What to print when the port is already taken.
+ *
+ * Refusing to start on a busy port is deliberate: a stale process still bound to it would
+ * keep answering, and anyone testing the site would be testing the ghost rather than the
+ * code they just changed. But the original message — "Stop the other process before
+ * starting LEAP" — named neither the process nor how to find it, which leaves the reader
+ * exactly where they started.
+ *
+ * That gap cost real time. Five orphaned `tsx server.ts` processes accumulated on the
+ * development machine across two days, because closing a terminal without Ctrl+C leaves
+ * the child running, and one of them had held port 3000 since the previous morning.
+ * `npm run dev` failed with a message that was true and useless.
+ *
+ * The commands differ per platform and the Windows pair is the one nobody remembers, so
+ * the message carries them. `platform` is a parameter rather than a direct read of
+ * `process.platform` so every branch is reachable from a test on one machine.
+ */
+export function portConflictMessage(port: number, platform: NodeJS.Platform | string = process.platform): string {
+  const findAndKill = platform === 'win32'
+    ? [`  netstat -ano | findstr :${port}`, '  taskkill /PID <pid> /F']
+    : [`  lsof -i :${port}`, '  kill <pid>'];
+  return [
+    `Port ${port} is already in use. Stop the other process before starting LEAP.`,
+    '',
+    'Find what is holding it, then stop it:',
+    ...findAndKill,
+    '',
+    `Or start on a different port:  PORT=<other> npm run dev`,
+    '',
+    'A dev server outlives the terminal it was started from, so this is usually an',
+    'earlier run that was never stopped with Ctrl+C.',
+  ].join('\n');
 }
 
 /**
