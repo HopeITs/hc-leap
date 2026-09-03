@@ -2,8 +2,31 @@ import type { Migration } from './types';
 
 const TABLE = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 
+/**
+ * Timestamp defaults are `CURRENT_TIMESTAMP(3)`, not `UTC_TIMESTAMP(3)`.
+ *
+ * They were `UTC_TIMESTAMP(3)`, which reads as the obviously correct choice for a schema
+ * that stores UTC everywhere — and it worked, because development runs on MariaDB, which
+ * permits an arbitrary expression as a column default. MySQL permits only
+ * `CURRENT_TIMESTAMP` and its synonyms, so it rejects `CREATE TABLE accounts` outright:
+ * "you have an error in your SQL syntax ... at line 16". Not a subtle difference in
+ * behaviour, a schema that cannot be created at all on half the engines this application
+ * claims to support, found the first time it met one.
+ *
+ * The two are the same instant here, which is what makes the substitution safe rather
+ * than merely expedient. `CURRENT_TIMESTAMP(3)` is evaluated in the session time zone,
+ * and every connection that can insert a row sets `time_zone='+00:00'` first — the pool
+ * does it in `applySessionSetup`, the migration runner does it in `connect`. A row
+ * inserted through this application is stored in UTC either way.
+ *
+ * The consequence to keep in mind: a row inserted by a client that did *not* set the
+ * session time zone would take that client's zone. That is a reason to keep using the
+ * application for writes, not a reason to go back to an expression MySQL will not parse.
+ */
+
 export const initialSchema: Migration = {
   version: '0001',
+  supersededChecksums: ['077473f2b6639d459a25837d4ae0a4d98246b46e3b3099a5d8aa5ea5c0a003e5'],
   name: 'initial_schema',
   statements: [
     `CREATE TABLE accounts (
@@ -21,7 +44,7 @@ export const initialSchema: Migration = {
       -- everyone else; because unique keys ignore NULL, it permits many non-owners
       -- while rejecting a second owner.
       owner_singleton TINYINT(1) GENERATED ALWAYS AS (IF(is_owner=1,1,NULL)) STORED,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       UNIQUE KEY accounts_email_idx (email),
       UNIQUE KEY accounts_username_idx (username),
@@ -35,7 +58,7 @@ export const initialSchema: Migration = {
       id CHAR(36) NOT NULL,
       data JSON NOT NULL,
       revision INT NOT NULL DEFAULT 1,
-      updated_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       CONSTRAINT profiles_account_fk FOREIGN KEY (id) REFERENCES accounts(id) ON DELETE CASCADE
     ) ${TABLE}`,
@@ -43,7 +66,7 @@ export const initialSchema: Migration = {
     `CREATE TABLE sessions (
       token_hash CHAR(64) NOT NULL,
       account_id CHAR(36) NOT NULL,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       expires_at DATETIME(3) NOT NULL,
       PRIMARY KEY (token_hash),
       KEY sessions_account_idx (account_id),
@@ -56,7 +79,7 @@ export const initialSchema: Migration = {
       actor_id CHAR(36) NULL,
       action VARCHAR(80) NOT NULL,
       target_id CHAR(36) NULL,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id)
     ) ${TABLE}`,
 
@@ -67,8 +90,8 @@ export const initialSchema: Migration = {
       author_id CHAR(36) NOT NULL,
       publication_status VARCHAR(20) NOT NULL DEFAULT 'pending',
       revision INT NOT NULL DEFAULT 1,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
-      updated_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       KEY program_entries_scope_idx (kind, publication_status, created_at),
       KEY program_entries_author_idx (author_id),
@@ -81,7 +104,7 @@ export const initialSchema: Migration = {
       singleton_id INT NOT NULL,
       data JSON NOT NULL,
       revision INT NOT NULL DEFAULT 1,
-      updated_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (singleton_id),
       CONSTRAINT site_settings_singleton_chk CHECK (singleton_id = 1)
     ) ${TABLE}`,
@@ -94,7 +117,7 @@ export const initialSchema: Migration = {
       status VARCHAR(20) NOT NULL,
       duration VARCHAR(20) NULL,
       message TEXT NOT NULL,
-      requested_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      requested_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       approved_at DATETIME(3) NULL,
       expires_at DATETIME(3) NULL,
       PRIMARY KEY (id),
@@ -114,7 +137,7 @@ export const initialSchema: Migration = {
       kind VARCHAR(30) NOT NULL,
       payload JSON NOT NULL,
       status VARCHAR(20) NOT NULL DEFAULT 'received',
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       KEY submissions_queue_idx (kind, status, created_at),
       KEY submissions_actor_idx (actor_id),
@@ -133,7 +156,7 @@ export const initialSchema: Migration = {
       sha256 CHAR(64) NOT NULL,
       content MEDIUMBLOB NOT NULL,
       bound TINYINT(1) NOT NULL DEFAULT 0,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       KEY attachments_owner_idx (owner_id, created_at),
       CONSTRAINT attachments_owner_fk FOREIGN KEY (owner_id) REFERENCES accounts(id) ON DELETE CASCADE,
@@ -150,7 +173,7 @@ export const initialSchema: Migration = {
       preferred_color VARCHAR(10) NOT NULL,
       status VARCHAR(20) NOT NULL DEFAULT 'pending',
       room_id CHAR(36) NULL,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       responded_at DATETIME(3) NULL,
       PRIMARY KEY (id),
       KEY chess_invitations_participant_idx (sender_id, target_id, status, created_at),
@@ -180,8 +203,8 @@ export const initialSchema: Migration = {
       white_remaining_ms BIGINT NULL,
       black_remaining_ms BIGINT NULL,
       last_move_at DATETIME(3) NULL,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
-      updated_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       completed_at DATETIME(3) NULL,
       PRIMARY KEY (id),
       UNIQUE KEY chess_rooms_invitation_idx (invitation_id),
@@ -204,7 +227,7 @@ export const initialSchema: Migration = {
       sender_id CHAR(36) NOT NULL,
       message VARCHAR(500) NOT NULL,
       is_reaction TINYINT(1) NOT NULL DEFAULT 0,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       PRIMARY KEY (id),
       KEY chess_messages_room_idx (room_id, created_at),
       KEY chess_messages_sender_idx (sender_id),

@@ -22,6 +22,7 @@ import type { Migration } from './types';
  */
 export const externalPhotos: Migration = {
   version: '0004',
+  supersededChecksums: ['e66e69be23e5fcd4a504c6f4af5c05b1e8bcdfcc97bb4ed7747cd0a41109c788'],
   name: 'external_photos',
   statements: [
     `CREATE TABLE IF NOT EXISTS profile_photos (
@@ -30,7 +31,7 @@ export const externalPhotos: Migration = {
        size_bytes   INT UNSIGNED NOT NULL,
        sha256       CHAR(64)     NOT NULL,
        storage_path VARCHAR(255) NOT NULL,
-       updated_at   DATETIME(3)  NOT NULL DEFAULT UTC_TIMESTAMP(3),
+       updated_at   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
        PRIMARY KEY (profile_id),
        CONSTRAINT profile_photos_profile_fk FOREIGN KEY (profile_id)
          REFERENCES profiles(id) ON DELETE CASCADE

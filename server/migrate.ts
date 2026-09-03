@@ -61,12 +61,23 @@ export async function runMigrations(
       const ledger = await readLedger(connection);
       for (const migration of list) {
         const recorded = ledger.get(migration.version);
-        if (recorded !== undefined && recorded !== checksumOf(migration)) {
-          throw new Error(
-            `Migration ${migration.version} (${migration.name}) has a checksum mismatch. ` +
-            'An already-applied migration was edited. Restore the original file; ' +
-            'express the change as a new migration instead.');
+        if (recorded === undefined) continue;
+        const current = checksumOf(migration);
+        if (recorded === current) continue;
+        // A checksum this migration is declared to have had before, where the old and
+        // new statements leave an existing database in the same state. See the note on
+        // `supersededChecksums`; the ledger is healed so the exception applies once
+        // rather than becoming a permanent allowance.
+        if (migration.supersededChecksums?.includes(recorded)) {
+          await connection.query('UPDATE schema_migrations SET checksum=? WHERE version=?',
+            [current, migration.version]);
+          log(`accepted superseded checksum for ${migration.version} ${migration.name}`);
+          continue;
         }
+        throw new Error(
+          `Migration ${migration.version} (${migration.name}) has a checksum mismatch. ` +
+          'An already-applied migration was edited. Restore the original file; ' +
+          'express the change as a new migration instead.');
       }
       const applied: string[] = [];
       for (const migration of list) {

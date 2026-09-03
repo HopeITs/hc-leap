@@ -24,13 +24,14 @@ const TABLE = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
  */
 export const passwordResets: Migration = {
   version: '0005',
+  supersededChecksums: ['45c4f70701377f046ee88bcc19226c183023a157963e936bd9071e6acb36ea35'],
   name: 'password_resets',
   statements: [
     `CREATE TABLE password_resets (
       token_hash CHAR(64) NOT NULL,
       account_id CHAR(36) NOT NULL,
       issued_by CHAR(36) NOT NULL,
-      created_at DATETIME(3) NOT NULL DEFAULT UTC_TIMESTAMP(3),
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       expires_at DATETIME(3) NOT NULL,
       PRIMARY KEY (token_hash),
       UNIQUE KEY password_resets_account_idx (account_id),
