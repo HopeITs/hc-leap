@@ -12,12 +12,15 @@ import { authorizeCron } from '../../server/cron';
  * a player who runs out of time and walks away would leave the game marked active
  * forever. Vercel Cron calls this instead.
  *
- * **This is a real degradation, and it is worth being plain about it.** Vercel Cron's
- * finest granularity is one minute, so a clock that expires just after a run is not
- * settled until the next one — up to a minute late, against five seconds on a
- * long-lived host. The per-move check in `POST /chess/rooms/:id/moves` is unaffected
- * and still settles a timeout the instant either player tries to move, so the delay is
- * only visible in a game both players have abandoned.
+ * **This is a real degradation, and it is worth being plain about it.** A per-minute
+ * schedule (Pro and above) settles an expired clock up to a minute late, against five
+ * seconds on a long-lived host. A Hobby project cannot use a per-minute schedule at
+ * all — Vercel rejects any cron expression that would run more than once a day — so
+ * `vercel.json` schedules this once daily there, and an abandoned game's clock can sit
+ * unsettled for most of a day before this runs. The per-move check in
+ * `POST /chess/rooms/:id/moves` is unaffected either way and still settles a timeout
+ * the instant either player tries to move, so the delay is only visible in a game both
+ * players have actually abandoned, not one either is still playing.
  */
 let cached: Promise<Database> | undefined;
 const database = (url: string) =>

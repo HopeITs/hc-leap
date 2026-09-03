@@ -182,16 +182,20 @@ curl -s https://your-project.vercel.app/api/live
 
 ## Cron schedules
 
-The committed schedules deploy successfully on **Hobby**:
+The committed schedules deploy successfully on **Hobby**, which rejects any cron
+expression that would run more than once a day — a stricter expression fails at
+deploy time, not at runtime, which is exactly what happens if `chess-timeouts` is
+ever set to run hourly instead of daily:
 
 ```json
-{ "path": "/api/cron/chess-timeouts",    "schedule": "8 * * * *" }
+{ "path": "/api/cron/chess-timeouts",    "schedule": "8 3 * * *" }
 { "path": "/api/cron/sweep-attachments", "schedule": "17 3 * * *" }
 ```
 
-On Hobby these are both effectively **once a day** and Vercel will not tell you otherwise.
-On **Pro**, change the first to `* * * * *` for per-minute chess timeouts, which is the
-closest this gets to the five-second sweep a long-lived server runs.
+Both run once daily, a few minutes apart. On **Pro**, change the first to `* * * * *`
+for per-minute chess timeouts, which is the closest this gets to the five-second sweep
+a long-lived server runs — on Hobby, an abandoned game's clock can sit unsettled for
+most of a day before the daily run reaches it.
 
 ## Going back to your own server
 

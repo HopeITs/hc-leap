@@ -17,7 +17,7 @@
   "crons": [
     {
       "path": "/api/cron/chess-timeouts",
-      "schedule": "8 * * * *"
+      "schedule": "8 3 * * *"
     },
     {
       "path": "/api/cron/sweep-attachments",
