@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { openDatabase, type Database } from '../../server/database';
-import { resolveBlobStore } from '../../server/blobStore';
-import { sweepUnboundAttachments } from '../../server/program';
-import { authorizeCron } from '../../server/cron';
+import { openDatabase, type Database } from '../database';
+import { resolveBlobStore } from '../blobStore';
+import { sweepUnboundAttachments } from '../program';
+import { authorizeCron } from '../cron';
 
 /**
  * Reclaims uploads that were never attached to a profile.
@@ -16,6 +16,9 @@ import { authorizeCron } from '../../server/cron';
  * Runs daily rather than hourly: the rows it removes are already 24 hours old, so the
  * hourly cadence bought nothing, and a daily schedule stays inside Vercel's Hobby cron
  * allowance.
+ *
+ * This file lives outside `api/` and is bundled by esbuild into `api/cron/sweep-attachments.cjs`
+ * at build time — see the note in `server/serverlessApp.ts` for why.
  */
 let cached: Promise<Database> | undefined;
 const database = (url: string) =>

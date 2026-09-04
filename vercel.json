@@ -1,15 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "vite build",
+  "buildCommand": "vite build && npm run build:api",
   "outputDirectory": "dist",
   "installCommand": "npm ci",
   "framework": null,
   "functions": {
-    "api/index.ts": {
+    "api/index.cjs": {
       "memory": 2048,
       "maxDuration": 60
     },
-    "api/cron/*.ts": {
+    "api/cron/*.cjs": {
       "memory": 1024,
       "maxDuration": 60
     }

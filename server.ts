@@ -9,7 +9,7 @@ import { createServerApp } from './server/app';
  * shuts down gracefully.
  *
  * Configuration, resources and the API now come from `createServerApp`, which the
- * serverless entry in `api/index.ts` shares. What stays here is everything that only
+ * serverless entry in `server/serverlessApp.ts` shares. What stays here is everything that only
  * makes sense for a process that outlives a request — client serving, listening,
  * timeouts and shutdown.
  */

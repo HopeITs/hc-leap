@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { openDatabase, type Database } from '../../server/database';
-import { sweepChessTimeouts } from '../../server/program';
-import { authorizeCron } from '../../server/cron';
+import { openDatabase, type Database } from '../database';
+import { sweepChessTimeouts } from '../program';
+import { authorizeCron } from '../cron';
 
 /**
  * Completes games whose clock ran out, on a schedule.
@@ -21,6 +21,9 @@ import { authorizeCron } from '../../server/cron';
  * `POST /chess/rooms/:id/moves` is unaffected either way and still settles a timeout
  * the instant either player tries to move, so the delay is only visible in a game both
  * players have actually abandoned, not one either is still playing.
+ *
+ * This file lives outside `api/` and is bundled by esbuild into `api/cron/chess-timeouts.cjs`
+ * at build time — see the note in `server/serverlessApp.ts` for why.
  */
 let cached: Promise<Database> | undefined;
 const database = (url: string) =>

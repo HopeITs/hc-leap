@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createServerApp, type ServerApp } from '../server/app';
+import { createServerApp, type ServerApp } from './app';
 
 /**
  * The serverless entry point.
@@ -23,16 +23,17 @@ import { createServerApp, type ServerApp } from '../server/app';
  *
  * Migrations are not run. Several cold starts racing the same schema change is its own
  * outage; a deployed database is migrated deliberately with `npm run db:migrate`.
+ *
+ * This file lives outside `api/` deliberately. Vercel's Node.js runtime does not bundle
+ * a TypeScript function's relative imports the way `esbuild --bundle` does for
+ * `server.ts` — it resolves them natively at runtime, which fails for the extensionless
+ * specifiers this codebase uses everywhere (`moduleResolution: "bundler"` assumes a
+ * bundler always sits in front). `npm run build` bundles this file with esbuild into
+ * `api/index.cjs`, the same way it already bundles `server.ts` into `build/server.cjs`,
+ * so nothing is left for Vercel's own resolver to get wrong. Edit this file, not
+ * `api/index.cjs` — that one is generated on every build and untracked by git.
  */
 
-/**
- * Held across warm invocations so the database pool, the Redis connection and the
- * configuration checks are paid for once per instance rather than once per request.
- *
- * A rejected promise is cleared rather than cached: a transient failure to reach the
- * database at cold start would otherwise poison this instance for its entire lifetime,
- * returning the same stale error to every later request that landed on it.
- */
 let cached: Promise<ServerApp> | undefined;
 
 function boot(): Promise<ServerApp> {
