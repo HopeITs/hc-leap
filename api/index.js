@@ -1,49 +1,15 @@
-"use strict";
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-
 // server/serverlessApp.ts
-var serverlessApp_exports = {};
-__export(serverlessApp_exports, {
-  default: () => handler
-});
-module.exports = __toCommonJS(serverlessApp_exports);
-var import_config = require("dotenv/config");
+import "dotenv/config";
 
 // server/app.ts
-var import_express5 = __toESM(require("express"), 1);
-var import_promises2 = require("node:fs/promises");
+import express5 from "express";
+import { readdir } from "node:fs/promises";
 
 // server/web.ts
-var import_express = __toESM(require("express"), 1);
-var import_node_path = __toESM(require("node:path"), 1);
-var import_helmet = __toESM(require("helmet"), 1);
-var import_compression = __toESM(require("compression"), 1);
+import express from "express";
+import path from "node:path";
+import helmet from "helmet";
+import compression from "compression";
 function parseTrustProxy(raw) {
   const value = Number(raw ?? 0);
   if (!Number.isInteger(value) || value < 0 || value > 10) {
@@ -54,12 +20,12 @@ function parseTrustProxy(raw) {
 var CREDENTIAL_FILE = /^\.?(.*_)?(password|passwd|secret|credentials?|token)([._-].*)?(\.txt|\.json|\.env|\.key|\.pem)?$/i;
 var WEB_ROOT_SEGMENTS = /* @__PURE__ */ new Set(["htdocs", "www", "public_html", "wwwroot", "httpdocs"]);
 function findExposedSecrets(projectDir, entries2) {
-  const segments = import_node_path.default.resolve(projectDir).split(/[\\/]+/).filter(Boolean).map((part) => part.toLowerCase());
+  const segments = path.resolve(projectDir).split(/[\\/]+/).filter(Boolean).map((part) => part.toLowerCase());
   if (!segments.some((segment) => WEB_ROOT_SEGMENTS.has(segment))) return [];
   return entries2.filter((name) => name !== ".env.example" && CREDENTIAL_FILE.test(name));
 }
 function securityHeaders(production) {
-  return (0, import_helmet.default)({
+  return helmet({
     strictTransportSecurity: production ? void 0 : false,
     contentSecurityPolicy: production ? { directives: {
       // Fonts are self-hosted, so no third-party font origins are permitted at all.
@@ -79,7 +45,7 @@ function securityHeaders(production) {
 }
 
 // server/database.ts
-var import_promise = __toESM(require("mysql2/promise"), 1);
+import mysql from "mysql2/promise";
 function parseJson(value) {
   return typeof value === "string" ? JSON.parse(value) : value;
 }
@@ -179,7 +145,7 @@ async function runTransactionBody(connection, operation) {
 async function openDatabase(options = {}) {
   const url = options.url;
   if (!url) throw new Error("DATABASE_URL is required. There is no embedded database fallback.");
-  const pool = import_promise.default.createPool(poolOptions(url));
+  const pool = mysql.createPool(poolOptions(url));
   const sessionReady = /* @__PURE__ */ new WeakMap();
   pool.on("connection", (connection) => {
     handleNewConnection(connection, sessionReady);
@@ -212,12 +178,12 @@ async function openDatabase(options = {}) {
 }
 
 // server/api.ts
-var import_express4 = __toESM(require("express"), 1);
-var import_express_rate_limit = require("express-rate-limit");
-var import_zod6 = require("zod");
+import express4 from "express";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+import { z as z6 } from "zod";
 
 // server/logging.ts
-var import_node_crypto = require("node:crypto");
+import { randomUUID } from "node:crypto";
 var defaultLogger = (entry) => {
   const line = JSON.stringify(entry);
   if (entry.event === "request.failed") console.error(line);
@@ -228,7 +194,7 @@ function routeTemplate(path3) {
 }
 function requestLogging(logger = defaultLogger) {
   return (req, res, next) => {
-    const requestId = (0, import_node_crypto.randomUUID)();
+    const requestId = randomUUID();
     req.requestId = requestId;
     res.setHeader("X-Request-Id", requestId);
     const started = process.hrtime.bigint();
@@ -249,21 +215,21 @@ function requestLogging(logger = defaultLogger) {
 }
 
 // server/accounts.ts
-var import_node_crypto3 = require("node:crypto");
+import { randomBytes as randomBytes2, randomUUID as randomUUID2 } from "node:crypto";
 
 // server/security.ts
-var import_node_crypto2 = require("node:crypto");
-var import_zod2 = require("zod");
+import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
+import { z as z2 } from "zod";
 
 // src/utils/authValidation.ts
-var import_zod = require("zod");
+import { z } from "zod";
 var PASSWORD_MIN_LENGTH = 9;
 var PASSWORD_MAX_LENGTH = 128;
-var accountNameSchema = import_zod.z.string().trim().min(2).max(80).regex(/^[\p{L}\p{M}'’ -]+$/u);
-var usernameSchema = import_zod.z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/);
-var accountEmailSchema = import_zod.z.email().trim().toLowerCase().max(254);
-var accountPhoneSchema = import_zod.z.string().trim().max(24).refine((value) => value === "" || /^\+?[0-9() -]{7,24}$/.test(value));
-var accountPasswordSchema = import_zod.z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH).refine((value) => value.trim().length >= PASSWORD_MIN_LENGTH);
+var accountNameSchema = z.string().trim().min(2).max(80).regex(/^[\p{L}\p{M}'’ -]+$/u);
+var usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/);
+var accountEmailSchema = z.email().trim().toLowerCase().max(254);
+var accountPhoneSchema = z.string().trim().max(24).refine((value) => value === "" || /^\+?[0-9() -]{7,24}$/.test(value));
+var accountPasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH).refine((value) => value.trim().length >= PASSWORD_MIN_LENGTH);
 
 // server/security.ts
 var HttpError = class extends Error {
@@ -272,17 +238,17 @@ var HttpError = class extends Error {
     this.status = status;
   }
 };
-var citySchema = import_zod2.z.enum(["Aleppo", "Damascus", "Homs", "Lattakia", "Tartus", "Hama", "Al-Hasakah", "Syria"]);
+var citySchema = z2.enum(["Aleppo", "Damascus", "Homs", "Lattakia", "Tartus", "Hama", "Al-Hasakah", "Syria"]);
 var passwordSchema = accountPasswordSchema;
-var registrationSchema = import_zod2.z.object({
+var registrationSchema = z2.object({
   name: accountNameSchema,
   surname: accountNameSchema,
   username: usernameSchema,
   email: accountEmailSchema,
   password: passwordSchema,
-  role: import_zod2.z.enum(["leader", "trainer", "volunteer", "guest"]),
+  role: z2.enum(["leader", "trainer", "volunteer", "guest"]),
   city: citySchema,
-  gender: import_zod2.z.enum(["Male", "Female"]).optional(),
+  gender: z2.enum(["Male", "Female"]).optional(),
   mobileWhatsapp: accountPhoneSchema.optional()
 }).strict();
 var MAX_CONCURRENT_HASHES = Math.min(8, Math.max(1, Number(process.env.AUTH_HASH_CONCURRENCY ?? 2)));
@@ -308,23 +274,23 @@ async function derive(password, salt) {
   await acquireHashSlot();
   try {
     return await new Promise((resolve, reject) => {
-      (0, import_node_crypto2.scrypt)(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key));
+      scrypt(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key));
     });
   } finally {
     releaseHashSlot();
   }
 }
 async function hashPassword(password) {
-  const salt = (0, import_node_crypto2.randomBytes)(24).toString("hex");
+  const salt = randomBytes(24).toString("hex");
   return `scrypt-v1$${salt}$${(await derive(password, salt)).toString("hex")}`;
 }
 async function verifyPassword(password, stored) {
   const [version, salt, key] = (stored ?? "").split("$");
   const valid = version === "scrypt-v1" && /^[a-f0-9]{48}$/.test(salt ?? "") && /^[a-f0-9]{128}$/.test(key ?? "");
   const candidate = await derive(password, valid ? salt : "000000000000000000000000000000000000000000000000");
-  return valid && (0, import_node_crypto2.timingSafeEqual)(candidate, Buffer.from(key, "hex"));
+  return valid && timingSafeEqual(candidate, Buffer.from(key, "hex"));
 }
-var hashToken = (token) => (0, import_node_crypto2.createHash)("sha256").update(token).digest("hex");
+var hashToken = (token) => createHash("sha256").update(token).digest("hex");
 var cookieName = (production) => production ? "__Host-leap_session" : "leap_session_dev";
 function requestToken(req, production) {
   const name = cookieName(production);
@@ -604,7 +570,7 @@ function sessionFor(account) {
 }
 var IDLE_TIMEOUT_MINUTES = Math.min(480, Math.max(5, Number(process.env.SESSION_IDLE_MINUTES ?? 60)));
 async function createSession(tx, accountId, oldToken) {
-  const token = (0, import_node_crypto3.randomBytes)(32).toString("hex");
+  const token = randomBytes2(32).toString("hex");
   if (oldToken) await tx.query("DELETE FROM sessions WHERE token_hash = ?", [hashToken(oldToken)]);
   await tx.query("DELETE FROM sessions WHERE expires_at <= UTC_TIMESTAMP(3)");
   await tx.query(
@@ -633,7 +599,7 @@ async function findSession(db, token) {
 async function registerAccount(db, input, oldToken, bootstrapOwner = false) {
   const value = registrationSchema.parse(input);
   const passwordHash = await hashPassword(value.password);
-  const id = (0, import_node_crypto3.randomUUID)();
+  const id = randomUUID2();
   const timestamp = (/* @__PURE__ */ new Date()).toISOString();
   const role = bootstrapOwner ? "master_admin" : value.role;
   const status = bootstrapOwner ? "Approved" : "Pending Approval";
@@ -682,10 +648,10 @@ async function registerAccount(db, input, oldToken, bootstrapOwner = false) {
 }
 
 // server/passwordReset.ts
-var import_node_crypto4 = require("node:crypto");
+import { randomBytes as randomBytes3 } from "node:crypto";
 var RESET_TOKEN_TTL_MINUTES = 30;
 async function issueResetToken(tx, accountId, issuedBy) {
-  const token = (0, import_node_crypto4.randomBytes)(32).toString("hex");
+  const token = randomBytes3(32).toString("hex");
   const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60 * 1e3);
   await tx.query("DELETE FROM password_resets WHERE account_id = ?", [accountId]);
   await tx.query("DELETE FROM password_resets WHERE expires_at <= UTC_TIMESTAMP(3)");
@@ -720,26 +686,26 @@ async function consumeResetToken(db, token, password) {
 }
 
 // server/profiles.ts
-var import_express2 = __toESM(require("express"), 1);
-var import_zod4 = require("zod");
+import express2 from "express";
+import { z as z4 } from "zod";
 
 // server/profileSchema.ts
-var import_zod3 = require("zod");
-var text = import_zod3.z.string().max(1e4);
-var section = import_zod3.z.record(import_zod3.z.string().max(80), text);
-var entries = import_zod3.z.array(section).max(200);
-var profileChangesSchema = import_zod3.z.object({
-  name: import_zod3.z.string().trim().min(1).max(80).optional(),
-  surname: import_zod3.z.string().trim().min(1).max(80).optional(),
+import { z as z3 } from "zod";
+var text = z3.string().max(1e4);
+var section = z3.record(z3.string().max(80), text);
+var entries = z3.array(section).max(200);
+var profileChangesSchema = z3.object({
+  name: z3.string().trim().min(1).max(80).optional(),
+  surname: z3.string().trim().min(1).max(80).optional(),
   fatherName: text.optional(),
   motherName: text.optional(),
   birthLocation: text.optional(),
-  birthDate: import_zod3.z.string().regex(/^(?:\d{4}-\d{2}-\d{2})?$/).optional(),
-  gender: import_zod3.z.enum(["Male", "Female"]).optional(),
+  birthDate: z3.string().regex(/^(?:\d{4}-\d{2}-\d{2})?$/).optional(),
+  gender: z3.enum(["Male", "Female"]).optional(),
   address: text.optional(),
-  mobileWhatsapp: import_zod3.z.string().max(40).optional(),
-  nationalId: import_zod3.z.string().max(80).optional(),
-  photo: import_zod3.z.string().max(5e5).refine((value) => !value || /^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(value) || /^https:\/\/images\.unsplash\.com\//.test(value), "Choose a supported image.").optional(),
+  mobileWhatsapp: z3.string().max(40).optional(),
+  nationalId: z3.string().max(80).optional(),
+  photo: z3.string().max(5e5).refine((value) => !value || /^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(value) || /^https:\/\/images\.unsplash\.com\//.test(value), "Choose a supported image.").optional(),
   executiveBiography: text.optional(),
   leadershipQuote: text.optional(),
   leadershipRoleModel: text.optional(),
@@ -758,16 +724,16 @@ var profileChangesSchema = import_zod3.z.object({
   churchOrMinistry: text.optional(),
   assignedMinistry: text.optional(),
   city: citySchema.optional(),
-  group: import_zod3.z.string().max(80).optional(),
-  cohort: import_zod3.z.string().max(100).optional(),
-  assignedCenter: import_zod3.z.string().max(100).optional(),
-  assignedProfileIds: import_zod3.z.array(import_zod3.z.string().uuid()).max(200).optional(),
+  group: z3.string().max(80).optional(),
+  cohort: z3.string().max(100).optional(),
+  assignedCenter: z3.string().max(100).optional(),
+  assignedProfileIds: z3.array(z3.string().uuid()).max(200).optional(),
   assessments: section.optional(),
   personalLeadershipEvaluation: section.optional(),
-  privateAdminNotes: import_zod3.z.object({ adminNotesAndEvaluation: text.optional(), trainersNotes: text.optional() }).strict().optional(),
+  privateAdminNotes: z3.object({ adminNotesAndEvaluation: text.optional(), trainersNotes: text.optional() }).strict().optional(),
   performanceMetrics: section.optional(),
-  leaderOfTheMonthBadges: import_zod3.z.array(import_zod3.z.object({ id: text, city: text, monthYear: text, isCurrent: import_zod3.z.boolean(), citation: text.optional() }).strict()).max(200).optional(),
-  isCurrentLeaderOfTheMonth: import_zod3.z.boolean().optional()
+  leaderOfTheMonthBadges: z3.array(z3.object({ id: text, city: text, monthYear: text, isCurrent: z3.boolean(), citation: text.optional() }).strict()).max(200).optional(),
+  isCurrentLeaderOfTheMonth: z3.boolean().optional()
 }).strict();
 
 // server/directorySummary.ts
@@ -805,7 +771,7 @@ function createSummaryCache(now = Date.now) {
 }
 
 // server/photoStorage.ts
-var import_node_crypto5 = require("node:crypto");
+import { createHash as createHash2 } from "node:crypto";
 var MAX_PHOTO_BYTES = 400 * 1024;
 var DATA_URI = /^data:(image\/(?:png|jpeg|webp));base64,([a-z0-9+/=\s]+)$/i;
 function decodePhoto(photo) {
@@ -822,7 +788,7 @@ async function storePhoto(tx, store, profileId, dataUri) {
   if (decoded.bytes.length > MAX_PHOTO_BYTES) {
     throw new HttpError(413, "That photo is too large. Choose an image under 400 kB.");
   }
-  const sha256 = (0, import_node_crypto5.createHash)("sha256").update(decoded.bytes).digest("hex");
+  const sha256 = createHash2("sha256").update(decoded.bytes).digest("hex");
   const existing = await tx.query(
     "SELECT storage_path, sha256 FROM profile_photos WHERE profile_id=?",
     [profileId]
@@ -861,7 +827,7 @@ async function readPhoto(db, store, profileId) {
   if (!legacy.rows[0]) return null;
   const decoded = decodePhoto(parseJson(legacy.rows[0].data).photo);
   if (!decoded) return null;
-  return { ...decoded, sha256: (0, import_node_crypto5.createHash)("sha256").update(decoded.bytes).digest("hex") };
+  return { ...decoded, sha256: createHash2("sha256").update(decoded.bytes).digest("hex") };
 }
 
 // server/profiles.ts
@@ -1097,7 +1063,7 @@ async function loadSummary(db, scope, scopeValues) {
   };
 }
 function profileRoutes(db, production, storage) {
-  const router = import_express2.default.Router();
+  const router = express2.Router();
   const summaryCache = createSummaryCache();
   const totalCache = createSummaryCache();
   const invalidateSummaries = () => {
@@ -1111,15 +1077,15 @@ function profileRoutes(db, production, storage) {
       return fn(req, res, actor);
     })().catch(next);
   };
-  const directoryQuery = import_zod4.z.object({
-    offset: import_zod4.z.coerce.number().int().min(0).max(1e6).default(0),
-    limit: import_zod4.z.coerce.number().int().min(1).max(MAX_DIRECTORY_PAGE).default(MAX_DIRECTORY_PAGE),
-    q: import_zod4.z.string().trim().max(120).optional(),
+  const directoryQuery = z4.object({
+    offset: z4.coerce.number().int().min(0).max(1e6).default(0),
+    limit: z4.coerce.number().int().min(1).max(MAX_DIRECTORY_PAGE).default(MAX_DIRECTORY_PAGE),
+    q: z4.string().trim().max(120).optional(),
     city: citySchema.optional(),
-    status: import_zod4.z.enum(["Pending Approval", "Approved", "Rejected"]).optional(),
-    role: import_zod4.z.enum(["master_admin", "system_admin", "leader", "trainer", "volunteer", "guest"]).optional(),
-    roleGroup: import_zod4.z.enum(["admins", "volunteers"]).optional(),
-    group: import_zod4.z.string().trim().min(1).max(40).optional()
+    status: z4.enum(["Pending Approval", "Approved", "Rejected"]).optional(),
+    role: z4.enum(["master_admin", "system_admin", "leader", "trainer", "volunteer", "guest"]).optional(),
+    roleGroup: z4.enum(["admins", "volunteers"]).optional(),
+    group: z4.string().trim().min(1).max(40).optional()
   }).strict();
   router.get("/", run(async (req, res, actor) => {
     const query = directoryQuery.parse(req.query);
@@ -1186,7 +1152,7 @@ function profileRoutes(db, production, storage) {
     });
   }));
   router.get("/:id/photo", run(async (req, res, actor) => {
-    const id = import_zod4.z.string().uuid().parse(req.params.id);
+    const id = z4.string().uuid().parse(req.params.id);
     const { rows } = await db.query(
       "SELECT status, city FROM accounts WHERE id = ?",
       [id]
@@ -1210,7 +1176,7 @@ function profileRoutes(db, production, storage) {
     res.send(photo.bytes);
   }));
   router.get("/:id", run(async (req, res, actor) => {
-    const id = import_zod4.z.string().uuid().parse(req.params.id);
+    const id = z4.string().uuid().parse(req.params.id);
     const { rows } = await db.query(`SELECT p.data,p.revision,a.role,a.status,a.city,a.is_owner
       FROM profiles p JOIN accounts a ON a.id = p.id WHERE p.id = ?`, [id]);
     const row = rows[0];
@@ -1221,7 +1187,7 @@ function profileRoutes(db, production, storage) {
     res.json({ profile: present({ ...row, data: parseJson(row.data) }, actor, grants) });
   }));
   router.patch("/:id", run(async (req, res, actor) => {
-    const input = import_zod4.z.object({ revision: import_zod4.z.number().int().positive(), changes: import_zod4.z.record(import_zod4.z.string(), import_zod4.z.unknown()) }).strict().parse(req.body);
+    const input = z4.object({ revision: z4.number().int().positive(), changes: z4.record(z4.string(), z4.unknown()) }).strict().parse(req.body);
     validateJson(input.changes);
     const detachedPaths = [];
     const updated = await db.transaction(async (tx) => {
@@ -1241,11 +1207,11 @@ function profileRoutes(db, production, storage) {
         citySchema.parse(input.changes.city);
         if (actor.role !== "master_admin") throw new HttpError(403, "Only the program administrator can transfer a profile between cities.");
       }
-      for (const field of ["name", "surname"]) if (input.changes[field] !== void 0) import_zod4.z.string().trim().min(1).max(80).parse(input.changes[field]);
+      for (const field of ["name", "surname"]) if (input.changes[field] !== void 0) z4.string().trim().min(1).max(80).parse(input.changes[field]);
       if (typeof input.changes.photo === "string" && /^\/api\/profiles\/[0-9a-f-]{36}\/photo$/i.test(input.changes.photo)) {
         throw new HttpError(400, "Send the image itself or leave the photo unchanged; a photo URL cannot be saved as a photo.");
       }
-      if (input.changes.assignedProfileIds !== void 0) import_zod4.z.array(import_zod4.z.string().uuid()).max(200).parse(input.changes.assignedProfileIds);
+      if (input.changes.assignedProfileIds !== void 0) z4.array(z4.string().uuid()).max(200).parse(input.changes.assignedProfileIds);
       const data = {
         ...row.data,
         ...input.changes,
@@ -1305,7 +1271,7 @@ function profileRoutes(db, production, storage) {
     res.json({ profile: updated });
   }));
   router.patch("/:id/approval", run(async (req, res, actor) => {
-    const { status } = import_zod4.z.object({ status: import_zod4.z.enum(["Approved", "Rejected"]) }).strict().parse(req.body);
+    const { status } = z4.object({ status: z4.enum(["Approved", "Rejected"]) }).strict().parse(req.body);
     await db.transaction(async (tx) => {
       const { rows } = await tx.query("SELECT * FROM accounts WHERE id=? FOR UPDATE", [req.params.id]);
       const target = rows[0];
@@ -1320,7 +1286,7 @@ function profileRoutes(db, production, storage) {
     res.json({ success: true });
   }));
   router.post("/:id/password-reset", run(async (req, res, actor) => {
-    const id = import_zod4.z.string().uuid().parse(req.params.id);
+    const id = z4.string().uuid().parse(req.params.id);
     const issued = await db.transaction(async (tx) => {
       const { rows } = await tx.query("SELECT * FROM accounts WHERE id=? FOR UPDATE", [id]);
       const target = rows[0];
@@ -1338,7 +1304,7 @@ function profileRoutes(db, production, storage) {
     res.status(201).json({ ...issued, expiresInMinutes: RESET_TOKEN_TTL_MINUTES });
   }));
   router.patch("/:id/role", run(async (req, res, actor) => {
-    const { role } = import_zod4.z.object({ role: import_zod4.z.enum(["master_admin", "system_admin", "leader", "trainer", "volunteer", "guest"]) }).strict().parse(req.body);
+    const { role } = z4.object({ role: z4.enum(["master_admin", "system_admin", "leader", "trainer", "volunteer", "guest"]) }).strict().parse(req.body);
     if (actor.role !== "master_admin" || actor.status !== "Approved") throw new HttpError(403, "Only the program administrator can manage roles.");
     await db.transaction(async (tx) => {
       const { rows } = await tx.query("SELECT * FROM accounts WHERE id=? FOR UPDATE", [req.params.id]);
@@ -1357,10 +1323,10 @@ function profileRoutes(db, production, storage) {
 }
 
 // server/program.ts
-var import_node_crypto6 = require("node:crypto");
-var import_express3 = __toESM(require("express"), 1);
-var import_zod5 = require("zod");
-var import_chess = require("chess.js");
+import { randomUUID as randomUUID3, createHash as createHash3, randomInt } from "node:crypto";
+import express3 from "express";
+import { z as z5 } from "zod";
+import { Chess } from "chess.js";
 
 // server/attachmentStorage.ts
 async function readAttachmentBytes(store, row) {
@@ -1370,7 +1336,7 @@ async function readAttachmentBytes(store, row) {
 }
 
 // server/pdfScan.ts
-var import_node_zlib = require("node:zlib");
+import { inflateSync } from "node:zlib";
 var DANGEROUS = /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA|OpenAction|AA)\b/;
 var MAX_INFLATED_BYTES = 24 * 1024 * 1024;
 var MAX_STREAMS = 500;
@@ -1396,7 +1362,7 @@ function findActiveContent(body) {
     if (chunk.length === 0) continue;
     let expanded;
     try {
-      expanded = (0, import_node_zlib.inflateSync)(chunk, { maxOutputLength: MAX_INFLATED_BYTES - inflated });
+      expanded = inflateSync(chunk, { maxOutputLength: MAX_INFLATED_BYTES - inflated });
     } catch {
       continue;
     }
@@ -1524,62 +1490,62 @@ var MAX_ATTACHMENT_BYTES = Math.min(
   5 * 1024 * 1024,
   Math.max(256 * 1024, Number(process.env.MAX_ATTACHMENT_BYTES ?? 5 * 1024 * 1024))
 );
-var text2 = (max) => import_zod5.z.string().trim().min(1).max(max);
-var optionalText = (max) => import_zod5.z.string().trim().max(max).optional();
-var date = import_zod5.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+var text2 = (max) => z5.string().trim().min(1).max(max);
+var optionalText = (max) => z5.string().trim().max(max).optional();
+var date = z5.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   const parsed = /* @__PURE__ */ new Date(`${value}T00:00:00Z`);
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Invalid calendar date.");
-var city = import_zod5.z.union([citySchema, import_zod5.z.enum(["All Cities", "Online"])]);
-var eventSchema = import_zod5.z.object({
+var city = z5.union([citySchema, z5.enum(["All Cities", "Online"])]);
+var eventSchema = z5.object({
   title: text2(160),
-  description: import_zod5.z.string().trim().max(5e3),
+  description: z5.string().trim().max(5e3),
   date,
   time: optionalText(80),
   timeZone: optionalText(80),
-  category: import_zod5.z.enum(["Initiative Launch", "Training Session", "Spiritual Retreat", "Community Outreach", "Workshop", "Youth Seminar", "Leadership Forum", "Evaluation"]),
+  category: z5.enum(["Initiative Launch", "Training Session", "Spiritual Retreat", "Community Outreach", "Workshop", "Youth Seminar", "Leadership Forum", "Evaluation"]),
   city,
   location: text2(240),
   initiativeId: optionalText(80),
   initiativeTitle: optionalText(160),
-  status: import_zod5.z.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
+  status: z5.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
   targetAudience: optionalText(500)
 }).strict();
-var initiativeSchema = import_zod5.z.object({
+var initiativeSchema = z5.object({
   title: text2(160),
   description: text2(5e3),
-  city: import_zod5.z.union([citySchema, import_zod5.z.literal("All Cities")]),
+  city: z5.union([citySchema, z5.literal("All Cities")]),
   category: text2(160),
   startDate: date,
   targetCompletionDate: date,
-  status: import_zod5.z.enum(["Active", "Planning", "Completed", "On Hold"]).default("Planning"),
-  progressPercentage: import_zod5.z.number().int().min(0).max(100).default(0),
-  keyObjectives: import_zod5.z.array(text2(500)).max(30).default([]),
-  upcomingMilestones: import_zod5.z.array(import_zod5.z.object({ title: text2(240), date, completed: import_zod5.z.boolean() }).strict()).max(50).default([])
+  status: z5.enum(["Active", "Planning", "Completed", "On Hold"]).default("Planning"),
+  progressPercentage: z5.number().int().min(0).max(100).default(0),
+  keyObjectives: z5.array(text2(500)).max(30).default([]),
+  upcomingMilestones: z5.array(z5.object({ title: text2(240), date, completed: z5.boolean() }).strict()).max(50).default([])
 }).strict().refine((value) => value.targetCompletionDate >= value.startDate, { message: "Target date must not precede start date." });
-var photoSchema = import_zod5.z.object({ id: text2(80), url: import_zod5.z.url().refine((value) => /^https?:\/\//i.test(value), "Only HTTP(S) images are allowed."), title: optionalText(160), caption: optionalText(1e3) }).strict();
-var pillarSchema = import_zod5.z.object({ id: text2(80), icon: text2(80), title: text2(160), description: text2(1e3) }).strict();
-var quoteSchema = import_zod5.z.object({ id: text2(80), quote: text2(1e3), quoteAr: optionalText(1e3), author: text2(160), authorAr: optionalText(160), category: text2(160), categoryAr: optionalText(160), isBiblical: import_zod5.z.boolean().optional() }).strict();
-var settingsSchema = import_zod5.z.object({
-  videoUrl: import_zod5.z.url().refine((value) => /^https:\/\//i.test(value), "Use an HTTPS video URL."),
+var photoSchema = z5.object({ id: text2(80), url: z5.url().refine((value) => /^https?:\/\//i.test(value), "Only HTTP(S) images are allowed."), title: optionalText(160), caption: optionalText(1e3) }).strict();
+var pillarSchema = z5.object({ id: text2(80), icon: text2(80), title: text2(160), description: text2(1e3) }).strict();
+var quoteSchema = z5.object({ id: text2(80), quote: text2(1e3), quoteAr: optionalText(1e3), author: text2(160), authorAr: optionalText(160), category: text2(160), categoryAr: optionalText(160), isBiblical: z5.boolean().optional() }).strict();
+var settingsSchema = z5.object({
+  videoUrl: z5.url().refine((value) => /^https:\/\//i.test(value), "Use an HTTPS video URL."),
   homeWelcomeTitle: optionalText(240),
   homeWelcomeSubtitle: optionalText(240),
   homeWelcomeMessage: optionalText(5e3),
   homeWelcomeTitleAr: optionalText(240),
   homeWelcomeSubtitleAr: optionalText(240),
   homeWelcomeMessageAr: optionalText(5e3),
-  homePhotos: import_zod5.z.array(photoSchema).max(20).optional(),
-  currentLeadersOfTheMonth: import_zod5.z.record(import_zod5.z.string(), import_zod5.z.string().uuid()).optional(),
-  leaderOfTheMonthHistory: import_zod5.z.array(import_zod5.z.object({
+  homePhotos: z5.array(photoSchema).max(20).optional(),
+  currentLeadersOfTheMonth: z5.record(z5.string(), z5.string().uuid()).optional(),
+  leaderOfTheMonthHistory: z5.array(z5.object({
     id: text2(80),
-    profileId: import_zod5.z.string().uuid(),
+    profileId: z5.string().uuid(),
     leaderName: text2(160),
     city: citySchema,
     monthYear: text2(80),
-    isCurrent: import_zod5.z.boolean(),
+    isCurrent: z5.boolean(),
     citation: optionalText(1e3)
   }).strict()).max(120).optional(),
-  aboutUs: import_zod5.z.object({
+  aboutUs: z5.object({
     heroTitle: text2(240),
     heroSubtitle: text2(1e3),
     programBriefTitle: text2(240),
@@ -1591,28 +1557,28 @@ var settingsSchema = import_zod5.z.object({
     platformText: text2(5e3),
     objectiveTitle: text2(240),
     objectiveText: text2(5e3),
-    pillars: import_zod5.z.array(pillarSchema).max(12)
+    pillars: z5.array(pillarSchema).max(12)
   }).strict(),
-  contactUs: import_zod5.z.object({
+  contactUs: z5.object({
     title: text2(240),
     subtitle: text2(500),
     description: text2(3e3),
-    email: import_zod5.z.email().max(254),
+    email: z5.email().max(254),
     phoneWhatsapp: text2(40),
     address: text2(500),
     workingHours: text2(500),
-    chcWebsiteUrl: import_zod5.z.url(),
-    leapPublicUrl: import_zod5.z.url()
+    chcWebsiteUrl: z5.url(),
+    leapPublicUrl: z5.url()
   }).strict().optional(),
-  defaultAvatarStyle: import_zod5.z.enum(["minimal-silhouette", "slate-minimal", "modern-soft", "classic-outline", "abstract-geometric"]).optional(),
-  leadershipGroups: import_zod5.z.array(import_zod5.z.string().regex(/^G\d{2,3}$/)).max(200).optional(),
-  quotes: import_zod5.z.array(quoteSchema).max(100).optional()
+  defaultAvatarStyle: z5.enum(["minimal-silhouette", "slate-minimal", "modern-soft", "classic-outline", "abstract-geometric"]).optional(),
+  leadershipGroups: z5.array(z5.string().regex(/^G\d{2,3}$/)).max(200).optional(),
+  quotes: z5.array(quoteSchema).max(100).optional()
 }).strict();
-var durationSchema = import_zod5.z.enum(["1_day", "3_days", "1_week", "1_month", "permanent"]);
-var submissionSchema = import_zod5.z.discriminatedUnion("kind", [
-  import_zod5.z.object({ kind: import_zod5.z.literal("contact"), name: text2(120), email: import_zod5.z.email().max(254).optional(), subject: optionalText(200), message: text2(5e3) }).strict(),
-  import_zod5.z.object({ kind: import_zod5.z.enum(["resource_notify", "lobby_notify"]), email: import_zod5.z.email().max(254) }).strict(),
-  import_zod5.z.object({ kind: import_zod5.z.enum(["resource_suggestion", "lobby_suggestion"]), message: text2(3e3) }).strict()
+var durationSchema = z5.enum(["1_day", "3_days", "1_week", "1_month", "permanent"]);
+var submissionSchema = z5.discriminatedUnion("kind", [
+  z5.object({ kind: z5.literal("contact"), name: text2(120), email: z5.email().max(254).optional(), subject: optionalText(200), message: text2(5e3) }).strict(),
+  z5.object({ kind: z5.enum(["resource_notify", "lobby_notify"]), email: z5.email().max(254) }).strict(),
+  z5.object({ kind: z5.enum(["resource_suggestion", "lobby_suggestion"]), message: text2(3e3) }).strict()
 ]);
 async function approvedActor(db, req, production) {
   const actor = await findSession(db, requestToken(req, production));
@@ -1644,8 +1610,8 @@ function visitPresent(row, people) {
 async function audit(tx, actor, action, target) {
   await tx.query("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,?,?)", [actor, action, target ?? null]);
 }
-var timeControlSchema = import_zod5.z.enum(["none", "1m", "3m", "5m", "10m"]);
-var colorPreferenceSchema = import_zod5.z.enum(["white", "black", "random"]);
+var timeControlSchema = z5.enum(["none", "1m", "3m", "5m", "10m"]);
+var colorPreferenceSchema = z5.enum(["white", "black", "random"]);
 var chessInvitationQuery = `SELECT i.*,s.name sender_name,s.surname sender_surname,t.name target_name,t.surname target_surname FROM chess_invitations i JOIN accounts s ON s.id=i.sender_id JOIN accounts t ON t.id=i.target_id`;
 var CHESS_TIMEOUT_PREDICATE = `status='active' AND last_move_at IS NOT NULL AND time_control<>'none'
   AND ((turn='w' AND white_remaining_ms<=TIMESTAMPDIFF(MICROSECOND,last_move_at,UTC_TIMESTAMP(3))/1000)
@@ -1655,7 +1621,7 @@ function presentInvitation(row) {
   return { id: row.id, senderId: row.sender_id, senderName: `${row.sender_name} ${row.sender_surname}`.trim(), targetId: row.target_id, targetName: `${row.target_name} ${row.target_surname}`.trim(), timeControl: row.time_control, preferredColor: row.preferred_color, status: row.status, createdAt: new Date(row.created_at).toISOString(), roomId: row.room_id ?? "" };
 }
 function presentRoom(row, messages = []) {
-  const game = new import_chess.Chess();
+  const game = new Chess();
   if (row.pgn) game.loadPgn(row.pgn);
   let whiteMs = Number(row.white_remaining_ms ?? 0), blackMs = Number(row.black_remaining_ms ?? 0);
   if (row.status === "active" && row.last_move_at && row.time_control !== "none") {
@@ -1666,7 +1632,7 @@ function presentRoom(row, messages = []) {
   return { roomId: row.id, mode: "invite-online", pgn: row.pgn, fen: row.fen, turn: row.turn, isGameOver: row.status === "completed", gameResult: row.end_reason, winner: row.winner, whitePlayer: { id: row.white_id, name: `${row.white_name} ${row.white_surname}`.trim() }, blackPlayer: { id: row.black_id, name: `${row.black_name} ${row.black_surname}`.trim() }, timeControl: row.time_control, whiteTimeRemaining: Math.ceil(whiteMs / 1e3), blackTimeRemaining: Math.ceil(blackMs / 1e3), history: game.history(), chatMessages: messages.map((item) => ({ id: item.id, senderId: item.sender_id, senderName: `${item.sender_name} ${item.sender_surname}`.trim(), text: item.message, timestamp: new Date(item.created_at).toISOString(), isReaction: item.is_reaction })), drawOfferedBy: row.draw_offered_by, createdAt: new Date(row.created_at).toISOString(), revision: row.revision };
 }
 function presentResult(row) {
-  const game = new import_chess.Chess();
+  const game = new Chess();
   if (row.pgn) try {
     game.loadPgn(row.pgn);
   } catch {
@@ -1721,7 +1687,7 @@ async function sweepUnboundAttachments(db, storage) {
   return stale.rows.length;
 }
 function programRoutes(db, production, storage, stream = createChessStream(), options = {}) {
-  const router = import_express3.default.Router();
+  const router = express3.Router();
   const publishRoom = async (roomId) => {
     if (!stream.subscriberCount(roomId)) return;
     const room = (await db.query(`${chessRoomQuery} WHERE r.id=?`, [roomId])).rows[0];
@@ -1753,9 +1719,9 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     void approvedActor(db, req, production).then((actor) => fn(req, res, actor)).catch(next);
   };
   router.get("/entries", run(async (req, res, actor) => {
-    const query = import_zod5.z.object({
-      limit: import_zod5.z.coerce.number().int().min(1).max(500).default(500),
-      offset: import_zod5.z.coerce.number().int().min(0).max(1e5).default(0)
+    const query = z5.object({
+      limit: z5.coerce.number().int().min(1).max(500).default(500),
+      offset: z5.coerce.number().int().min(0).max(1e5).default(0)
     }).strict().parse(req.query);
     const scope = `publication_status='published' OR author_id=? OR ?=TRUE`;
     const scopeValues = [actor.profileId, manager(actor)];
@@ -1774,8 +1740,8 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.json({ events, initiatives, rsvpNames: await resolveRsvpNames(events), nextOffset: rows.length > query.limit ? query.offset + query.limit : null, total: Number(total.rows[0]?.n ?? page.length) });
   }));
   router.post("/entries", run(async (req, res, actor) => {
-    const input = import_zod5.z.discriminatedUnion("kind", [import_zod5.z.object({ kind: import_zod5.z.literal("event"), entry: eventSchema }).strict(), import_zod5.z.object({ kind: import_zod5.z.literal("initiative"), entry: initiativeSchema }).strict()]).parse(req.body);
-    const id = (0, import_node_crypto6.randomUUID)();
+    const input = z5.discriminatedUnion("kind", [z5.object({ kind: z5.literal("event"), entry: eventSchema }).strict(), z5.object({ kind: z5.literal("initiative"), entry: initiativeSchema }).strict()]).parse(req.body);
+    const id = randomUUID3();
     const publication = manager(actor) ? "published" : "pending";
     const data = input.kind === "event" ? { ...input.entry, organizerProfileId: actor.profileId, organizerName: actor.fullName, rsvps: [actor.profileId] } : { ...input.entry, leadProfileId: actor.profileId, leadName: actor.fullName };
     await db.transaction(async (tx) => {
@@ -1786,7 +1752,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
   }));
   router.patch("/entries/:id/publication", run(async (req, res, actor) => {
     if (!manager(actor)) throw new HttpError(403, "Administrator approval is required.");
-    const { status } = import_zod5.z.object({ status: import_zod5.z.enum(["published", "rejected"]) }).strict().parse(req.body);
+    const { status } = z5.object({ status: z5.enum(["published", "rejected"]) }).strict().parse(req.body);
     await db.transaction(async (tx) => {
       const { rows } = await tx.query("SELECT id FROM program_entries WHERE id=? FOR UPDATE", [req.params.id]);
       if (!rows[0]) throw new HttpError(404, "Entry not found.");
@@ -1818,7 +1784,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
   }));
   router.put("/settings", run(async (req, res, actor) => {
     if (actor.role !== "master_admin") throw new HttpError(403, "Only the program administrator can change global settings.");
-    const input = import_zod5.z.object({ settings: settingsSchema, revision: import_zod5.z.number().int().min(0) }).strict().parse(req.body);
+    const input = z5.object({ settings: settingsSchema, revision: z5.number().int().min(0) }).strict().parse(req.body);
     const result = await db.transaction(async (tx) => {
       const existing = await tx.query("SELECT revision FROM site_settings WHERE singleton_id=1 FOR UPDATE");
       const revision = existing.rows[0]?.revision ?? 0;
@@ -1839,7 +1805,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.json({ passes: rows.map((row) => visitPresent(row, map)) });
   }));
   router.post("/visits", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ type: import_zod5.z.enum(["request", "invitation"]), otherProfileId: import_zod5.z.string().uuid(), duration: durationSchema.default("1_week"), message: import_zod5.z.string().trim().max(1e3).default("") }).strict().parse(req.body);
+    const input = z5.object({ type: z5.enum(["request", "invitation"]), otherProfileId: z5.string().uuid(), duration: durationSchema.default("1_week"), message: z5.string().trim().max(1e3).default("") }).strict().parse(req.body);
     if (input.otherProfileId === actor.profileId) throw new HttpError(400, "Cannot create a visit pass for yourself.");
     const exists = await db.query("SELECT id FROM accounts WHERE id=? AND status=?", [input.otherProfileId, "Approved"]);
     if (!exists.rows[0]) throw new HttpError(404, "Approved participant not found.");
@@ -1849,7 +1815,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     if (settled.rows[0] && settled.rows[0].status !== "pending") {
       throw new HttpError(409, `This visit pass has already been ${settled.rows[0].status}. Ask the profile owner to change it.`);
     }
-    const id = (0, import_node_crypto6.randomUUID)();
+    const id = randomUUID3();
     const status = input.type === "invitation" ? "approved" : "pending";
     const expires = status === "approved" ? durationDate(input.duration) : null;
     await db.transaction(async (tx) => {
@@ -1859,7 +1825,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.status(201).json({ success: true });
   }));
   router.patch("/visits/:id", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ status: import_zod5.z.enum(["approved", "rejected", "revoked"]), duration: durationSchema.optional() }).strict().parse(req.body);
+    const input = z5.object({ status: z5.enum(["approved", "rejected", "revoked"]), duration: durationSchema.optional() }).strict().parse(req.body);
     const result = await db.query("SELECT * FROM visit_passes WHERE id=?", [req.params.id]);
     const pass = result.rows[0];
     if (!pass) throw new HttpError(404, "Visit pass not found.");
@@ -1876,16 +1842,16 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
   }));
   router.post("/submissions", run(async (req, res, actor) => {
     const input = submissionSchema.parse(req.body);
-    const id = (0, import_node_crypto6.randomUUID)();
+    const id = randomUUID3();
     await db.transaction(async (tx) => {
       await tx.query("INSERT INTO submissions(id,actor_id,kind,payload) VALUES(?,?,?,?)", [id, actor.profileId, input.kind, JSON.stringify(input)]);
       await audit(tx, actor.profileId, "submission.received", id);
     });
     res.status(202).json({ receiptId: id, status: "received" });
   }));
-  router.post("/attachments", import_express3.default.raw({ type: "application/pdf", limit: MAX_ATTACHMENT_BYTES }), run(async (req, res, actor) => {
-    const kind = import_zod5.z.enum(["smart_goals", "crystal_assessment"]).parse(req.get("X-Leap-Attachment-Kind"));
-    const ownerId = import_zod5.z.string().uuid().parse(req.get("X-Leap-Attachment-Owner") ?? actor.profileId);
+  router.post("/attachments", express3.raw({ type: "application/pdf", limit: MAX_ATTACHMENT_BYTES }), run(async (req, res, actor) => {
+    const kind = z5.enum(["smart_goals", "crystal_assessment"]).parse(req.get("X-Leap-Attachment-Kind"));
+    const ownerId = z5.string().uuid().parse(req.get("X-Leap-Attachment-Owner") ?? actor.profileId);
     if (ownerId !== actor.profileId) {
       const owner = await db.query("SELECT city,is_owner FROM accounts WHERE id=? AND status=?", [ownerId, "Approved"]);
       const target = owner.rows[0];
@@ -1898,11 +1864,11 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     } catch {
       throw new HttpError(400, "Invalid file name.");
     }
-    name = import_zod5.z.string().trim().min(1).max(160).refine((value) => value.toLowerCase().endsWith(".pdf"), "Use a PDF filename.").parse(name.replace(/[\u0000-\u001f\u007f]/g, ""));
+    name = z5.string().trim().min(1).max(160).refine((value) => value.toLowerCase().endsWith(".pdf"), "Use a PDF filename.").parse(name.replace(/[\u0000-\u001f\u007f]/g, ""));
     if (!Buffer.isBuffer(req.body) || req.body.length < 5 || req.body.length > MAX_ATTACHMENT_BYTES || req.body.subarray(0, 5).toString("ascii") !== "%PDF-") throw new HttpError(400, `The file is not a valid PDF or exceeds ${Math.floor(MAX_ATTACHMENT_BYTES / (1024 * 1024))} MB.`);
     const active = findActiveContent(req.body);
     if (active) throw new HttpError(400, `Active or embedded PDF content is not accepted (found /${active}).`);
-    const id = (0, import_node_crypto6.randomUUID)(), hash = (0, import_node_crypto6.createHash)("sha256").update(req.body).digest("hex");
+    const id = randomUUID3(), hash = createHash3("sha256").update(req.body).digest("hex");
     const storagePath = await storage.put(id, req.body);
     await db.transaction(async (tx) => {
       await tx.query("INSERT INTO attachments(id,owner_id,attachment_kind,original_name,media_type,size_bytes,sha256,storage_path) VALUES(?,?,?,?,?,?,?,?)", [id, ownerId, kind, name, "application/pdf", req.body.length, hash, storagePath]);
@@ -1911,7 +1877,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.status(201).json({ attachment: { id, name, url: `/api/program/attachments/${id}`, size: req.body.length, sha256: hash } });
   }));
   router.get("/attachments/:id", run(async (req, res, actor) => {
-    const id = import_zod5.z.string().uuid().parse(req.params.id);
+    const id = z5.string().uuid().parse(req.params.id);
     const result = await db.query(`SELECT f.*,a.city FROM attachments f JOIN accounts a ON a.id=f.owner_id WHERE f.id=?`, [id]);
     const file = result.rows[0];
     if (!file) throw new HttpError(404, "Attachment not found.");
@@ -1925,9 +1891,9 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.send(bytes);
   }));
   router.get("/chess/results", run(async (req, res) => {
-    const query = import_zod5.z.object({
-      limit: import_zod5.z.coerce.number().int().min(1).max(500).default(200),
-      offset: import_zod5.z.coerce.number().int().min(0).max(1e5).default(0)
+    const query = z5.object({
+      limit: z5.coerce.number().int().min(1).max(500).default(200),
+      offset: z5.coerce.number().int().min(0).max(1e5).default(0)
     }).strict().parse(req.query);
     const { rows } = await db.query(
       `${chessRoomQuery} WHERE r.status='completed' AND r.winner IS NOT NULL ORDER BY r.completed_at DESC, r.id DESC LIMIT ? OFFSET ?`,
@@ -1943,13 +1909,13 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.json({ invitations: invites.rows.map(presentInvitation), rooms: rooms.rows.map((row) => presentRoom(row)) });
   }));
   router.post("/chess/invitations", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ targetId: import_zod5.z.string().uuid(), timeControl: timeControlSchema, preferredColor: colorPreferenceSchema }).strict().parse(req.body);
+    const input = z5.object({ targetId: z5.string().uuid(), timeControl: timeControlSchema, preferredColor: colorPreferenceSchema }).strict().parse(req.body);
     if (input.targetId === actor.profileId) throw new HttpError(400, "Choose another participant.");
     const target = await db.query("SELECT id FROM accounts WHERE id=? AND status=?", [input.targetId, "Approved"]);
     if (!target.rows[0]) throw new HttpError(404, "Approved participant not found.");
     const duplicate = await db.query("SELECT id FROM chess_invitations WHERE status='pending' AND ((sender_id=? AND target_id=?) OR (sender_id=? AND target_id=?))", [actor.profileId, input.targetId, input.targetId, actor.profileId]);
     if (duplicate.rows[0]) throw new HttpError(409, "A pending invitation already exists.");
-    const id = (0, import_node_crypto6.randomUUID)();
+    const id = randomUUID3();
     await db.transaction(async (tx) => {
       await tx.query("INSERT INTO chess_invitations(id,sender_id,target_id,time_control,preferred_color) VALUES(?,?,?,?,?)", [id, actor.profileId, input.targetId, input.timeControl, input.preferredColor]);
       await audit(tx, actor.profileId, "chess.invitation.create", id);
@@ -1958,7 +1924,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.status(201).json({ invitation: presentInvitation(created.rows[0]) });
   }));
   router.patch("/chess/invitations/:id", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ status: import_zod5.z.enum(["accepted", "declined"]) }).strict().parse(req.body);
+    const input = z5.object({ status: z5.enum(["accepted", "declined"]) }).strict().parse(req.body);
     const result = await db.transaction(async (tx) => {
       const invitation = (await tx.query("SELECT * FROM chess_invitations WHERE id=? FOR UPDATE", [req.params.id])).rows[0];
       if (!invitation) throw new HttpError(404, "Invitation not found.");
@@ -1966,11 +1932,11 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
       if (invitation.status !== "pending") throw new HttpError(409, "Invitation has already been answered.");
       let roomId;
       if (input.status === "accepted") {
-        roomId = (0, import_node_crypto6.randomUUID)();
-        const senderWhite = invitation.preferred_color === "white" || invitation.preferred_color === "random" && (0, import_node_crypto6.randomInt)(2) === 0;
+        roomId = randomUUID3();
+        const senderWhite = invitation.preferred_color === "white" || invitation.preferred_color === "random" && randomInt(2) === 0;
         const whiteId = senderWhite ? invitation.sender_id : invitation.target_id;
         const blackId = senderWhite ? invitation.target_id : invitation.sender_id;
-        const chess = new import_chess.Chess(), initialTime = chessTimeMs(invitation.time_control);
+        const chess = new Chess(), initialTime = chessTimeMs(invitation.time_control);
         await tx.query("INSERT INTO chess_rooms(id,white_id,black_id,invitation_id,time_control,pgn,fen,turn,white_remaining_ms,black_remaining_ms) VALUES(?,?,?,?,?,?,?,?,?,?)", [roomId, whiteId, blackId, invitation.id, invitation.time_control, "", chess.fen(), chess.turn(), initialTime, initialTime]);
       }
       await tx.query("UPDATE chess_invitations SET status=?,room_id=?,responded_at=UTC_TIMESTAMP(3) WHERE id=?", [input.status, roomId ?? null, invitation.id]);
@@ -1982,7 +1948,7 @@ function programRoutes(db, production, storage, stream = createChessStream(), op
     res.json({ room: presentRoom(room) });
   }));
   router.get("/chess/rooms/:id/stream", run(async (req, res, actor) => {
-    const id = import_zod5.z.string().uuid().parse(req.params.id);
+    const id = z5.string().uuid().parse(req.params.id);
     const room = (await db.query("SELECT id FROM chess_rooms WHERE id=? AND (white_id=? OR black_id=?)", [id, actor.profileId, actor.profileId])).rows[0];
     if (!room) throw new HttpError(404, "Chess room not found.");
     stream.subscribe(id, res);
@@ -2001,7 +1967,7 @@ data: ${JSON.stringify({ room: presentRoom(current, messages.rows) })}
     res.json({ room: presentRoom(room, messages.rows) });
   }));
   router.post("/chess/rooms/:id/moves", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ from: import_zod5.z.string().regex(/^[a-h][1-8]$/), to: import_zod5.z.string().regex(/^[a-h][1-8]$/), promotion: import_zod5.z.enum(["q", "r", "b", "n"]).optional(), revision: import_zod5.z.number().int().positive() }).strict().parse(req.body);
+    const input = z5.object({ from: z5.string().regex(/^[a-h][1-8]$/), to: z5.string().regex(/^[a-h][1-8]$/), promotion: z5.enum(["q", "r", "b", "n"]).optional(), revision: z5.number().int().positive() }).strict().parse(req.body);
     const updated = await db.transaction(async (tx) => {
       const room2 = (await tx.query("SELECT * FROM chess_rooms WHERE id=? FOR UPDATE", [req.params.id])).rows[0];
       if (!room2) throw new HttpError(404, "Chess room not found.");
@@ -2021,7 +1987,7 @@ data: ${JSON.stringify({ room: presentRoom(current, messages.rows) })}
           return room2.id;
         }
       }
-      const game = new import_chess.Chess();
+      const game = new Chess();
       if (room2.pgn) game.loadPgn(room2.pgn);
       let move;
       try {
@@ -2040,7 +2006,7 @@ data: ${JSON.stringify({ room: presentRoom(current, messages.rows) })}
     res.json({ room: presentRoom(room) });
   }));
   router.post("/chess/rooms/:id/actions", run(async (req, res, actor) => {
-    const { action } = import_zod5.z.object({ action: import_zod5.z.enum(["resign", "offer_draw", "accept_draw"]) }).strict().parse(req.body);
+    const { action } = z5.object({ action: z5.enum(["resign", "offer_draw", "accept_draw"]) }).strict().parse(req.body);
     await db.transaction(async (tx) => {
       const room2 = (await tx.query("SELECT * FROM chess_rooms WHERE id=? FOR UPDATE", [req.params.id])).rows[0];
       if (!room2) throw new HttpError(404, "Chess room not found.");
@@ -2060,10 +2026,10 @@ data: ${JSON.stringify({ room: presentRoom(current, messages.rows) })}
     res.json({ room: presentRoom(room) });
   }));
   router.post("/chess/rooms/:id/messages", run(async (req, res, actor) => {
-    const input = import_zod5.z.object({ message: import_zod5.z.string().trim().min(1).max(500), isReaction: import_zod5.z.boolean().default(false) }).strict().parse(req.body);
+    const input = z5.object({ message: z5.string().trim().min(1).max(500), isReaction: z5.boolean().default(false) }).strict().parse(req.body);
     const room = await db.query("SELECT id FROM chess_rooms WHERE id=? AND (white_id=? OR black_id=?)", [req.params.id, actor.profileId, actor.profileId]);
     if (!room.rows[0]) throw new HttpError(404, "Chess room not found.");
-    const id = (0, import_node_crypto6.randomUUID)();
+    const id = randomUUID3();
     await db.transaction(async (tx) => {
       await tx.query("INSERT INTO chess_messages(id,room_id,sender_id,message,is_reaction) VALUES(?,?,?,?,?)", [id, req.params.id, actor.profileId, input.message, input.isReaction]);
       await audit(tx, actor.profileId, "chess.message", req.params.id);
@@ -2080,9 +2046,9 @@ function durationDate(duration) {
 }
 
 // server/cluster.ts
-var import_redis = require("redis");
-var import_node_crypto7 = require("node:crypto");
-var import_rate_limit_redis = __toESM(require("rate-limit-redis"), 1);
+import { createClient } from "redis";
+import { createHash as createHash4 } from "node:crypto";
+import RedisStore from "rate-limit-redis";
 function localCluster() {
   return {
     shared: false,
@@ -2097,9 +2063,9 @@ function localCluster() {
   };
 }
 async function redisCluster(url, scope = "default") {
-  const namespace = `leap:${(0, import_node_crypto7.createHash)("sha256").update(scope).digest("hex").slice(0, 16)}`;
+  const namespace = `leap:${createHash4("sha256").update(scope).digest("hex").slice(0, 16)}`;
   const scoped = (name) => `${namespace}:${name}`;
-  const client = (0, import_redis.createClient)({ url });
+  const client = createClient({ url });
   client.on("error", (error) => console.error(JSON.stringify({
     event: "redis.error",
     message: error instanceof Error ? error.message : "unknown"
@@ -2124,7 +2090,7 @@ async function redisCluster(url, scope = "default") {
   }
   return {
     shared: true,
-    rateLimitStore: (prefix) => new import_rate_limit_redis.default({
+    rateLimitStore: (prefix) => new RedisStore({
       prefix: `${scoped(`rl:${prefix}`)}:`,
       sendCommand: (...args) => client.sendCommand(args)
     }),
@@ -2155,7 +2121,7 @@ async function openCluster(redisUrl, scope = "default") {
 
 // server/api.ts
 function createApi(db, options) {
-  const api = import_express4.default.Router();
+  const api = express4.Router();
   const cluster = options.cluster ?? localCluster();
   const cookieOptions = { httpOnly: true, secure: options.production, sameSite: "strict", path: "/", maxAge: 8 * 60 * 60 * 1e3 };
   const setCookie = (res, token) => res.cookie(cookieName(options.production), token, cookieOptions);
@@ -2175,14 +2141,14 @@ function createApi(db, options) {
     }
     next();
   });
-  api.use(import_express4.default.json({ limit: "1mb", strict: true }));
+  api.use(express4.json({ limit: "1mb", strict: true }));
   const authIdentifier = (req) => {
     const value = req.body;
     if (typeof value?.token === "string" && value.token) return `reset:${hashToken(value.token.trim())}`;
     const raw = typeof value?.identifier === "string" ? value.identifier : typeof value?.email === "string" ? value.email : void 0;
     return raw?.trim().toLowerCase().slice(0, 254) || void 0;
   };
-  const perAccountLimit = (0, import_express_rate_limit.rateLimit)({
+  const perAccountLimit = rateLimit({
     windowMs: 15 * 60 * 1e3,
     limit: 10,
     standardHeaders: "draft-8",
@@ -2192,11 +2158,11 @@ function createApi(db, options) {
     // limiter entirely, which would otherwise be a free bypass.
     keyGenerator: (req) => {
       const id = authIdentifier(req);
-      return id ? `id:${id}` : `ip:${(0, import_express_rate_limit.ipKeyGenerator)(req.ip ?? "")}`;
+      return id ? `id:${id}` : `ip:${ipKeyGenerator(req.ip ?? "")}`;
     },
     message: { error: "Too many attempts for this account. Please retry in a few minutes." }
   });
-  const perHostLimit = (0, import_express_rate_limit.rateLimit)({
+  const perHostLimit = rateLimit({
     windowMs: 15 * 60 * 1e3,
     limit: 120,
     standardHeaders: "draft-8",
@@ -2223,7 +2189,7 @@ function createApi(db, options) {
     res.status(201).json({ success: true, session: result.session, profile: result.profile });
   }));
   api.post("/auth/login", authLimit, run(async (req, res) => {
-    const input = import_zod6.z.object({ identifier: import_zod6.z.string().trim().min(1).max(254).toLowerCase(), password: import_zod6.z.string().min(1).max(128) }).strict().parse(req.body);
+    const input = z6.object({ identifier: z6.string().trim().min(1).max(254).toLowerCase(), password: z6.string().min(1).max(128) }).strict().parse(req.body);
     const { rows } = await db.query(
       "SELECT * FROM accounts WHERE email = ? OR username = ?",
       [input.identifier, input.identifier]
@@ -2236,7 +2202,7 @@ function createApi(db, options) {
     res.json({ success: true, session: sessionFor(account) });
   }));
   api.post("/auth/reset-password", authLimit, run(async (req, res) => {
-    const input = import_zod6.z.object({ token: import_zod6.z.string().trim().max(64), password: passwordSchema }).strict().parse(req.body);
+    const input = z6.object({ token: z6.string().trim().max(64), password: passwordSchema }).strict().parse(req.body);
     await consumeResetToken(db, input.token, input.password);
     res.json({ success: true });
   }));
@@ -2246,7 +2212,7 @@ function createApi(db, options) {
     res.clearCookie(cookieName(options.production), { httpOnly: true, secure: options.production, sameSite: "strict", path: "/" });
     res.json({ success: true });
   }));
-  api.use("/profiles", (0, import_express_rate_limit.rateLimit)({
+  api.use("/profiles", rateLimit({
     windowMs: 6e4,
     limit: 90,
     standardHeaders: "draft-8",
@@ -2254,11 +2220,11 @@ function createApi(db, options) {
     store: cluster.rateLimitStore("profiles"),
     message: { error: "Too many profile requests. Please retry shortly." }
   }), profileRoutes(db, options.production, options.storage));
-  api.use("/program", (0, import_express_rate_limit.rateLimit)({ windowMs: 6e4, limit: 120, standardHeaders: "draft-8", legacyHeaders: false, store: cluster.rateLimitStore("program"), message: { error: "Too many program requests. Please retry shortly." } }), programRoutes(db, options.production, options.storage, options.chessStream ?? createChessStream(cluster.shared ? cluster : void 0), { backgroundTasks: options.backgroundTasks }));
+  api.use("/program", rateLimit({ windowMs: 6e4, limit: 120, standardHeaders: "draft-8", legacyHeaders: false, store: cluster.rateLimitStore("program"), message: { error: "Too many program requests. Please retry shortly." } }), programRoutes(db, options.production, options.storage, options.chessStream ?? createChessStream(cluster.shared ? cluster : void 0), { backgroundTasks: options.backgroundTasks }));
   api.use((_req, _res, next) => next(new HttpError(404, "API endpoint not found.")));
   api.use((error, req, res, _next) => {
     const requestId = req.requestId;
-    if (error instanceof import_zod6.z.ZodError) return res.status(400).json({ error: "Invalid request.", requestId, fields: error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })) });
+    if (error instanceof z6.ZodError) return res.status(400).json({ error: "Invalid request.", requestId, fields: error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })) });
     if (error instanceof HttpError) return res.status(error.status).json({ error: error.message, requestId });
     const status = error?.status;
     if (status === 413 || status === 400) return res.status(status).json({ error: status === 413 ? "Request is too large." : "Invalid JSON.", requestId });
@@ -2275,18 +2241,18 @@ function createApi(db, options) {
 }
 
 // server/blobStore.ts
-var import_promises = require("node:fs/promises");
-var import_node_path2 = __toESM(require("node:path"), 1);
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import path2 from "node:path";
 var WEB_ROOT_SEGMENTS2 = ["htdocs", "www", "public_html", "wwwroot", "public", "web", "httpdocs"];
 function resolveStorageDir(raw) {
   const value = (raw ?? "").trim();
   if (!value) {
     throw new Error("LEAP_STORAGE_DIR is required. Point it at a directory outside the web document root.");
   }
-  if (!import_node_path2.default.isAbsolute(value)) {
+  if (!path2.isAbsolute(value)) {
     throw new Error("LEAP_STORAGE_DIR must be an absolute path; a relative path resolves inside the project.");
   }
-  const resolved = import_node_path2.default.resolve(value);
+  const resolved = path2.resolve(value);
   const segments = resolved.split(/[\\/]+/).filter(Boolean).map((segment) => segment.toLowerCase());
   const offending = segments.find((segment) => WEB_ROOT_SEGMENTS2.includes(segment));
   if (offending) {
@@ -2294,38 +2260,38 @@ function resolveStorageDir(raw) {
       `LEAP_STORAGE_DIR must not sit inside a web document root (found "${offending}" in the path). Uploaded files there are served to anyone who can reach the web server.`
     );
   }
-  const project = import_node_path2.default.resolve(process.cwd());
-  if (resolved === project || resolved.startsWith(project + import_node_path2.default.sep)) {
+  const project = path2.resolve(process.cwd());
+  if (resolved === project || resolved.startsWith(project + path2.sep)) {
     throw new Error("LEAP_STORAGE_DIR must not sit inside the project directory.");
   }
   return resolved;
 }
 function safeJoin(root, storagePath) {
-  if (typeof storagePath !== "string" || !storagePath || import_node_path2.default.isAbsolute(storagePath)) {
+  if (typeof storagePath !== "string" || !storagePath || path2.isAbsolute(storagePath)) {
     throw new Error("Invalid blob path.");
   }
-  const resolved = import_node_path2.default.resolve(root, storagePath);
-  if (resolved !== root && !resolved.startsWith(root + import_node_path2.default.sep)) {
+  const resolved = path2.resolve(root, storagePath);
+  if (resolved !== root && !resolved.startsWith(root + path2.sep)) {
     throw new Error("Blob path resolves outside the storage directory.");
   }
   return resolved;
 }
 function createBlobStore(storageDir) {
-  const root = import_node_path2.default.resolve(storageDir);
+  const root = path2.resolve(storageDir);
   return {
     async put(id, body) {
       const shard = id.replace(/[^0-9a-f]/gi, "").slice(0, 2).toLowerCase().padEnd(2, "0");
-      const relative = import_node_path2.default.posix.join(shard, `${id}.bin`);
+      const relative = path2.posix.join(shard, `${id}.bin`);
       const target = safeJoin(root, relative);
-      await (0, import_promises.mkdir)(import_node_path2.default.dirname(target), { recursive: true });
-      await (0, import_promises.writeFile)(target, body);
+      await mkdir(path2.dirname(target), { recursive: true });
+      await writeFile(target, body);
       return relative;
     },
     async get(storagePath) {
-      return (0, import_promises.readFile)(safeJoin(root, storagePath));
+      return readFile(safeJoin(root, storagePath));
     },
     async remove(storagePath) {
-      await (0, import_promises.rm)(safeJoin(root, storagePath), { force: true });
+      await rm(safeJoin(root, storagePath), { force: true });
     }
   };
 }
@@ -2374,7 +2340,7 @@ function resolveBlobStore(env = process.env) {
 // server/app.ts
 async function createServerApp(options = {}) {
   const production = options.production ?? process.env.NODE_ENV === "production";
-  const app = (0, import_express5.default)();
+  const app = express5();
   const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3e3;
   app.set("trust proxy", parseTrustProxy(process.env.APP_TRUST_PROXY));
   const origin = process.env.APP_ORIGIN || `http://localhost:${port}`;
@@ -2383,7 +2349,7 @@ async function createServerApp(options = {}) {
   }
   if (new URL(origin).origin !== origin) throw new Error("APP_ORIGIN must contain only scheme, host and port.");
   const storage = resolveBlobStore();
-  const exposed = findExposedSecrets(process.cwd(), await (0, import_promises2.readdir)(process.cwd()));
+  const exposed = findExposedSecrets(process.cwd(), await readdir(process.cwd()));
   if (exposed.length) {
     const detail = `Credential files must not sit in a web document root: ${exposed.join(", ")}. Move them outside it.`;
     if (production) throw new Error(detail);
@@ -2457,3 +2423,6 @@ async function handler(req, res) {
   }
   app.app(req, res);
 }
+export {
+  handler as default
+};

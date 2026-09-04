@@ -1,42 +1,8 @@
-"use strict";
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-
 // server/cron/chess-timeouts.ts
-var chess_timeouts_exports = {};
-__export(chess_timeouts_exports, {
-  default: () => handler
-});
-module.exports = __toCommonJS(chess_timeouts_exports);
-var import_config = require("dotenv/config");
+import "dotenv/config";
 
 // server/database.ts
-var import_promise = __toESM(require("mysql2/promise"), 1);
+import mysql from "mysql2/promise";
 var SESSION_SETUP = [
   "SET SESSION sql_mode='STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO'",
   "SET SESSION time_zone='+00:00'",
@@ -126,7 +92,7 @@ async function runTransactionBody(connection, operation) {
 async function openDatabase(options = {}) {
   const url = options.url;
   if (!url) throw new Error("DATABASE_URL is required. There is no embedded database fallback.");
-  const pool = import_promise.default.createPool(poolOptions(url));
+  const pool = mysql.createPool(poolOptions(url));
   const sessionReady = /* @__PURE__ */ new WeakMap();
   pool.on("connection", (connection) => {
     handleNewConnection(connection, sessionReady);
@@ -159,9 +125,9 @@ async function openDatabase(options = {}) {
 }
 
 // server/program.ts
-var import_express = __toESM(require("express"), 1);
-var import_zod3 = require("zod");
-var import_chess = require("chess.js");
+import express from "express";
+import { z as z3 } from "zod";
+import { Chess } from "chess.js";
 
 // server/pdfScan.ts
 var MAX_INFLATED_BYTES = 24 * 1024 * 1024;
@@ -169,30 +135,30 @@ var STREAM = Buffer.from("stream");
 var ENDSTREAM = Buffer.from("endstream");
 
 // server/security.ts
-var import_zod2 = require("zod");
+import { z as z2 } from "zod";
 
 // src/utils/authValidation.ts
-var import_zod = require("zod");
+import { z } from "zod";
 var PASSWORD_MIN_LENGTH = 9;
 var PASSWORD_MAX_LENGTH = 128;
-var accountNameSchema = import_zod.z.string().trim().min(2).max(80).regex(/^[\p{L}\p{M}'’ -]+$/u);
-var usernameSchema = import_zod.z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/);
-var accountEmailSchema = import_zod.z.email().trim().toLowerCase().max(254);
-var accountPhoneSchema = import_zod.z.string().trim().max(24).refine((value) => value === "" || /^\+?[0-9() -]{7,24}$/.test(value));
-var accountPasswordSchema = import_zod.z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH).refine((value) => value.trim().length >= PASSWORD_MIN_LENGTH);
+var accountNameSchema = z.string().trim().min(2).max(80).regex(/^[\p{L}\p{M}'’ -]+$/u);
+var usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,40}$/);
+var accountEmailSchema = z.email().trim().toLowerCase().max(254);
+var accountPhoneSchema = z.string().trim().max(24).refine((value) => value === "" || /^\+?[0-9() -]{7,24}$/.test(value));
+var accountPasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH).refine((value) => value.trim().length >= PASSWORD_MIN_LENGTH);
 
 // server/security.ts
-var citySchema = import_zod2.z.enum(["Aleppo", "Damascus", "Homs", "Lattakia", "Tartus", "Hama", "Al-Hasakah", "Syria"]);
+var citySchema = z2.enum(["Aleppo", "Damascus", "Homs", "Lattakia", "Tartus", "Hama", "Al-Hasakah", "Syria"]);
 var passwordSchema = accountPasswordSchema;
-var registrationSchema = import_zod2.z.object({
+var registrationSchema = z2.object({
   name: accountNameSchema,
   surname: accountNameSchema,
   username: usernameSchema,
   email: accountEmailSchema,
   password: passwordSchema,
-  role: import_zod2.z.enum(["leader", "trainer", "volunteer", "guest"]),
+  role: z2.enum(["leader", "trainer", "volunteer", "guest"]),
   city: citySchema,
-  gender: import_zod2.z.enum(["Male", "Female"]).optional(),
+  gender: z2.enum(["Male", "Female"]).optional(),
   mobileWhatsapp: accountPhoneSchema.optional()
 }).strict();
 var MAX_CONCURRENT_HASHES = Math.min(8, Math.max(1, Number(process.env.AUTH_HASH_CONCURRENCY ?? 2)));
@@ -205,62 +171,62 @@ var MAX_ATTACHMENT_BYTES = Math.min(
   5 * 1024 * 1024,
   Math.max(256 * 1024, Number(process.env.MAX_ATTACHMENT_BYTES ?? 5 * 1024 * 1024))
 );
-var text = (max) => import_zod3.z.string().trim().min(1).max(max);
-var optionalText = (max) => import_zod3.z.string().trim().max(max).optional();
-var date = import_zod3.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+var text = (max) => z3.string().trim().min(1).max(max);
+var optionalText = (max) => z3.string().trim().max(max).optional();
+var date = z3.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   const parsed = /* @__PURE__ */ new Date(`${value}T00:00:00Z`);
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Invalid calendar date.");
-var city = import_zod3.z.union([citySchema, import_zod3.z.enum(["All Cities", "Online"])]);
-var eventSchema = import_zod3.z.object({
+var city = z3.union([citySchema, z3.enum(["All Cities", "Online"])]);
+var eventSchema = z3.object({
   title: text(160),
-  description: import_zod3.z.string().trim().max(5e3),
+  description: z3.string().trim().max(5e3),
   date,
   time: optionalText(80),
   timeZone: optionalText(80),
-  category: import_zod3.z.enum(["Initiative Launch", "Training Session", "Spiritual Retreat", "Community Outreach", "Workshop", "Youth Seminar", "Leadership Forum", "Evaluation"]),
+  category: z3.enum(["Initiative Launch", "Training Session", "Spiritual Retreat", "Community Outreach", "Workshop", "Youth Seminar", "Leadership Forum", "Evaluation"]),
   city,
   location: text(240),
   initiativeId: optionalText(80),
   initiativeTitle: optionalText(160),
-  status: import_zod3.z.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
+  status: z3.enum(["Upcoming", "Ongoing", "Completed", "Cancelled"]).default("Upcoming"),
   targetAudience: optionalText(500)
 }).strict();
-var initiativeSchema = import_zod3.z.object({
+var initiativeSchema = z3.object({
   title: text(160),
   description: text(5e3),
-  city: import_zod3.z.union([citySchema, import_zod3.z.literal("All Cities")]),
+  city: z3.union([citySchema, z3.literal("All Cities")]),
   category: text(160),
   startDate: date,
   targetCompletionDate: date,
-  status: import_zod3.z.enum(["Active", "Planning", "Completed", "On Hold"]).default("Planning"),
-  progressPercentage: import_zod3.z.number().int().min(0).max(100).default(0),
-  keyObjectives: import_zod3.z.array(text(500)).max(30).default([]),
-  upcomingMilestones: import_zod3.z.array(import_zod3.z.object({ title: text(240), date, completed: import_zod3.z.boolean() }).strict()).max(50).default([])
+  status: z3.enum(["Active", "Planning", "Completed", "On Hold"]).default("Planning"),
+  progressPercentage: z3.number().int().min(0).max(100).default(0),
+  keyObjectives: z3.array(text(500)).max(30).default([]),
+  upcomingMilestones: z3.array(z3.object({ title: text(240), date, completed: z3.boolean() }).strict()).max(50).default([])
 }).strict().refine((value) => value.targetCompletionDate >= value.startDate, { message: "Target date must not precede start date." });
-var photoSchema = import_zod3.z.object({ id: text(80), url: import_zod3.z.url().refine((value) => /^https?:\/\//i.test(value), "Only HTTP(S) images are allowed."), title: optionalText(160), caption: optionalText(1e3) }).strict();
-var pillarSchema = import_zod3.z.object({ id: text(80), icon: text(80), title: text(160), description: text(1e3) }).strict();
-var quoteSchema = import_zod3.z.object({ id: text(80), quote: text(1e3), quoteAr: optionalText(1e3), author: text(160), authorAr: optionalText(160), category: text(160), categoryAr: optionalText(160), isBiblical: import_zod3.z.boolean().optional() }).strict();
-var settingsSchema = import_zod3.z.object({
-  videoUrl: import_zod3.z.url().refine((value) => /^https:\/\//i.test(value), "Use an HTTPS video URL."),
+var photoSchema = z3.object({ id: text(80), url: z3.url().refine((value) => /^https?:\/\//i.test(value), "Only HTTP(S) images are allowed."), title: optionalText(160), caption: optionalText(1e3) }).strict();
+var pillarSchema = z3.object({ id: text(80), icon: text(80), title: text(160), description: text(1e3) }).strict();
+var quoteSchema = z3.object({ id: text(80), quote: text(1e3), quoteAr: optionalText(1e3), author: text(160), authorAr: optionalText(160), category: text(160), categoryAr: optionalText(160), isBiblical: z3.boolean().optional() }).strict();
+var settingsSchema = z3.object({
+  videoUrl: z3.url().refine((value) => /^https:\/\//i.test(value), "Use an HTTPS video URL."),
   homeWelcomeTitle: optionalText(240),
   homeWelcomeSubtitle: optionalText(240),
   homeWelcomeMessage: optionalText(5e3),
   homeWelcomeTitleAr: optionalText(240),
   homeWelcomeSubtitleAr: optionalText(240),
   homeWelcomeMessageAr: optionalText(5e3),
-  homePhotos: import_zod3.z.array(photoSchema).max(20).optional(),
-  currentLeadersOfTheMonth: import_zod3.z.record(import_zod3.z.string(), import_zod3.z.string().uuid()).optional(),
-  leaderOfTheMonthHistory: import_zod3.z.array(import_zod3.z.object({
+  homePhotos: z3.array(photoSchema).max(20).optional(),
+  currentLeadersOfTheMonth: z3.record(z3.string(), z3.string().uuid()).optional(),
+  leaderOfTheMonthHistory: z3.array(z3.object({
     id: text(80),
-    profileId: import_zod3.z.string().uuid(),
+    profileId: z3.string().uuid(),
     leaderName: text(160),
     city: citySchema,
     monthYear: text(80),
-    isCurrent: import_zod3.z.boolean(),
+    isCurrent: z3.boolean(),
     citation: optionalText(1e3)
   }).strict()).max(120).optional(),
-  aboutUs: import_zod3.z.object({
+  aboutUs: z3.object({
     heroTitle: text(240),
     heroSubtitle: text(1e3),
     programBriefTitle: text(240),
@@ -272,31 +238,31 @@ var settingsSchema = import_zod3.z.object({
     platformText: text(5e3),
     objectiveTitle: text(240),
     objectiveText: text(5e3),
-    pillars: import_zod3.z.array(pillarSchema).max(12)
+    pillars: z3.array(pillarSchema).max(12)
   }).strict(),
-  contactUs: import_zod3.z.object({
+  contactUs: z3.object({
     title: text(240),
     subtitle: text(500),
     description: text(3e3),
-    email: import_zod3.z.email().max(254),
+    email: z3.email().max(254),
     phoneWhatsapp: text(40),
     address: text(500),
     workingHours: text(500),
-    chcWebsiteUrl: import_zod3.z.url(),
-    leapPublicUrl: import_zod3.z.url()
+    chcWebsiteUrl: z3.url(),
+    leapPublicUrl: z3.url()
   }).strict().optional(),
-  defaultAvatarStyle: import_zod3.z.enum(["minimal-silhouette", "slate-minimal", "modern-soft", "classic-outline", "abstract-geometric"]).optional(),
-  leadershipGroups: import_zod3.z.array(import_zod3.z.string().regex(/^G\d{2,3}$/)).max(200).optional(),
-  quotes: import_zod3.z.array(quoteSchema).max(100).optional()
+  defaultAvatarStyle: z3.enum(["minimal-silhouette", "slate-minimal", "modern-soft", "classic-outline", "abstract-geometric"]).optional(),
+  leadershipGroups: z3.array(z3.string().regex(/^G\d{2,3}$/)).max(200).optional(),
+  quotes: z3.array(quoteSchema).max(100).optional()
 }).strict();
-var durationSchema = import_zod3.z.enum(["1_day", "3_days", "1_week", "1_month", "permanent"]);
-var submissionSchema = import_zod3.z.discriminatedUnion("kind", [
-  import_zod3.z.object({ kind: import_zod3.z.literal("contact"), name: text(120), email: import_zod3.z.email().max(254).optional(), subject: optionalText(200), message: text(5e3) }).strict(),
-  import_zod3.z.object({ kind: import_zod3.z.enum(["resource_notify", "lobby_notify"]), email: import_zod3.z.email().max(254) }).strict(),
-  import_zod3.z.object({ kind: import_zod3.z.enum(["resource_suggestion", "lobby_suggestion"]), message: text(3e3) }).strict()
+var durationSchema = z3.enum(["1_day", "3_days", "1_week", "1_month", "permanent"]);
+var submissionSchema = z3.discriminatedUnion("kind", [
+  z3.object({ kind: z3.literal("contact"), name: text(120), email: z3.email().max(254).optional(), subject: optionalText(200), message: text(5e3) }).strict(),
+  z3.object({ kind: z3.enum(["resource_notify", "lobby_notify"]), email: z3.email().max(254) }).strict(),
+  z3.object({ kind: z3.enum(["resource_suggestion", "lobby_suggestion"]), message: text(3e3) }).strict()
 ]);
-var timeControlSchema = import_zod3.z.enum(["none", "1m", "3m", "5m", "10m"]);
-var colorPreferenceSchema = import_zod3.z.enum(["white", "black", "random"]);
+var timeControlSchema = z3.enum(["none", "1m", "3m", "5m", "10m"]);
+var colorPreferenceSchema = z3.enum(["white", "black", "random"]);
 var CHESS_TIMEOUT_PREDICATE = `status='active' AND last_move_at IS NOT NULL AND time_control<>'none'
   AND ((turn='w' AND white_remaining_ms<=TIMESTAMPDIFF(MICROSECOND,last_move_at,UTC_TIMESTAMP(3))/1000)
     OR (turn='b' AND black_remaining_ms<=TIMESTAMPDIFF(MICROSECOND,last_move_at,UTC_TIMESTAMP(3))/1000))`;
@@ -312,7 +278,7 @@ async function sweepChessTimeouts(db, onCompleted) {
 }
 
 // server/cron.ts
-var import_node_crypto = require("node:crypto");
+import { timingSafeEqual } from "node:crypto";
 function authorizeCron(req, res) {
   const deny = (status, message) => {
     res.statusCode = status;
@@ -331,7 +297,7 @@ function authorizeCron(req, res) {
   const candidate = Buffer.from(offered);
   const padded = Buffer.alloc(expected.length);
   candidate.copy(padded, 0, 0, Math.min(candidate.length, expected.length));
-  if (candidate.length !== expected.length || !(0, import_node_crypto.timingSafeEqual)(padded, expected)) {
+  if (candidate.length !== expected.length || !timingSafeEqual(padded, expected)) {
     return deny(401, "Not authorized.");
   }
   return true;
@@ -368,3 +334,6 @@ async function handler(req, res) {
     res.end(JSON.stringify({ error: "The sweep did not complete." }));
   }
 }
+export {
+  handler as default
+};
