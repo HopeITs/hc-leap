@@ -30,8 +30,15 @@ import { createServerApp, type ServerApp } from './app';
  * specifiers this codebase uses everywhere (`moduleResolution: "bundler"` assumes a
  * bundler always sits in front). `npm run build` bundles this file with esbuild into
  * `api/index.cjs`, the same way it already bundles `server.ts` into `build/server.cjs`,
- * so nothing is left for Vercel's own resolver to get wrong. Edit this file, not
- * `api/index.cjs` — that one is generated on every build and untracked by git.
+ * so nothing is left for Vercel's own resolver to get wrong.
+ *
+ * `api/index.cjs` IS committed, unlike `build/server.cjs` — Vercel's `functions` glob
+ * in `vercel.json` is checked against the git checkout before the build command ever
+ * runs, so the file has to already exist there or the deploy is rejected before it
+ * starts. `npm run build:api` (part of `vercel.json`'s `buildCommand`) overwrites it
+ * with a fresh bundle on every deploy, so a stale commit only matters if someone edits
+ * this file and forgets to rerun the build before committing. Edit this file, not
+ * `api/index.cjs` directly — regenerate it with `npm run build:api` instead.
  */
 
 let cached: Promise<ServerApp> | undefined;

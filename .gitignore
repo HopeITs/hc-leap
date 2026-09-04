@@ -2,11 +2,6 @@ node_modules/
 build/
 dist/
 coverage/
-
-# Bundled by `npm run build:api` (esbuild) from server/serverlessApp.ts and
-# server/cron/*.ts — see the note at the top of server/serverlessApp.ts.
-api/index.cjs
-api/cron/*.cjs
 .DS_Store
 *.log
 .env*
