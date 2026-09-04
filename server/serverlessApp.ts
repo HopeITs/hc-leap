@@ -59,6 +59,28 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
   }
 
+  // `vercel.json` rewrites `/api/:path*` onto this function, and Vercel appends any
+  // capture the destination does not itself consume to the query string. The real path
+  // already arrives in `req.url`, so that parameter carries nothing — but several routes
+  // parse `req.query` with a strict Zod schema, and a strict schema rejects the entire
+  // request over it: `GET /api/program/entries` answered `Unrecognized key: "path"`,
+  // which surfaced as an error banner the moment a new participant's profile loaded.
+  // Stripping it here keeps that platform detail out of every schema that would
+  // otherwise have to tolerate a parameter no route of ours accepts.
+  if (req.url) {
+    const queryStart = req.url.indexOf('?');
+    if (queryStart !== -1) {
+      const params = new URLSearchParams(req.url.slice(queryStart + 1));
+      if (params.has('path')) {
+        params.delete('path');
+        const remaining = params.toString();
+        req.url = remaining
+          ? `${req.url.slice(0, queryStart)}?${remaining}`
+          : req.url.slice(0, queryStart);
+      }
+    }
+  }
+
   let app: ServerApp;
   try {
     app = await boot();

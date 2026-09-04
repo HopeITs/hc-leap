@@ -2407,6 +2407,17 @@ async function handler(req, res) {
   if (req.url && !req.url.startsWith("/api")) {
     req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
   }
+  if (req.url) {
+    const queryStart = req.url.indexOf("?");
+    if (queryStart !== -1) {
+      const params = new URLSearchParams(req.url.slice(queryStart + 1));
+      if (params.has("path")) {
+        params.delete("path");
+        const remaining = params.toString();
+        req.url = remaining ? `${req.url.slice(0, queryStart)}?${remaining}` : req.url.slice(0, queryStart);
+      }
+    }
+  }
   let app;
   try {
     app = await boot();
