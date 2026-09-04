@@ -2418,6 +2418,16 @@ async function handler(req, res) {
       }
     }
   }
+  const parsed = req.query;
+  if (parsed && typeof parsed === "object" && "path" in parsed) {
+    const { path: _injectedByRewrite, ...rest } = parsed;
+    Object.defineProperty(req, "query", {
+      value: rest,
+      writable: true,
+      enumerable: true,
+      configurable: true
+    });
+  }
   let app;
   try {
     app = await boot();

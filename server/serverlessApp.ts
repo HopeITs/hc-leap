@@ -63,10 +63,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   // capture the destination does not itself consume to the query string. The real path
   // already arrives in `req.url`, so that parameter carries nothing — but several routes
   // parse `req.query` with a strict Zod schema, and a strict schema rejects the entire
-  // request over it: `GET /api/program/entries` answered `Unrecognized key: "path"`,
-  // which surfaced as an error banner the moment a new participant's profile loaded.
+  // request over it: `GET /api/profiles` answered `Unrecognized key: "path"`, which
+  // surfaced as an error banner the moment a new participant's profile loaded.
   // Stripping it here keeps that platform detail out of every schema that would
   // otherwise have to tolerate a parameter no route of ours accepts.
+  //
+  // It has to be removed in two places. Rewriting the URL alone is not enough: the
+  // Vercel runtime hands the handler a request that already carries its own parsed
+  // `query`, and an own property shadows the getter Express would otherwise use to
+  // parse `req.url` itself — so the stale parse, `path` included, is what every route
+  // sees. Rewriting the URL still matters for anything that reads it directly, so both
+  // are done rather than picking one and hoping.
   if (req.url) {
     const queryStart = req.url.indexOf('?');
     if (queryStart !== -1) {
@@ -79,6 +86,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           : req.url.slice(0, queryStart);
       }
     }
+  }
+
+  const parsed = (req as IncomingMessage & { query?: unknown }).query;
+  if (parsed && typeof parsed === 'object' && 'path' in parsed) {
+    const { path: _injectedByRewrite, ...rest } = parsed as Record<string, unknown>;
+    // Redefined rather than deleted: the property may be a getter that would simply
+    // recompute the same value, and `delete` on an accessor leaves nothing behind for
+    // Express to fall back to.
+    Object.defineProperty(req, 'query', {
+      value: rest, writable: true, enumerable: true, configurable: true,
+    });
   }
 
   let app: ServerApp;
