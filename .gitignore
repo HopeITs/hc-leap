@@ -9,6 +9,11 @@ coverage/
 .data/
 .leap_app_password.txt
 
+# Per-developer editor and assistant state: a dev server launch config, personal
+# settings, transient locks. Nothing here belongs to the application, and
+# settings.local.json is personal by convention rather than shared configuration.
+.claude/
+
 # Generated font assets are committed, including the subset icon font. The raw 1.13 MB
 # download is a build input and lives outside public/ so it is never served or shipped.
 .font-cache/
